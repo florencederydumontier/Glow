@@ -404,6 +404,21 @@ body.focusmode .work-on{grid-column:1/-1;max-width:720px;margin:4vh auto 0;width
 body.focusmode .pomo-card{margin-top:0!important}
 body.focusmode .wo-main{font-size:34px}
 @media (max-width:900px){.wo-main{font-size:23px}.wo-btns{width:100%}.wo-btns .btn{flex:1}body.focusmode .wo-main{font-size:26px}}
+.ev.auto{border-style:dashed}
+.ev.routine{opacity:.78}
+.ag-item.routine{opacity:.7;font-size:14px}
+.wp-foot{position:sticky;bottom:-26px;margin:0 -26px -26px;padding:14px 26px 26px;background:var(--bg);background-image:linear-gradient(var(--card),var(--card));border-top:1px solid var(--line);z-index:2}
+:root[data-theme=dark] .wp-foot{background:#22122c}
+@media (max-width:900px){.wp-foot{bottom:calc(-22px - env(safe-area-inset-bottom));margin:0 -18px calc(-22px - env(safe-area-inset-bottom));padding:12px 18px calc(16px + env(safe-area-inset-bottom))}}
+.wp-card{border:2px solid rgba(177,75,255,.35)}
+.wp-days{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;max-height:46vh;overflow:auto}
+.wp-day{padding:10px 12px;border-radius:16px;background:var(--pill);border:1px solid var(--pill-b)}
+.wp-dh{font-weight:800;margin-bottom:6px}
+.wp-it{font-size:13px;display:flex;gap:6px;align-items:baseline;padding:2px 0;min-width:0}.wp-it b{white-space:nowrap;flex:none}.wp-it .wp-tt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.wp-it .dot{width:8px;height:8px;border-radius:50%;flex:none;position:relative;top:-1px}
+#wpInc .chip.on{background:var(--grad-text);color:#fff;border-color:transparent}
+#wpInc .chip svg{width:16px;height:16px}
+@media (max-width:900px){.card .btn{white-space:normal;max-width:100%;text-align:center}.pomo-card .seg{width:auto!important;max-width:100%}.pomo-card .seg .pill{padding-left:12px;padding-right:12px}}
 /* ---------- phone helpers ---------- */
 .phone{display:none!important}
 @media (max-width:900px){.phone{display:inline-flex!important}}
@@ -490,9 +505,10 @@ body.focusmode .wo-main{font-size:34px}
   .qa input{font-size:17px}
   .glance{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(150px,46%);overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -18px;padding:0 18px 6px}
   .gday{scroll-snap-align:start;min-height:130px}
-  .head-actions{flex-wrap:nowrap;width:100%}
-  .head-actions .seg{flex:1;min-width:0}
+  .head-actions .seg{order:-1;width:100%}
   .head-actions .seg .pill{flex:1}
+  .head-actions:has(> [data-act=viewMenu]){flex-wrap:nowrap;width:100%}
+  .head-actions:has(> [data-act=viewMenu]) .seg{order:0;flex:1;width:auto;min-width:0}
   .head-actions .desk{display:none}
   .head{margin:16px 0 14px;gap:12px}
   .head h1{font-size:30px}
@@ -703,10 +719,13 @@ function tint(hex, a) { const n = parseInt(hex.slice(1), 16); return `rgba(${n >
 /* ---------- change + undo ---------- */
 function change(label, fn, opts = {}) {
   const before = JSON.stringify(S);
+  const wsig = typeof wpSig === 'function' ? wpSig() : null, wids = S.events.filter(e => e.auto).map(e => e.id);
   fn();
+  if (typeof wpAfterChange === 'function' && !opts.noReplan) wpAfterChange(wsig, wids);
   save();
   if (opts.render !== false) render();
   if (label) toast(label, opts.noUndo ? null : () => { S = JSON.parse(before); save(); render(); }, opts.extra);
+  if (typeof wpMsg !== 'undefined' && wpMsg) { const m = wpMsg; wpMsg = ''; setTimeout(() => toast(m), label ? 250 : 0); }
 }
 
 /* ---------- toast ---------- */
@@ -1483,7 +1502,7 @@ function cdText(c) { const n = diffDays(todayKey(), c.date); return n < 0 ? 'hap
 
 function daySummary() {
   const t = todayKey(), parts = [], fr = frOn();
-  const evs = eventsOn(t), due = dueOn(t);
+  const evs = eventsOn(t).filter(notRoutine), due = dueOn(t);
   const timed = evs.filter(e => !e.allDay && toMin(e.end) > nowMin());
   const n = evs.length + due.length;
   if (n) {
@@ -1629,7 +1648,7 @@ function timeline(k, timed, id) {
     const s = toMin(e.start), en = Math.max(toMin(e.end) || s + 60, s + 20);
     const top = (s - H0 * 60) / 60 * PX, ht = Math.max((en - s) / 60 * PX - 3, 24), c = catColor(e.cat);
     const { col, n } = cols.get(e) || { col: 0, n: 1 };
-    return `<button class="ev" style="top:${top}px;height:${ht}px;background:${tint(c, .2)};border-color:${tint(c, .45)};${n > 1 ? `left:calc(62px + (100% - 66px) * ${col / n});right:auto;width:calc((100% - 66px) / ${n} - 4px)` : ''}" data-act="eventSheet" data-id="${e.id}" data-occ="${e.occ}"><b>${esc(e.title)}</b>${e.start}–${e.end} · ${esc(catName(e.cat))}</button>`;
+    return `<button class="ev${e.auto ? ' auto' : ''}${isRoutine(e) ? ' routine' : ''}" style="top:${top}px;height:${ht}px;background:${tint(c, .2)};border-color:${tint(c, .45)};${n > 1 ? `left:calc(62px + (100% - 66px) * ${col / n});right:auto;width:calc((100% - 66px) / ${n} - 4px)` : ''}" data-act="eventSheet" data-id="${e.id}" data-occ="${e.occ}"><b>${esc(e.title)}</b>${e.start}–${e.end} · ${esc(catName(e.cat))}</button>`;
   }).join('');
   const isToday = k === todayKey(), nm = nowMin();
   return `<div class="tl" id="${id}" tabindex="0" role="region" aria-label="Today's timeline"><div class="tl-in" style="height:${(24 - H0) * PX}px">${hours}${evs}${isToday && nm >= H0 * 60 ? `<div class="now" style="top:${(nm - H0 * 60) / 60 * PX}px"></div>` : ''}</div></div>`;
@@ -1829,7 +1848,7 @@ function eventSheet(id, preset = {}) {
     const rec = { title: d.title.trim() || 'Event', date: d.date, endDate: d.endDate && d.endDate > d.date ? d.endDate : '', allDay: !!f.allDay.checked, start: f.allDay.checked ? null : d.start, end: f.allDay.checked ? null : (toMin(d.end) > toMin(d.start) ? d.end : hm(Math.min(toMin(d.start) + 60, 1439))), cat: d.cat || 'personal', repeat: d.repeat || '', notes: d.notes || '', until: d.repeat && d.until > d.date ? d.until : '', days: /weekly/.test(d.repeat) && dows.length > 1 ? dows : null };
     closeSheet(true); learnCat(rec.title, rec.cat);
     const saveAll = () => change(e ? 'Event saved' : `Added: ${rec.title}`, () => {
-      if (e) { if (e.repeat && preset.occ && rec.date === preset.occ) rec.date = e.date; Object.assign(e, rec); } else { const ne = { id: uid(), ...rec }; S.events.push(ne); if (preset.onCreate) preset.onCreate(ne); }
+      if (e) { if (e.repeat && preset.occ && rec.date === preset.occ) rec.date = e.date; if (e.auto && (rec.start !== e.start || rec.date !== e.date || rec.end !== e.end || rec.title !== e.title)) rec.pinned = true; Object.assign(e, rec); } else { const ne = { id: uid(), ...rec }; S.events.push(ne); if (preset.onCreate) preset.onCreate(ne); }
     });
     if (e && e.repeat && preset.occ) {
       openSheet(`${sheetHead('Change a repeating event')}<p>Change only this one (${fmtShort(preset.occ)}), or every time it repeats?</p><div class="form-foot"><button class="btn" id="c1">Only this one</button><button class="btn primary" id="cAll">All of them</button></div>`);
@@ -2511,6 +2530,190 @@ document.addEventListener('submit', e => {
   planSheet(v, [...picked, ...items]);
 });
 
+/* ---------- Plan my week: one button puts meals, sleep, workouts, meal prep, reading,
+   job hours and study/task blocks into the calendar, around her real events.
+   Planned blocks are normal events with auto:true and stable ids, so sync never duplicates them.
+   When she adds/moves/deletes an event or a task changes, planned weeks re-plan by themselves. */
+const WP = () => (S.settings.wplan ||= { auto: true, weeks: [], dropped: [], inc: { meals: true, sleep: true, workout: true, mealprep: true, read: true, work: true, tasks: true } });
+const ROUTINE = ['meal', 'sleep', 'wind', 'read'];
+const isRoutine = e => !!e.auto && ROUTINE.includes(e.kind);
+const notRoutine = e => !isRoutine(e);
+const wkOf = k => ymd(weekStart(parseYmd(k)));
+const KIND_CAT = { meal: 'health', sleep: 'health', wind: 'health', read: 'personal', workout: 'health', mealprep: 'health', job: 'job', task: 'school' };
+
+function planWeek(wk, inc = WP().inc) {
+  const t = todayKey(), nm = nowMin(), st = S.settings, wp = WP();
+  const days = weekKeys(parseYmd(wk)).filter(k => k >= t);
+  // planned blocks we may replace: auto, not pinned, in the future
+  const removable = new Set(S.events.filter(e => e.auto && !e.pinned && days.includes(e.date) && !(e.date === t && toMin(e.start) < nm)).map(e => e.id));
+  const dropped = new Set(wp.dropped || []);
+  const wake = toMin(st.wake) || 480, bedM = Math.min(bedAdj(st.bedtime), 1439), endDay = Math.min(bedM - 30, 23 * 60 + 30);
+  const D = {};
+  for (const k of days) {
+    const evs = eventsOn(k).filter(e => !e.allDay && !removable.has(e.id));
+    const start = k === t ? Math.max(wake, Math.ceil((nm + 10) / 15) * 15) : wake;
+    D[k] = { k, start, end: endDay, busy: evs.map(e => [toMin(e.start) - (isRoutine(e) ? 0 : 10), toMin(e.end) + (isRoutine(e) ? 0 : 10)]), work: 0, task: 0, evs };
+  }
+  // keep planned blocks that still fit where they are, so a change only moves what it has to
+  const INC_OF = { meal: 'meals', sleep: 'sleep', wind: 'sleep', workout: 'workout', mealprep: 'mealprep', read: 'read', job: 'work', task: 'tasks' };
+  const keep = new Set();
+  for (const e of S.events.filter(e => removable.has(e.id)).sort((x, y) => (x.date + x.start).localeCompare(y.date + y.start))) {
+    const d = D[e.date]; if (!d || !inc[INC_OF[e.kind]]) continue;
+    if (e.taskId && !openTasks().some(x => x.id === e.taskId)) continue;
+    const s = toMin(e.start), en = toMin(e.end), buf = ROUTINE.includes(e.kind) ? 0 : 10;
+    if (e.kind !== 'sleep' && e.kind !== 'wind' && (s < d.start || en > (e.kind === 'read' ? d.end : d.end) || d.busy.some(([x, y]) => x < en && y > s))) continue;
+    keep.add(e.id); d.busy.push([s - buf, en + buf]);
+    if (e.kind === 'job') d.work += en - s; if (e.kind === 'task') d.task += en - s;
+  }
+  for (const id of keep) removable.delete(id);
+  const add = [];
+  const SINGLE = ['meal', 'sleep', 'wind', 'read'];
+  const mk = (id, k, s, len, kind, title, extra = {}) => { if (dropped.has(id)) return false; if (keep.has(id) || add.some(e => e.id === id)) { if (SINGLE.includes(kind)) return true; let j = 2; while (keep.has(`${id}-${j}`) || add.some(e => e.id === `${id}-${j}`)) j++; id = `${id}-${j}`; } add.push({ id, title, date: k, start: hm(s), end: hm(Math.min(s + len, 1439)), cat: extra.cat || KIND_CAT[kind], auto: true, kind, wk, ...extra }); return true; };
+  const free = (d, a, b) => { const out = []; let cur = Math.max(a, d.start); for (const [x, y] of d.busy.slice().sort((p, q) => p[0] - q[0])) { if (x > cur) out.push([cur, Math.min(x, b)]); cur = Math.max(cur, y); if (cur >= b) break; } if (cur < b) out.push([cur, b]); return out.filter(([x, y]) => y > x); };
+  const place = (d, len, from, to, target, buf = 10) => {
+    let best = null;
+    for (const [a, b] of free(d, from, Math.min(to, d.end))) { if (b - a < len) continue; const s = Math.round(clamp(target, a, b - len) / 5) * 5; const s2 = s < a ? a : s + len > b ? b - len : s; const dist = Math.abs(s2 - target); if (!best || dist < best[1]) best = [s2, dist]; }
+    if (!best) return null; d.busy.push([best[0] - buf, best[0] + len + buf]); return best[0];
+  };
+  const has = (k, re) => D[k].evs.some(e => re.test(e.title));
+  // 1. sleep + wind down (the goal, so always shown)
+  if (inc.sleep) for (const k of days) { const d = D[k]; if (k === t && nm > bedM) continue;
+    if (bedM - 30 > d.start || k !== t) mk(`ap-${k}-wind`, k, bedM - 30, 30, 'wind', L('Wind down, phone away', 'Détente, téléphone rangé'));
+    if (bedM < 1439) mk(`ap-${k}-sleep`, k, bedM, 1439 - bedM, 'sleep', L(`Sleep (up at ${fmt12(st.wake)})`, `Dodo (lever ${fmt12(st.wake)})`));
+    d.busy.push([bedM - 30, 1440]); }
+  // 2. meals
+  if (inc.meals) for (const k of days) { const d = D[k];
+    [[L('Breakfast', 'Déjeuner'), 20, wake, wake + 120, wake + 20], [L('Lunch', 'Dîner'), 45, 11 * 60, 14 * 60 + 30, 12 * 60], [L('Supper', 'Souper'), 45, 17 * 60, 20 * 60 + 30, 18 * 60]].forEach(([n, len, a, b, tg], i) => {
+      if (has(k, i === 0 ? /breakfast|déjeuner|brunch/i : i === 1 ? /lunch|dîner|diner|brunch/i : /supper|dinner|souper|restaurant/i)) return;
+      if (keep.has(`ap-${k}-meal${i}`)) return; const s = place(d, len, a, b, tg, 0); if (s != null) mk(`ap-${k}-meal${i}`, k, s, len, 'meal', n); }); }
+  // 3. reading before wind-down
+  if (inc.read && st.readDefault) for (const k of days) { const d = D[k], len = st.readDefault; if (keep.has(`ap-${k}-read`)) continue; const s = place(d, len, endDay - 120, endDay, endDay - len, 0); if (s != null) mk(`ap-${k}-read`, k, s, len, 'read', L('Read for fun', 'Lecture plaisir')); }
+  // spread helper: days with most free time first, skipping days next to an already chosen one when possible
+  const freeMin = k => free(D[k], D[k].start, D[k].end).reduce((a, [x, y]) => a + y - x, 0);
+  const weekK = weekKeys(parseYmd(wk));
+  const already = (kind, re, logType) => countLogs(logType, weekK) + S.events.filter(e => weekK.includes(e.date) && e.kind === kind && !removable.has(e.id)).length + weekK.filter(k => k >= t).reduce((a, k) => a + (D[k] ? D[k].evs.filter(e => !e.auto && re.test(e.title)).length : 0), 0) + [...dropped].filter(id => id.startsWith(`ap-${wk}-${kind}`)).length;
+  const spread = (kind, title, n, len, prefs, re, logType) => {
+    let need = Math.max(0, n - already(kind, re, logType)); const used = [];
+    const order = days.slice().sort((a, b) => freeMin(b) - freeMin(a));
+    for (const pass of [0, 1]) for (const k of order) {
+      if (need <= 0) break; if (used.includes(k) || (pass === 0 && used.some(u => Math.abs(diffDays(u, k)) === 1))) continue;
+      const dow = parseYmd(k).getDay(), [a, b, tg] = prefs(dow);
+      const s = place(D[k], len, a, b, tg) ?? place(D[k], len, D[k].start, D[k].end, tg);
+      if (s != null) { let i = 0; while (add.some(e => e.id === `ap-${wk}-${kind}${i}`) || S.events.some(e => e.id === `ap-${wk}-${kind}${i}` && !removable.has(e.id)) || dropped.has(`ap-${wk}-${kind}${i}`)) i++; mk(`ap-${wk}-${kind}${i}`, k, s, len, kind, title); used.push(k); need--; }
+    }
+    return need;
+  };
+  const short = {};
+  if (inc.workout) short.workout = spread('workout', L('Workout', 'Entraînement'), st.workoutPerWeek, st.workoutMin, dow => dow === 0 || dow === 6 ? [9 * 60, 18 * 60, 10 * 60] : [16 * 60, 20 * 60, 17 * 60], /workout|gym|yoga|run|pilates|sport|entraînement|course/i, 'workout');
+  if (inc.mealprep) short.mealprep = spread('mealprep', L('Meal prep', 'Préparation des repas'), st.mealPerWeek, st.mealMin, dow => dow === 0 || dow === 6 ? [10 * 60, 18 * 60, 14 * 60] : [17 * 60, 21 * 60, 19 * 60], /meal prep|prep meals|batch cook|popote|préparation des repas/i, 'meal');
+  // 4. tasks: what is left on each open task, before its deadline
+  const remain = x => { const sp = (x.steps || []).filter(s => !s.done); if (sp.length) return sp.reduce((a, s) => a + (+s.min || 25), 0); const est = +x.estH ? +x.estH * 60 : guessMinutes(x.title); const done = S.logs.filter(l => l.taskId === x.id).reduce((a, l) => a + (l.min || 0), 0); return Math.max(est - done, 25); };
+  const preBooked = x => S.events.filter(e => e.taskId === x.id && !removable.has(e.id) && e.date >= t && weekK.includes(e.date)).reduce((a, e) => a + toMin(e.end) - toMin(e.start), 0);
+  const horizon = ymd(addDays(parseYmd(wk), 13));
+  const prio = x => (x.deadline ? (x.deadline < t ? 0 : 1) : x.status === 'ip' ? 2 : 3) * 1e4 + (x.deadline ? diffDays(t, x.deadline) : 0);
+  const fillTasks = (list, kind, capPerDay, weekdayOnly, from, to, budget) => {
+    let left = budget;
+    for (const x of list) {
+      let m = Math.min(remain(x) - preBooked(x), 6 * 60); let n = 0;
+      for (const k of days) {
+        if (m < 20 || left < 20) break;
+        if (x.deadline && x.deadline >= t && k > x.deadline) break;
+        const dow = parseYmd(k).getDay(); if (weekdayOnly && (dow === 0 || dow === 6)) continue;
+        const d = D[k];
+        while (m >= 20 && left >= 20 && d[kind] + 20 <= capPerDay) {
+          const len = Math.min(m, 50, capPerDay - d[kind], left); const s = place(d, len, from, to, from);
+          if (s == null) break; n++; mk(`ap-${k}-t-${x.id}-${n}`, k, s, len, kind === 'work' ? 'job' : 'task', x.title, { taskId: x.id, cat: x.job ? x.job : (x.cat || 'school') });
+          d[kind] += len; m -= len; left -= len;
+        }
+      }
+    }
+    return left;
+  };
+  if (inc.work) {
+    const worked = sumMin('work', weekK, 'job'), fixed = weekK.filter(k => k >= t && D[k]).reduce((a, k) => a + D[k].evs.filter(e => !e.auto && e.cat === 'job').reduce((b, e) => b + toMin(e.end) - toMin(e.start), 0), 0);
+    let budget = Math.max(0, st.jobTarget * 60 - worked - fixed - S.events.filter(e => e.kind === 'job' && !removable.has(e.id) && weekK.includes(e.date)).reduce((a, e) => a + toMin(e.end) - toMin(e.start), 0));
+    const jobTasks = openTasks().filter(x => x.job === 'job').sort((a, b) => prio(a) - prio(b));
+    budget = fillTasks(jobTasks, 'work', 5 * 60, true, 9 * 60, 18 * 60, budget);
+    // still short of the weekly hours target: general work blocks
+    let gi = 0; for (const k of days) { const dow = parseYmd(k).getDay(); if (dow === 0 || dow === 6) continue; const d = D[k];
+      while (budget >= 30 && d.work + 30 <= 5 * 60) { const len = Math.min(budget, 90, 5 * 60 - d.work); const s = place(d, len, 9 * 60, 18 * 60, 9 * 60); if (s == null) break; gi++; mk(`ap-${k}-job${gi}`, k, s, len, 'job', L(`${jobName()} hours`, `Heures ${jobName()}`)); d.work += len; budget -= len; } }
+    short.work = Math.round(budget / 60 * 10) / 10;
+  }
+  if (inc.tasks) {
+    const other = openTasks().filter(x => x.job !== 'job' && ((x.deadline && x.deadline <= horizon) || x.status === 'ip')).sort((a, b) => prio(a) - prio(b));
+    fillTasks(other, 'task', 3 * 60, false, 9 * 60, endDay - 30, 99 * 60);
+  }
+  return { add, remove: [...removable], short };
+}
+function commitPlan2(wk, plan) {
+  const rm = new Set(plan.remove); S.events = S.events.filter(e => !rm.has(e.id));
+  for (const e of plan.add) S.events.push(e);
+  const wp = WP(); if (!wp.weeks.includes(wk)) wp.weeks.push(wk);
+  wp.weeks = wp.weeks.filter(w => w >= wkOf(todayKey()));
+}
+
+/* re-plan automatically when her week changes */
+function wpSig() {
+  const wp = S.settings.wplan; if (!wp || !wp.auto || !wp.weeks?.length) return null;
+  const t = todayKey(), keys = wp.weeks.flatMap(w => weekKeys(parseYmd(w))).filter(k => k >= t);
+  return JSON.stringify([keys.map(k => eventsOn(k).filter(e => !e.allDay && (!e.auto || e.pinned)).map(e => [e.id, e.start, e.end, e.title])),
+    openTasks().map(x => [x.id, x.deadline, x.estH, x.job, (x.steps || []).filter(s => !s.done).length]),
+    ['wake', 'bedtime', 'workoutPerWeek', 'workoutMin', 'mealPerWeek', 'mealMin', 'jobTarget', 'readDefault'].map(f => S.settings[f]), wp.inc]);
+}
+let wpMsg = '';
+function wpAfterChange(sig0, autoIds0) {
+  const wp = S.settings.wplan; if (!wp || !wp.weeks?.length) return;
+  // planned blocks she deleted herself stay gone
+  const now = new Set(S.events.filter(e => e.auto).map(e => e.id));
+  for (const id of autoIds0) if (!now.has(id) && !(wp.dropped ||= []).includes(id)) wp.dropped.push(id);
+  if (!wp.auto || sig0 == null || wpSig() === sig0) return;
+  let moved = 0;
+  for (const w of wp.weeks.filter(w => w >= wkOf(todayKey()))) {
+    const before = new Map(S.events.filter(e => e.auto && e.wk === w).map(e => [e.id, e.date + e.start]));
+    const p = planWeek(w); commitPlan2(w, p);
+    for (const e of p.add) if (before.get(e.id) !== e.date + e.start) moved++;
+  }
+  if (moved) wpMsg = L(`Week plan adjusted (${plural(moved, 'block')} moved)`, `Semaine ajustée (${moved} bloc${moved > 1 ? 's' : ''} déplacé${moved > 1 ? 's' : ''})`);
+}
+
+/* UI */
+const WP_INC = [['meals', 'Meals', 'Repas', 'bowl'], ['sleep', 'Sleep & wind down', 'Sommeil et détente', 'moon'], ['workout', 'Workouts', 'Entraînements', 'dumb'], ['mealprep', 'Meal prep', 'Préparation des repas', 'bowl'], ['read', 'Reading', 'Lecture', 'book'], ['work', 'Job hours', 'Heures de travail', 'brief'], ['tasks', 'Study & tasks', 'Études et tâches', 'cap']];
+function weekPlanSheet(offset = weekOffset) {
+  const base = addDays(new Date(), Math.max(0, offset) * 7), wk = ymd(weekStart(base)), wp = WP();
+  const inc = { ...wp.inc };
+  const draw = () => {
+    const p = planWeek(wk, inc), by = {};
+    for (const e of p.add) (by[e.date] ||= []).push(e);
+    const cnt = k => p.add.filter(e => e.kind === k).length, hrs = k => Math.round(p.add.filter(e => e.kind === k).reduce((a, e) => a + toMin(e.end) - toMin(e.start), 0) / 6) / 10;
+    const sum = [inc.meals && `${cnt('meal')} ${L('meals', 'repas')}`, inc.sleep && `${cnt('sleep') || cnt('wind')} ${L('bedtimes', 'couchers')}`, inc.workout && `${cnt('workout')} ${L(cnt('workout') === 1 ? 'workout' : 'workouts', 'entraînement(s)')}`, inc.mealprep && `${cnt('mealprep')} meal prep`, inc.read && `${cnt('read')} ${L('reading breaks', 'pauses lecture')}`, inc.work && `${hrs('job')} h ${jobName()}`, inc.tasks && `${hrs('task')} h ${L('study and tasks', 'études et tâches')}`].filter(Boolean).join(' · ');
+    const warn = [p.short.workout > 0 && L(`No room for ${p.short.workout} more workout${p.short.workout > 1 ? 's' : ''} this week.`, `Pas de place pour ${p.short.workout} entraînement(s) de plus.`), p.short.mealprep > 0 && L(`No room for ${p.short.mealprep} more meal prep.`, `Pas de place pour ${p.short.mealprep} préparation(s) de repas de plus.`), p.short.work > 0.4 && L(`${p.short.work} h of ${jobName()} hours did not fit.`, `${p.short.work} h de ${jobName()} n'ont pas trouvé de place.`)].filter(Boolean);
+    $('#wpOut').innerHTML = `<div class="notice" style="margin-bottom:12px"><b>${esc(sum)}</b>${warn.length ? `<div class="muted" style="margin-top:4px">${warn.map(esc).join(' ')}</div>` : ''}</div>
+      <div class="wp-days">${weekKeys(parseYmd(wk)).filter(k => k >= todayKey()).map(k => `<div class="wp-day"><div class="wp-dh">${esc(fmtShort(k))}</div>${(by[k] || []).filter(e => e.kind !== 'sleep' && e.kind !== 'wind').sort((a, b) => toMin(a.start) - toMin(b.start)).map(e => `<div class="wp-it"><span class="dot" style="background:${catColor(e.cat)}"></span><b>${fmt12(e.start)}</b><span class="wp-tt">${esc(e.title)}</span></div>`).join('') || `<div class="muted" style="font-size:13px">${L('Nothing new', 'Rien de nouveau')}</div>`}</div>`).join('')}</div>`;
+  };
+  openSheet(`${sheetHead(L('Plan my week', 'Planifier ma semaine'))}<p class="muted" style="margin-top:-6px">${L(`Glow fills the free time in your week (${fmtShort(wk)}) around what is already in your calendar. You can move or delete any block after.`, `Glow remplit le temps libre de ta semaine (${fmtShort(wk)}) autour de ce qui est déjà au calendrier. Tu peux déplacer ou supprimer chaque bloc ensuite.`)}</p>
+    <div class="chips" id="wpInc" style="margin-bottom:12px">${WP_INC.map(([id, en, fr, ic]) => `<button type="button" class="chip${inc[id] ? ' on' : ''}" data-i="${id}" aria-pressed="${!!inc[id]}">${icon(ic)}${L(en, fr)}</button>`).join('')}</div>
+    <div id="wpOut"></div>
+    <label class="row" style="gap:10px;margin:14px 0 4px;font-weight:600"><input type="checkbox" id="wpAuto" ${wp.auto !== false ? 'checked' : ''} style="width:22px;height:22px">${L('Re-plan by itself when I add or move things', 'Replanifier seule quand j’ajoute ou déplace quelque chose')}</label>
+    <div class="form-foot wp-foot">${wp.weeks.includes(wk) ? `<button class="btn" id="wpClear">${L('Clear the plan', 'Effacer le plan')}</button>` : '<span></span>'}<button class="btn primary" id="wpGo">${icon('cal')}${L('Put it in my calendar', 'Mettre au calendrier')}</button></div>`, { wide: true });
+  draw();
+  $('#wpInc').onclick = e => { const c = e.target.closest('[data-i]'); if (!c) return; inc[c.dataset.i] = !inc[c.dataset.i]; c.classList.toggle('on', inc[c.dataset.i]); c.setAttribute('aria-pressed', inc[c.dataset.i]); draw(); };
+  $('#wpGo').onclick = () => { const auto = $('#wpAuto').checked; closeSheet(true);
+    change(L('Your week is planned. Move or delete any block you like.', 'Ta semaine est planifiée. Déplace ou supprime les blocs à ton goût.'), () => { const w = WP(); w.inc = inc; w.auto = auto; w.dropped = (w.dropped || []).filter(id => !id.includes(wk) && !weekKeys(parseYmd(wk)).some(k => id.includes(k))); commitPlan2(wk, planWeek(wk, inc)); }); };
+  const cl = $('#wpClear'); if (cl) cl.onclick = () => { closeSheet(true); clearPlan(wk); };
+}
+function clearPlan(wk) {
+  change(L('Plan cleared', 'Plan effacé'), () => { const t = todayKey(), nm = nowMin(); S.events = S.events.filter(e => !(e.auto && e.wk === wk && !e.pinned && !(e.date < t || (e.date === t && toMin(e.start) < nm)))); const w = WP(); w.weeks = w.weeks.filter(x => x !== wk); });
+}
+function weekPlanCard(keys) {
+  const wk = keys[0], wp = S.settings.wplan, planned = wp?.weeks?.includes(wk), past = keys[6] < todayKey();
+  if (past) return '';
+  const auto = S.events.filter(e => e.auto && e.wk === wk), cnt = k => auto.filter(e => e.kind === k).length;
+  return `<section class="card span-12 wp-card"><div class="between" style="flex-wrap:wrap;gap:12px"><div><h3 style="margin:0">${planned ? L('Your week is planned', 'Ta semaine est planifiée') : L('Plan my week', 'Planifier ma semaine')}</h3>
+    <div class="muted" style="font-size:15px;margin-top:4px">${planned ? `${cnt('meal')} ${L('meals', 'repas')} · ${cnt('workout')} ${L('workouts', 'entraînements')} · ${cnt('mealprep')} meal prep · ${Math.round(auto.filter(e => e.kind === 'job' || e.kind === 'task').reduce((a, e) => a + toMin(e.end) - toMin(e.start), 0) / 60)} h ${L('work and study', 'travail et études')}${wp.auto !== false ? L(' · adjusts by itself', ' · s’ajuste seule') : ''}` : L('One tap: meals, sleep, workouts, meal prep, job hours and study, around what is already in your calendar.', 'Un clic : repas, sommeil, entraînements, préparation des repas, heures de travail et études, autour de ton calendrier.')}</div></div>
+    <button class="btn ${planned ? '' : 'primary'}" data-act="planWeek">${icon('cal')}${planned ? L('Redo or change', 'Refaire ou changer') : L('Plan my week', 'Planifier ma semaine')}</button></div></section>`;
+}
+const WP_ACTS = { planWeek: () => { closeSheet(true); weekPlanSheet(); } };
+
 /* ---------- Study: Pomodoro timer, what you're working on, parking lot, study stats ---------- */
 const PHASES = { focus: ['Focus', 'Concentration'], short: ['Short break', 'Petite pause'], long: ['Long break', 'Longue pause'] };
 const pomo = () => (S.ui.pomo ||= { phase: 'focus', running: false, ends: 0, left: 0, n: 0, subject: '', taskId: '', goal: '' });
@@ -2794,7 +2997,7 @@ function sameAsYesterday() {
 /* Simple Today: only meds, the next thing on the calendar, the next small step */
 function simpleToday() {
   const d = day(), t = todayKey(), nm = nowMin();
-  const nextEv = eventsOn(t).filter(e => !e.allDay && toMin(e.end) > nm)[0];
+  const nextEv = eventsOn(t).filter(e => !e.allDay && toMin(e.end) > nm && notRoutine(e))[0];
   const parts = [];
   if (!d.meds) parts.push(`<section class="card span-12"><div class="row" style="justify-content:space-between"><h2>${L('Meds', 'Médicaments')}</h2><button class="btn primary" style="font-size:19px;min-height:56px" data-act="takeMeds">${icon('check')}${L('I took my meds', "J'ai pris mes médicaments")}</button></div></section>`);
   parts.push(`<section class="card span-12"><div class="kick">${L('Next on your calendar', 'Prochain au calendrier')}</div>${nextEv ? `<button class="ag-item" style="border:0" data-act="eventSheet" data-id="${nextEv.id}" data-occ="${nextEv.occ}"><span class="cbar" style="background:${catColor(nextEv.cat)}"></span><span class="t" style="font-size:22px">${nextEv.start}</span><span style="font-size:20px;font-weight:700">${esc(nextEv.title)}</span></button>` : `<p style="font-size:19px;margin:8px 0 0">${L('Nothing else today. Free time.', "Rien d'autre aujourd'hui. Du temps libre.")}</p>`}</section>`);
@@ -3175,12 +3378,12 @@ const isNarrow = () => matchMedia('(max-width:900px)').matches;
 function weekView() {
   const base = addDays(new Date(), weekOffset * 7), keys = weekKeys(base), t = todayKey();
   const head = `<div class="head"><div><h1>My week</h1><div class="date">${fmtMD(keys[0])} – ${fmtMD(keys[6])}</div></div>
-    <div class="head-actions">${weekTabs('cal')}<button class="btn icon" data-act="weekNav" data-v="-1" aria-label="Previous week">${icon('chevL')}</button><button class="btn" data-act="weekNav" data-v="0">This week</button><button class="btn icon" data-act="weekNav" data-v="1" aria-label="Next week">${icon('chevR')}</button><button class="btn" data-act="icsImport">Import</button><button class="btn" data-act="printWeek">Print</button><button class="btn primary" data-act="eventSheet">${icon('plus')}Event</button></div></div>`;
+    <div class="head-actions">${weekTabs('cal')}<button class="btn icon" data-act="weekNav" data-v="-1" aria-label="Previous week">${icon('chevL')}</button><button class="btn" data-act="weekNav" data-v="0">This week</button><button class="btn icon" data-act="weekNav" data-v="1" aria-label="Next week">${icon('chevR')}</button><button class="btn primary" data-act="planWeek">${icon('cal')}${L('Plan my week', 'Planifier ma semaine')}</button><button class="btn" data-act="icsImport">Import</button><button class="btn" data-act="printWeek">Print</button><button class="btn primary" data-act="eventSheet">${icon('plus')}Event</button></div></div>`;
   if (isNarrow()) {
     return head + `<section class="card">${keys.map(k => {
       const evs = eventsOn(k), due = dueOn(k), cds = S.countdowns.filter(c => c.date === k);
       return `<div class="agenda-day"><div class="between"><h3 style="${k === t ? 'color:var(--link)' : ''}">${fmtLong(k)}${k === t ? ' · today' : ''}</h3><button class="btn sm icon" data-act="eventSheet" data-date="${k}" aria-label="Add on ${fmtLong(k)}">${icon('plus')}</button></div>
-      ${evs.map(e => `<button class="ag-item" data-act="eventSheet" data-id="${e.id}" data-occ="${e.occ}"><span class="cbar" style="background:${catColor(e.cat)}"></span><span class="t">${e.allDay ? 'All day' : e.start}</span><span>${esc(e.title)}</span></button>`).join('')}
+      ${evs.map(e => `<button class="ag-item${isRoutine(e) ? ' routine' : ''}" data-act="eventSheet" data-id="${e.id}" data-occ="${e.occ}"><span class="cbar" style="background:${catColor(e.cat)}"></span><span class="t">${e.allDay ? 'All day' : e.start}</span><span>${esc(e.title)}</span></button>`).join('')}
       ${due.map(x => `<button class="ag-item" data-act="taskSheet" data-id="${x.id}"><span class="cbar" style="background:${catColor(x.cat)}"></span><span class="t">Due</span><span>${esc(x.title)}</span></button>`).join('')}
       ${cds.map(c => `<div class="ag-item"><span class="cbar" style="background:${catColor(c.cat)}"></span><span class="t">${icon('hour')}</span><span>${esc(c.title)}</span></div>`).join('')}
       ${!evs.length && !due.length && !cds.length ? '<div class="muted" style="padding:6px 0 4px">Free</div>' : ''}</div>`;
@@ -3196,7 +3399,7 @@ function weekView() {
   const cols = keys.map(k => {
     const timed = eventsOn(k).filter(e => !e.allDay), lay = layoutCols(timed);
     const evs = timed.map(e => { const s = toMin(e.start), en = Math.max(toMin(e.end), s + 20), c = catColor(e.cat), { col, n } = lay.get(e) || { col: 0, n: 1 };
-      return `<button class="ev" style="top:${(s - H0 * 60) / 60 * 48}px;height:${Math.max((en - s) / 60 * 48 - 2, 20)}px;background:${tint(c, .22)};border-color:${tint(c, .5)};${n > 1 ? `left:calc(${col / n * 100}% + 2px);right:auto;width:calc(${100 / n}% - 4px)` : ''}" data-act="eventSheet" data-id="${e.id}" data-occ="${e.occ}"><b>${esc(e.title)}</b>${e.start}</button>`; }).join('');
+      return `<button class="ev${e.auto ? ' auto' : ''}${isRoutine(e) ? ' routine' : ''}" style="top:${(s - H0 * 60) / 60 * 48}px;height:${Math.max((en - s) / 60 * 48 - 2, 20)}px;background:${tint(c, .22)};border-color:${tint(c, .5)};${n > 1 ? `left:calc(${col / n * 100}% + 2px);right:auto;width:calc(${100 / n}% - 4px)` : ''}" data-act="eventSheet" data-id="${e.id}" data-occ="${e.occ}"><b>${esc(e.title)}</b>${e.start}</button>`; }).join('');
     const nm = nowMin();
     return `<div class="wk-col">${hours.map(h => `<div class="wk-slot" data-act="eventSheet" data-date="${k}" data-start="${hm(h * 60)}" aria-label="Add event ${fmtShort(k)} ${h}:00"></div>`).join('')}${evs}${k === t && nm >= H0 * 60 ? `<div class="now" style="left:0;top:${(nm - H0 * 60) / 60 * 48}px"></div>` : ''}</div>`;
   }).join('');
@@ -3405,13 +3608,13 @@ function dayTabs() { return `<div class="pills seg"><button class="pill on" data
 function weekDashView() {
   const base = addDays(new Date(), weekOffset * 7), keys = weekKeys(base), t = todayKey(), st = S.settings;
   const past = keys.filter(k => k <= t), isNow = keys.includes(t);
-  const items = k => [...eventsOn(k).map(e => ({ t: e.allDay ? '' : e.start, title: e.title, cat: e.cat, act: `data-act="eventSheet" data-id="${e.id}" data-occ="${e.occ}"` })),
+  const items = k => [...eventsOn(k).filter(notRoutine).map(e => ({ t: e.allDay ? '' : e.start, title: e.title, cat: e.cat, act: `data-act="eventSheet" data-id="${e.id}" data-occ="${e.occ}"` })),
     ...S.tasks.filter(x => x.deadline === k).map(x => ({ t: 'Due', title: x.title, cat: x.cat, done: x.status === 'done', act: `data-act="taskSheet" data-id="${x.id}"` })),
     ...S.countdowns.filter(c => c.date === k).map(c => ({ t: '', title: c.title, cat: c.cat, act: `data-act="countdownSheet" data-id="${c.id}"` }))];
   const counts = keys.map(k => items(k).filter(i => !i.done).length), busiest = Math.max(...counts);
-  const free = keys.filter((k, i) => k >= t && !eventsOn(k).some(e => !e.allDay && toMin(e.end) > 17 * 60)).map(k => DOW[parseYmd(k).getDay()].slice(0, 3));
+  const free = keys.filter((k, i) => k >= t && !eventsOn(k).filter(e => !e.auto).some(e => !e.allDay && toMin(e.end) > 17 * 60)).map(k => DOW[parseYmd(k).getDay()].slice(0, 3));
   const dueOpen = S.tasks.filter(x => x.status !== 'done' && x.deadline && keys.includes(x.deadline)).sort((a, b) => a.deadline.localeCompare(b.deadline));
-  const evN = keys.reduce((a, k) => a + eventsOn(k).length, 0);
+  const evN = keys.reduce((a, k) => a + eventsOn(k).filter(notRoutine).length, 0);
   const bd = busiest ? DOW[parseYmd(keys[counts.indexOf(busiest)]).getDay()] : '';
   const summary = frOn() ? `${evN} événement${evN === 1 ? '' : 's'} et ${dueOpen.length} tâche${dueOpen.length === 1 ? '' : 's'} à remettre${busiest ? `. Journée la plus chargée : <b>${bd}</b> (${busiest})` : ''}.${free.length && isNow ? ` Soirées libres : ${free.join(', ')}.` : ''}`
     : `${plural(evN, 'event')} and ${plural(dueOpen.length, 'open task')} due${busiest ? `. Busiest day: <b>${bd}</b> (${busiest} things)` : ''}.${free.length && isNow ? ` Free evenings left: ${free.join(', ')}.` : ''}`;
@@ -3431,6 +3634,7 @@ function weekDashView() {
   return `<div class="head"><div><h1>${isNow ? 'This week' : weekOffset < 0 ? 'Past week' : 'Coming week'}</h1><div class="date">${fmtMD(keys[0])} – ${fmtMD(keys[6])}</div></div>
     <div class="head-actions">${weekTabs('dash')}<button class="btn icon" data-act="weekNav" data-v="-1" aria-label="Previous week">${icon('chevL')}</button><button class="btn" data-act="weekNav" data-v="0">This week</button><button class="btn icon" data-act="weekNav" data-v="1" aria-label="Next week">${icon('chevR')}</button></div></div>
   ${quickRow()}
+  ${weekPlanCard(keys)}
   <div class="grid">
     <section class="card span-12"><div class="card-h"><h3>Week at a glance</h3><button class="btn sm" data-act="eventSheet">${icon('plus')}Event</button></div><p style="margin:0 0 14px;font-size:17px">${summary}</p>
       <div class="glance">${keys.map((k, i) => { const its = items(k); const d = parseYmd(k);
@@ -3559,6 +3763,7 @@ const A = {
     <button class="tile" data-act="vmGo" data-v="arrange"><span class="ti" style="background:var(--grad-text)">${icon('sliders')}</span>${L('Arrange cards', 'Organiser')}</button>
     <button class="tile" data-act="vmGo" data-v="customize"><span class="ti" style="background:var(--grad-text)">${icon('spark')}</span>Customize</button>
     <button class="tile" data-act="vmGo" data-v="planDay"><span class="ti" style="background:var(--grad-text)">${icon('clock')}</span>${L('Plan my day', 'Planifier ma journée')}</button>
+    <button class="tile" data-act="planWeek"><span class="ti" style="background:var(--grad-text)">${icon('cal')}</span>${L('Plan my week', 'Planifier ma semaine')}</button>
     <button class="tile" data-act="moreGo" data-v="weekdash"><span class="ti" style="background:var(--grad-text)">${icon('cal')}</span>${L('My week', 'Ma semaine')}</button>
     <button class="tile" data-act="moreGo" data-v="evening"><span class="ti" style="background:var(--grad-text)">${icon('moon')}</span>Evening check-in</button></div>`),
   vmGo: el => { closeSheet(true); if (el.dataset.v === 'planDay' && S.ui.ptab === 'habits') S.ui.ptab = 'now'; A[el.dataset.v](el); },
@@ -3621,7 +3826,7 @@ const A = {
   syncOff: () => ask('Turn off sync on this device?', 'Your data stays on this device and in your private storage. This device just stops syncing.', 'Turn off', () => { SY = null; localStorage.removeItem(SYNC_KEY); syncFoot(); render(); }),
   welcomeDone: () => { S.settings.name = ($('#wName')?.value || '').trim() || S.settings.name; S.ui.welcomed = true; save(); go('today'); }
 };
-Object.assign(A, GAME_ACTS);
+Object.assign(A, GAME_ACTS, WP_ACTS);
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]'); if (!el || el.tagName === 'FORM') return;
   if (el.tagName === 'LABEL') return;
