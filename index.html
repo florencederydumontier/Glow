@@ -374,10 +374,11 @@ const weekStart = d => { const x = new Date(d.getFullYear(), d.getMonth(), d.get
 const weekKeys = d => { const s = weekStart(d); return [...Array(7)].map((_, i) => ymd(addDays(s, i))); };
 const DOW = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const MON = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const frOn = () => S?.settings?.lang === 'fr';
 const fmtLong = k => { const d = parseYmd(k); return `${DOW[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}`; };
-const fmtShort = k => { const d = parseYmd(k); return `${DOW[d.getDay()].slice(0,3)} ${MON[d.getMonth()].slice(0,3)} ${d.getDate()}`; };
-const fmtMD = k => { const d = parseYmd(k); return `${MON[d.getMonth()].slice(0,3)} ${d.getDate()}`; };
-const fmt12 = s => { const m = toMin(s); if (m == null) return ''; let h = Math.floor(m / 60) % 24; const ap = h >= 12 ? 'pm' : 'am'; h = h % 12 || 12; return `${h}:${pad(m % 60)} ${ap}`; };
+const fmtShort = k => { const d = parseYmd(k); return frOn() ? `${DOW[d.getDay()].slice(0,3).toLowerCase()} ${d.getDate()} ${MONA_FR[d.getMonth()]}` : `${DOW[d.getDay()].slice(0,3)} ${MON[d.getMonth()].slice(0,3)} ${d.getDate()}`; };
+const fmtMD = k => { const d = parseYmd(k); return frOn() ? `${d.getDate()} ${MONA_FR[d.getMonth()]}` : `${MON[d.getMonth()].slice(0,3)} ${d.getDate()}`; };
+const fmt12 = s => { const m = toMin(s); if (m == null) return ''; if (frOn()) return `${Math.floor(m / 60) % 24} h ${pad(m % 60)}`; let h = Math.floor(m / 60) % 24; const ap = h >= 12 ? 'pm' : 'am'; h = h % 12 || 12; return `${h}:${pad(m % 60)} ${ap}`; };
 const fmtDur = min => { min = Math.round(min); if (min < 60) return `${min} min`; const h = Math.floor(min / 60), m = min % 60; return m ? `${h} h ${pad(m)}` : `${h} h`; };
 const fmtH = h => (Math.round(h * 100) / 100).toString().replace(/\.0$/, '');
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
@@ -548,6 +549,178 @@ function applyTheme() {
   const m = $('meta[name=theme-color]'); if (m) m.content = dark ? '#170a1f' : '#fdeef6';
 }
 mqDark.addEventListener?.('change', () => { applyTheme(); });
+
+/* ---------- French (Français) ----------
+   The screens are written in English; when French is on, a translation layer swaps the text as it appears.
+   Exact phrases come from FR, changing phrases (numbers, names, dates) from FR_RE. */
+const isFR = () => S?.settings?.lang === 'fr';
+const L = (en, fr) => isFR() ? fr : en;
+const FR = {
+  // navigation and headers
+  'Today': "Aujourd'hui", 'My week': 'Ma semaine', 'Work': 'Travail', 'School': 'École', 'Notes': 'Notes', 'Goals': 'Objectifs', 'Books': 'Livres', 'Friends': 'Amis', 'Me': 'Moi',
+  'Week': 'Semaine', 'More': 'Plus', 'Day': 'Jour', 'dashboard': 'tableau de bord', 'Overview': "Vue d'ensemble", 'Calendar': 'Calendrier', 'This week': 'Cette semaine',
+  'Past week': 'Semaine passée', 'Coming week': 'Semaine à venir', 'Customize': 'Personnaliser', 'Customize Today': "Personnaliser Aujourd'hui", 'Print': 'Imprimer', 'Import': 'Importer',
+  'Saved on this device': 'Enregistré sur cet appareil', 'Good morning': 'Bonjour', 'Good afternoon': 'Bon après-midi', 'Good evening': 'Bonsoir', 'Good night': 'Bonne nuit',
+  // add box, + menu
+  'Add': 'Ajouter', 'Add anything': 'Ajouter', 'Add anything: dinner w/ Sam fri 7pm, worked 2h CATS, read 20 min': 'Ajouter : souper avec Sam ven 19h, worked 2h CATS, read 20 min',
+  'Or just type': 'Ou écris simplement', 'Or just type: dentist tue 4pm': 'Ou écris : dentiste mardi 16h', 'Again': 'Encore', 'Plan': 'Planifier', 'Log': 'Noter', 'Write': 'Écrire',
+  'Event': 'Événement', 'Task': 'Tâche', 'Deadline': 'Échéance', 'Countdown': 'Compte à rebours', 'Meds': 'Médicaments', 'Water': 'Eau', 'Worked hours': 'Heures travaillées',
+  'Study': 'Étude', 'Workout': 'Entraînement', 'Meal prep': 'Préparation des repas', 'Reading': 'Lecture', 'Friends outing': 'Sortie entre amis', 'Reached out': 'Pris des nouvelles',
+  'Screen time': "Temps d'écran", 'Sleep': 'Sommeil', 'Check-in': 'Bilan', 'Note': 'Note', 'Sleep note': 'Note de sommeil', 'Book': 'Livre', 'Goal': 'Objectif', 'Edit': 'Modifier',
+  'Workout, meal prep, reading and study log right away with your usual length. Tap Change in the message to adjust.': "Entraînement, repas, lecture et étude se notent tout de suite avec ta durée habituelle. Touche Changer dans le message pour ajuster.",
+  'Save as a quick button': 'Garder comme bouton rapide', 'Quick buttons': 'Boutons rapides', 'Button says': 'Texte du bouton', 'What it does (typed like in the Add box)': "Ce qu'il fait (écrit comme dans la boîte Ajouter)",
+  'One tap adds the entry. Examples:': "Un toucher ajoute l'entrée. Exemples :", '(adds it to today\'s calendar),': "(l'ajoute au calendrier d'aujourd'hui),", 'Add a button': 'Ajouter un bouton', 'Not understood yet': 'Pas encore compris',
+  // morning
+  'Three quick taps, then your day.': 'Trois touches rapides, puis ta journée.', '1 · Meds': '1 · Médicaments', '2 · Sleep': '2 · Sommeil', '3 · How do you feel?': '3 · Comment te sens-tu?',
+  '1 low · 5 great': '1 bas · 5 super', 'I took my meds': "J'ai pris mes médicaments", 'Remind me in 30 min': 'Rappelle-moi dans 30 min', 'Last night': 'La nuit dernière',
+  'Went to bed': 'Couchée à', 'Woke up': 'Réveillée à', 'Done, show my day': 'Terminé, montre ma journée', 'Skip for now': 'Plus tard', 'Mood': 'Humeur', 'Energy': 'Énergie', 'Stress': 'Stress',
+  'Focus': 'Concentration', 'Low': 'Bas', 'Mid': 'Moyen', 'High': 'Élevé', 'Scattered': 'Dispersée', 'Okay': 'Correcte', 'Sharp': 'Vive', 'Tags': 'Étiquettes', '+ tag': '+ étiquette', 'New tag': 'Nouvelle étiquette',
+  'Morning check-in': 'Bilan du matin', 'Edit check-in': 'Modifier le bilan', 'Check in': 'Faire le bilan', 'then a quick check-in': 'puis un petit bilan', 'Morning check-in not done': 'Bilan du matin pas fait',
+  // evening
+  'Evening check-in': 'Bilan du soir', 'Back to today': "Retour à aujourd'hui", 'Social media today': "Réseaux sociaux aujourd'hui", 'Other': 'Autre', 'How was today?': "Comment s'est passée ta journée?",
+  'One line is plenty': 'Une ligne suffit', 'Read before bed?': 'Lire avant de dormir?', 'Even 10 minutes counts': 'Même 10 minutes, ça compte', 'Done for today': "Terminé pour aujourd'hui",
+  "I'm going to bed now": 'Je vais me coucher', 'Target 11:00 pm · start winding down': 'Objectif 23 h · commence à ralentir', 'Start': 'Commencer', 'about 1 minute': 'environ 1 minute',
+  'Past bedtime, head to bed when you can': "L'heure est passée, va te coucher quand tu peux",
+  // today cards
+  'Your day in short': 'Ta journée en bref', 'Ask Claude': 'Demander à Claude', 'Ask again': 'Redemander', 'Claude:': 'Claude :', 'Countdowns': 'Comptes à rebours', 'No countdowns yet.': 'Aucun compte à rebours.',
+  'No countdowns.': 'Aucun compte à rebours.', 'Coming up': 'À venir', 'Do this next': 'À faire ensuite', 'Not now': 'Pas maintenant', 'Split into steps': 'Diviser en étapes',
+  'Nothing waiting. Enjoy it.': "Rien en attente. Profites-en.", 'Add a task': 'Ajouter une tâche', 'Focusing on': 'Concentration sur', 'Break time': 'Pause', 'Stand up, stretch, drink some water': "Lève-toi, étire-toi, bois de l'eau",
+  'Task done': 'Tâche terminée', 'Step done': 'Étape terminée', 'Stop': 'Arrêter', 'Make it 2 L?': 'Passer à 2 L?', 'No sleep logged for last night yet.': 'Pas encore de sommeil noté pour cette nuit.',
+  'Purple bars = in bed on time': "Barres mauves = couchée à l'heure", 'Find me time': 'Trouve-moi du temps', 'Friends outings': 'Sorties entre amis', 'CATS hours': 'Heures CATS',
+  'Social media': 'Réseaux sociaux', 'Not logged today. Check Screen Time on your phone in the evening.': "Pas noté aujourd'hui. Regarde Temps d'écran sur ton téléphone le soir.",
+  'Logged today': "Noté aujourd'hui", 'Nothing yet. Tap + to log something.': 'Rien encore. Touche + pour noter quelque chose.', 'Today (calendar)': "Aujourd'hui (calendrier)", 'Meds & check-in': 'Médicaments et bilan',
+  'Choose which cards show on Today, and their order (arrows). Wide cards stay wide.': "Choisis les cartes affichées sur Aujourd'hui et leur ordre (flèches). Les cartes larges restent larges.",
+  'Reset order': "Réinitialiser l'ordre", 'Look': 'Apparence', 'Match my Mac': 'Comme mon Mac', 'Light': 'Clair', 'Dark': 'Sombre', 'Pink': 'Rose', 'Lilac': 'Lilas', 'Peach': 'Pêche', 'Glass blur': 'Flou du verre',
+  // week
+  'Week at a glance': "La semaine d'un coup d'œil", 'Habits': 'Habitudes', 'Meds taken': 'Médicaments pris', 'Water goal': "Objectif d'eau", 'Reading · study': 'Lecture · étude', 'Log hours': 'Noter des heures',
+  'Sleep and screen': 'Sommeil et écran', 'average sleep': 'sommeil moyen', 'Mood, morning and evening': 'Humeur, matin et soir', 'Morning': 'Matin', 'Evening': 'Soir', 'Free': 'Libre',
+  'Your check-ins will show here: how your mood moves from morning to evening.': "Tes bilans s'afficheront ici : comment ton humeur change du matin au soir.", 'Nothing due.': 'Rien à remettre.',
+  'Nothing planned.': 'Rien de prévu.', 'Add event': 'Ajouter un événement', 'all day': 'toute la journée', 'All day': 'Toute la journée', 'Due': 'À remettre', 'Tap an empty slot to add an event there.': 'Touche une case vide pour y ajouter un événement.',
+  // work
+  'CATS and SRC': 'CATS et SRC', 'CATS hours this week': 'Heures CATS cette semaine', 'SRC meeting': 'Réunion SRC', 'Every 2 weeks. Day and time not set yet.': "Aux 2 semaines. Jour et heure pas encore choisis.",
+  'Set day and time': "Choisir le jour et l'heure", 'Every 2 weeks': 'Aux 2 semaines', 'Every week': 'Chaque semaine', 'Change': 'Changer', 'Tasks': 'Tâches', 'All': 'Tout', 'Still open from before': 'Encore ouvert, de plus tôt',
+  'Later': 'Plus tard', 'No deadline': 'Sans échéance', 'No open tasks. Nice.': 'Aucune tâche ouverte. Bravo.', 'Project Incubator': 'Project Incubator', 'No Incubator tasks yet.': "Pas encore de tâches pour l'Incubator.",
+  // school
+  'Add a syllabus': 'Ajouter un plan de cours', 'Exam countdown': 'Compte à rebours examen', 'Assignment': 'Travail', 'Exams and big dates': 'Examens et grandes dates', 'Assignments': 'Travaux',
+  'Classes this week': 'Cours cette semaine', 'Class': 'Cours', 'No classes on the calendar this week.': 'Aucun cours au calendrier cette semaine.', 'Nothing yet.': 'Rien encore.', 'Winter 2027 · 4 courses': 'Hiver 2027 · 4 cours',
+  'Work and exams': 'Travaux et examens', 'Read it': 'Lire', 'Add selected': 'Ajouter la sélection', 'Choose PDF': 'Choisir le PDF', 'Or paste the text': 'Ou colle le texte', 'Paste the whole syllabus here': 'Colle tout le plan de cours ici',
+  // notes, goals, books, friends
+  'Sleep notes': 'Notes de sommeil', 'Learning about your sleep': 'Mieux comprendre ton sommeil', 'No notes yet.': 'Pas encore de notes.', 'Gentle tracking. No streaks to break.': 'Un suivi doux. Pas de série à briser.',
+  'Change targets': 'Changer les objectifs', 'My goals': 'Mes objectifs', 'Add something you want to work toward.': 'Ajoute quelque chose vers quoi tu veux avancer.', 'Workouts': 'Entraînements', 'Friends': 'Amis',
+  'Reading now': 'En cours', 'Want to read': 'À lire', 'Finished': 'Terminés', 'Empty shelf.': 'Tablette vide.', 'One hello each a month, spread out.': 'Un petit bonjour à chacun par mois, étalé.',
+  'Log outing': 'Noter une sortie', 'Friend': 'Ami·e', 'Reach out': 'Prendre des nouvelles', 'Outings': 'Sorties', 'Not logged yet': 'Pas encore noté', 'Talked today': "Parlé aujourd'hui", 'this week': 'cette semaine',
+  'Add the friends you want to keep in touch with.': 'Ajoute les amis avec qui tu veux garder contact.', 'None logged yet.': 'Aucune notée.', 'Add a friend': 'Ajouter un ami', 'Name': 'Nom',
+  // me
+  'Settings, reminders and your data': 'Réglages, rappels et tes données', 'You': 'Toi', 'Name for greetings': 'Prénom pour les salutations', 'Reminders': 'Rappels', 'Targets': 'Objectifs',
+  'Meds reminder': 'Rappel des médicaments', 'First reminder': 'Premier rappel', 'Then every (min)': 'Puis aux (min)', 'Bedtime nudge': "Rappel de l'heure du coucher", 'Bedtime': 'Heure du coucher',
+  'Nudge (min before)': 'Rappel (min avant)', 'Water reminders (10:00 to 20:00)': "Rappels d'eau (10 h à 20 h)", 'Water reminder every (min)': "Rappel d'eau aux (min)", 'Water goal (ml)': "Objectif d'eau (ml)",
+  'My glass/bottle (ml)': 'Mon verre/bouteille (ml)', 'Usual wake-up': 'Réveil habituel', 'Social media limit (min)': 'Limite réseaux sociaux (min)', 'Workouts per week': 'Entraînements par semaine',
+  'Workout length (min)': "Durée d'entraînement (min)", 'Meal preps per week': 'Préparations de repas par semaine', 'Meal prep length (min)': 'Durée de préparation (min)', 'Quick reading log (min)': 'Lecture rapide (min)',
+  'Quick study log (min)': 'Étude rapide (min)', 'CATS hours per week': 'Heures CATS par semaine', 'Nudge if no outing for (days)': 'Rappel si aucune sortie depuis (jours)', 'Focus timer (min)': 'Minuteur de concentration (min)',
+  'Break (min)': 'Pause (min)', 'Check-in questions': 'Questions du bilan', "Switch off anything you don't want to answer.": 'Désactive ce que tu ne veux pas répondre.', 'Focus (morning)': 'Concentration (matin)',
+  '"How was today?" (evening)': '« Comment s\'est passée ta journée? » (soir)', 'Categories': 'Catégories', 'Category': 'Catégorie', 'Your data': 'Tes données', 'Back up now': 'Sauvegarder maintenant',
+  'Restore a backup': 'Restaurer une sauvegarde', 'Load a starter file': 'Charger un fichier de départ', 'Import a calendar': 'Importer un calendrier', 'Erase everything': 'Tout effacer', 'Erase everything?': 'Tout effacer?',
+  'Turn on notifications': 'Activer les notifications', 'Send a test': 'Envoyer un test', 'Language': 'Langue',
+  'Sync Mac and iPhone': 'Synchroniser Mac et iPhone', 'Set up sync': 'Configurer la synchro', 'Sync now': 'Synchroniser', 'Copy setup code for iPhone': "Copier le code pour l'iPhone", 'Turn off on this device': 'Désactiver sur cet appareil',
+  'AI helper (optional)': 'Aide IA (facultatif)', 'Test it': 'Tester', 'Remove key': 'Retirer la clé', 'Save': 'Enregistrer', 'The key stays on this device only. It is not synced.': "La clé reste seulement sur cet appareil. Elle n'est pas synchronisée.",
+  // forms
+  'New event': 'Nouvel événement', 'Edit event': "Modifier l'événement", 'What': 'Quoi', 'Ends on (optional)': 'Finit le (facultatif)', 'Starts': 'Début', 'Ends': 'Fin', 'Repeats': 'Répétition',
+  'Just once': 'Une seule fois', 'Notes': 'Notes', 'Optional': 'Facultatif', 'Delete': 'Supprimer', 'Copy to another day': 'Copier à un autre jour', 'Cancel': 'Annuler', 'Tomorrow': 'Demain',
+  'New task': 'Nouvelle tâche', 'Edit task': 'Modifier la tâche', 'New deadline': 'Nouvelle échéance', 'For': 'Pour', 'Me / school': 'Moi / école', 'Estimated hours': 'Heures estimées', 'Assigned': 'Assignée le',
+  'Status': 'Statut', 'To do': 'À faire', 'In progress': 'En cours', 'Done': 'Fait', 'Project (optional)': 'Projet (facultatif)', 'Small steps': 'Petites étapes', 'Split for me': 'Divise pour moi', 'Split with AI': "Diviser avec l'IA",
+  'Add a step, then press Enter': 'Ajoute une étape, puis Entrée', 'Big task? Break it into 15 to 30 minute steps so it is easy to start.': 'Grosse tâche? Divise-la en étapes de 15 à 30 minutes pour que ce soit facile de commencer.',
+  'Next week': 'Semaine prochaine', 'New countdown': 'Nouveau compte à rebours', 'Edit countdown': 'Modifier le compte à rebours', 'Counting down to': 'Compte à rebours vers', 'Date': 'Date', 'Last day (optional)': 'Dernier jour (facultatif)',
+  'Log worked hours': 'Noter des heures travaillées', 'Job': 'Emploi', 'Hours': 'Heures', 'Or type hours': 'Ou écris les heures', 'Or minutes': 'Ou les minutes', 'Sleep, last night': 'Sommeil, la nuit dernière',
+  'Friends outing': 'Sortie entre amis', 'Who (optional)': 'Qui (facultatif)', 'What (optional)': 'Quoi (facultatif)', 'Time with your boyfriend counts when friends are there too.': 'Le temps avec ton chum compte quand des amis sont là aussi.',
+  'Who did you reach out to?': 'De qui as-tu pris des nouvelles?', 'Someone else': "Quelqu'un d'autre", 'Edit note': 'Modifier la note', 'New goal': 'Nouvel objectif', 'Edit goal': "Modifier l'objectif",
+  'By (optional)': "D'ici le (facultatif)", 'Why it matters (optional)': 'Pourquoi c\'est important (facultatif)', 'Add a book': 'Ajouter un livre', 'Title': 'Titre', 'Author': 'Auteur·e', 'Shelf': 'Tablette',
+  'Cover colour': 'Couleur de couverture', 'Own cover photo': 'Ma photo de couverture', 'Remove photo': 'Retirer la photo', 'Rating': 'Note', 'Only this one': 'Seulement celui-ci', 'All of them': 'Tous',
+  'Delete repeating event': "Supprimer l'événement répété", 'Close': 'Fermer', 'Undo': 'Annuler', 'Welcome to Glow': 'Bienvenue dans Glow', 'Start ': 'Commencer',
+  'Your day, your habits, your work, in one calm place. Three quick things and you\'re in.': "Ta journée, tes habitudes, ton travail, dans un seul endroit calme. Trois petites choses et c'est parti.",
+  '1 · Your name': '1 · Ton prénom', 'What should Glow call you?': "Comment Glow devrait-il t'appeler?", '2 · Your starter file (optional)': '2 · Ton fichier de départ (facultatif)', 'Choose starter file': 'Choisir le fichier de départ',
+  '3 · Reminders': '3 · Rappels', 'Turn on reminders': 'Activer les rappels', 'Glow can remind you about meds and bedtime. Your Mac will ask you to allow it.': "Glow peut te rappeler tes médicaments et l'heure du coucher. Ton Mac te demandera la permission.",
+  'Already using Glow on your Mac?': 'Tu utilises déjà Glow sur ton Mac?', 'Connect sync': 'Connecter la synchro', 'Connect': 'Connecter', 'Import from link': 'Importer depuis le lien', 'Choose .ics file': 'Choisir le fichier .ics',
+  'Or use a calendar link': 'Ou utilise un lien de calendrier', 'Calendar link (.ics)': 'Lien du calendrier (.ics)', 'How to get your Outlook calendar file': 'Comment obtenir le fichier de ton calendrier Outlook',
+  'When your syllabi arrive in January, tap': 'Quand tes plans de cours arriveront en janvier, touche', 'No days logged yet': 'Aucun jour noté', 'No nights logged yet': 'Aucune nuit notée',
+  'and choose the PDF. Claude reads it and adds your class times, due dates and exams, with each assignment split into small steps. You check it all before anything is added. (Needs the AI helper in Me.)': "et choisis le PDF. Claude le lit et ajoute tes heures de cours, tes dates de remise et tes examens, avec chaque travail divisé en petites étapes. Tu vérifies tout avant que ce soit ajouté. (Demande l'aide IA dans Moi.)",
+  'Off. Everything is saved only on this device. Turn sync on to see the same things on your Mac and iPhone. Follow the sync guide from Claude.': "Désactivée. Tout est enregistré seulement sur cet appareil. Active la synchro pour voir la même chose sur ton Mac et ton iPhone. Suis le guide de synchro de Claude.",
+  'Off. With an Anthropic API key, Claude can summarize your day, split tasks into steps and turn a syllabus into a study plan. Each use costs a few cents from your Anthropic account. What you ask about is sent to Anthropic to answer it.': "Désactivée. Avec une clé API Anthropic, Claude peut résumer ta journée, diviser tes tâches en étapes et transformer un plan de cours en plan d'étude. Chaque utilisation coûte quelques cents sur ton compte Anthropic. Ce que tu demandes est envoyé à Anthropic pour y répondre.",
+  'Notifications are blocked. On your Mac: System Settings, Notifications, Glow dashboard, turn on Allow notifications.': 'Les notifications sont bloquées. Sur ton Mac : Réglages Système, Notifications, Glow dashboard, active Autoriser les notifications.',
+  'Notifications are on. They appear while Glow is open (it can be minimized).': 'Les notifications sont activées. Elles apparaissent quand Glow est ouvert (il peut être réduit).',
+  'Turn on notifications so Glow can remind you about meds and bedtime.': "Active les notifications pour que Glow te rappelle tes médicaments et l'heure du coucher.",
+  'This browser cannot show notifications. Add Glow to your Dock from Safari to get them.': "Ce navigateur ne peut pas afficher de notifications. Ajoute Glow au Dock depuis Safari pour les recevoir.",
+  '+250 ml water': "+250 ml d'eau", 'Read 20 min': 'Lire 20 min', 'Study 1 h': 'Étude 1 h', 'Personal': 'Personnel', 'Health': 'Santé',
+  'rested': 'reposée', 'motivated': 'motivée', 'anxious': 'anxieuse', 'productive': 'productive', 'tired': 'fatiguée',
+  // toasts
+  'Meds taken': 'Médicaments pris', 'Removed': 'Retiré', 'Synced': 'Synchronisé', 'Done. Nice!': 'Fait. Bravo!', 'Step done. Nice!': 'Étape faite. Bravo!', 'Task saved': 'Tâche enregistrée', 'Event saved': 'Événement enregistré',
+  'Task deleted': 'Tâche supprimée', 'Event deleted': 'Événement supprimé', 'Note saved': 'Note enregistrée', 'Goal saved': 'Objectif enregistré', 'Book added': 'Livre ajouté', 'Book saved': 'Livre enregistré',
+  'Countdown added': 'Compte à rebours ajouté', 'Countdown saved': 'Compte à rebours enregistré', 'Quick buttons saved': 'Boutons rapides enregistrés', 'Starter file loaded': 'Fichier de départ chargé',
+  'Asking Claude…': 'Je demande à Claude…', 'AI works. You are all set.': "L'IA fonctionne. Tout est prêt.", 'Reminders are on': 'Les rappels sont activés', 'Good morning! Here is your day.': 'Bonjour! Voici ta journée.',
+  'Evening check-in saved. Sleep well.': 'Bilan du soir enregistré. Dors bien.', 'Thinking…': 'Je réfléchis…', 'Okay, I will remind you in 30 minutes': 'Ok, je te le rappelle dans 30 minutes', 'Meds unmarked': 'Médicaments décochés',
+  'Backup saved to your Downloads folder': 'Sauvegarde enregistrée dans Téléchargements', 'Goal reached!': 'Objectif atteint!', 'Marked not done': 'Marquée non faite', 'Friend removed': 'Ami retiré'
+};
+const FR_RE = [
+  [/^(Good morning|Good afternoon|Good evening|Good night), (.+)$/, (m, g, n) => `${FR[g]}, ${n}`],
+  [/^Check-in: done$/, () => 'Bilan : fait'], [/^target (.+)$/, (m, t) => `objectif ${t}`], [/^Worked (\d[\d.]*) h (CATS|SRC)$/, (m, h, j) => `Travaillé ${h} h ${j}`],
+  [/^Meds taken at (.+)$/, (m, t) => `Médicaments pris à ${t}`], [/^Taken at (.+)$/, (m, t) => `Pris à ${t}`],
+  [/^Check-in: (.+)$/, (m, r) => `Bilan : ${r.replace('mood', 'humeur').replace('energy', 'énergie').replace('focus', 'concentration').replace('scattered', 'dispersée').replace('okay', 'correcte').replace('sharp', 'vive')}`],
+  [/^in (\d+) days$/, (m, n) => `dans ${n} jours`], [/^(\d+) days ago$/, (m, n) => `il y a ${n} jours`], [/^today$/, () => "aujourd'hui"], [/^tomorrow$/, () => 'demain'], [/^happening now$/, () => 'en cours'],
+  [/^(\d+) of (\d+)$/, (m, a, b) => `${a} sur ${b}`], [/^(\d+) of (\d+) days$/, (m, a, b) => `${a} sur ${b} jours`], [/^(\d+) of (\d+) this week$/, (m, a, b) => `${a} sur ${b} cette semaine`],
+  [/^Bedtime in (.+)$/, (m, t) => `Coucher dans ${t}`], [/^It's past your (.+) bedtime, no stress$/, (m, t) => `Ton heure du coucher (${t}) est passée, pas de stress`],
+  [/^(.+) of sleep$/, (m, t) => `${t} de sommeil`], [/^(.+) after your (.+) goal$/, (m, a, b) => `${a} après ton objectif de ${b}`], [/^(.+) before your (.+) goal$/, (m, a, b) => `${a} avant ton objectif de ${b}`],
+  [/^Right on your (.+) goal$/, (m, b) => `Pile à ton objectif de ${b}`], [/^Target (.+) · start winding down$/, (m, t) => `Objectif ${t} · commence à ralentir`],
+  [/^Worked (.+) · planned (.+)$/, (m, a, b) => `Travaillé ${a} · prévu ${b.replace(' (tasks due this week)', ' (tâches de la semaine)')}`], [/^Worked (.+)$/, (m, a) => `Travaillé ${a}`], [/^planned (.+)$/i, (m, a) => `prévu ${a}`], [/^due (.+)$/, (m, d) => `à remettre ${d}`],
+  [/^from (.+)$/, (m, d) => `depuis ${d}`], [/^step (\d+) of (\d+)$/, (m, a, b) => `étape ${a} sur ${b}`], [/^about (.+)$/, (m, t) => `environ ${t}`], [/^(\d+)\/(\d+) steps$/, (m, a, b) => `${a}/${b} étapes`],
+  [/^in progress$/, () => 'en cours'], [/^limit (.+)$/, (m, t) => `limite ${t}`], [/^Limit (.+)$/, (m, t) => `Limite ${t}`], [/^of (\d[\d,]*) ml$/, (m, n) => `sur ${n} ml`], [/^of (\d+)$/, (m, n) => `sur ${n}`],
+  [/^Start (\d+:\d\d)$/, (m, t) => `Commencer ${t}`], [/^Added: (.+)$/, (m, t) => `Ajouté : ${t}`], [/^Added to-do: (.+)$/, (m, t) => `À faire ajouté : ${t}`], [/^(.+) logged$/, (m, t) => `${tr(t)} noté`],
+  [/^Water ([+−-]\d+ ml)$/, (m, t) => `Eau ${t}`], [/^Reached out to (.+)$/, (m, n) => `Nouvelles prises de ${n}`], [/^Reach out to (.+)$/, (m, n) => `Prendre des nouvelles de ${n}`],
+  [/^You haven't talked in (\d+) days?$/, (m, n) => `Pas de nouvelles depuis ${n} jour${n === '1' ? '' : 's'}`], [/^No outing in (\d+) days$/, (m, n) => `Aucune sortie depuis ${n} jours`],
+  [/^In bed by (.+): (\d+) of the last (\d+) logged nights?$/, (m, t, a, b) => `Couchée avant ${t} : ${a} des ${b} dernières nuits notées`], [/^in bed by (.+)$/, (m, t) => `couchée avant ${t}`],
+  [/^Social media today: (.+)$/, (m, t) => `Réseaux sociaux aujourd'hui : ${t}`], [/^(.+) less than your last-7-day average$/, (m, t) => `${t} de moins que ta moyenne des 7 derniers jours`],
+  [/^(.+) more than your last-7-day average$/, (m, t) => `${t} de plus que ta moyenne des 7 derniers jours`], [/^Last-7-day average: (.+)$/, (m, t) => `Moyenne des 7 derniers jours : ${t}`],
+  [/^social media a day \(limit (.+)\)$/, (m, t) => `réseaux sociaux par jour (limite ${t})`], [/^Due: (.+)$/, (m, t) => `À remettre : ${t}`], [/^Due this week · (\d+)$/i, (m, n) => `À remettre cette semaine · ${n}`],
+  [/^(Still open from before|This week|Later|No deadline) · (\d+)$/, (m, a, n) => `${FR[a]} · ${n}`], [/^Show done \((\d+)\)$/, (m, n) => `Voir les faites (${n})`], [/^Hide done \((\d+)\)$/, (m, n) => `Cacher les faites (${n})`],
+  [/^Synced (\d+) min ago$/, (m, n) => `Synchronisé il y a ${n} min`], [/^Synced just now$/, () => 'Synchronisé à l\'instant'], [/^Synced at (.+)$/, (m, t) => `Synchronisé à ${t}`],
+  [/^Offline, saved here\. Syncs when back online$/, () => 'Hors ligne, enregistré ici. Synchro au retour en ligne'], [/^\+(\d+) more$/, (m, n) => `+${n} de plus`], [/^See all (\d+)$/, (m, n) => `Tout voir (${n})`],
+  [/^(\d+) h (\d+)$/, m => m], [/^Planned (.+)$/, (m, t) => `Prévu ${t}`], [/^Every 2 weeks$/, () => 'Aux 2 semaines'], [/^(.+)s at (.+) · next: (.+)$/, (m, d, t, n) => `Les ${d} à ${t} · prochaine : ${n}`],
+  [/^Last one (.+)\.$/, (m, t) => `La dernière : ${t}.`], [/^It's been (\d+) days\. Maybe plan something small\?$/, (m, n) => `Ça fait ${n} jours. Peut-être prévoir quelque chose de simple?`],
+  [/^(\d+) min this week · (.+) this year$/, (m, a, b) => `${a} min cette semaine · ${b} cette année`], [/^(.+) this week · (.+) this year$/, (m, a, b) => `${a} cette semaine · ${b} cette année`], [/^(.+) this week$/, (m, a) => `${a} cette semaine`],
+  [/^(.+) read this year · (\d+) finished$/, (m, a, b) => `${a} lus cette année · ${b} terminés`], [/^Last outing (\d+) days? ago$/, (m, n) => `Dernière sortie il y a ${n} jour(s)`],
+  [/^(.+) in (\d+) days$/, (m, t, n) => `${t} dans ${n} jours`], [/^(.+) (today|tomorrow)$/, (m, t, d) => `${t} ${d === 'today' ? "aujourd'hui" : 'demain'}`],
+  [/^planned (.+) \(tasks due this week\)$/, (m, a) => `prévu ${a} (tâches de la semaine)`], [/^(\d+) of the last 7 days$/, (m, n) => `${n} des 7 derniers jours`],
+  [/^Study this week: (.+)$/, (m, t) => `Étude cette semaine : ${t}`], [/^All open CATS tasks: about (.+) of work(.*)$/, (m, t, r) => `Toutes les tâches CATS ouvertes : environ ${t} de travail${r.replace(' · SRC this week:', ' · SRC cette semaine :')}`],
+  [/^Everything is saved only on this device\. (.*)$/, (m, r) => `Tout est enregistré seulement sur cet appareil. ${r.replace('You have not made a backup yet.', "Tu n'as pas encore fait de sauvegarde.").replace(/Last backup: today\./, "Dernière sauvegarde : aujourd'hui.").replace(/Last backup: (\d+) days ago\./, 'Dernière sauvegarde : il y a $1 jours.').replace('A backup is a file you can keep in Documents or iCloud Drive.', 'Une sauvegarde est un fichier à garder dans Documents ou iCloud Drive.')}`],
+  [/^(\d+) of (\d+) logged (nights|days)$/, (m, a, b, w) => w === 'nights' ? `${a} sur ${b} nuits notées` : `${a} sur ${b} jours notés`], [/^Social media under (.+)$/, (m, t) => `Réseaux sociaux sous ${t}`], [/^In bed by (.+)$/, (m, t) => `Couchée avant ${t}`]
+];
+function tr(s) {
+  if (!s || !/[A-Za-z]/.test(s)) return s;
+  const lead = s.match(/^\s*/)[0], trail = s.match(/\s*$/)[0], core = s.trim();
+  if (FR[core] != null) return lead + FR[core] + trail;
+  for (const [re, fn] of FR_RE) { const m = core.match(re); if (m) return lead + fn(...m) + trail; }
+  if (core.includes(' · ')) { const parts = core.split(' · '), out = parts.map(p => trOne(p)); if (out.some((p, i) => p !== parts[i])) return lead + out.join(' · ') + trail; }
+  return s;
+}
+function trOne(p) { if (FR[p] != null) return FR[p]; for (const [re, fn] of FR_RE) { const m = p.match(re); if (m) return fn(...m); } return p; }
+const SKIP_TR = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT', 'OPTION', 'CODE']);
+function translateTree(root) {
+  if (!isFR() || !root) return;
+  if (root.nodeType === 3) { const v = tr(root.nodeValue); if (v !== root.nodeValue) root.nodeValue = v; return; }
+  if (root.nodeType !== 1 || SKIP_TR.has(root.tagName) || root.closest?.('[data-notr]')) return;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement && !SKIP_TR.has(n.parentElement.tagName) && !n.parentElement.closest('[data-notr]') ? 1 : 2 });
+  const list = []; while (w.nextNode()) list.push(w.currentNode);
+  for (const n of list) { const v = tr(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; }
+  for (const el of [root, ...root.querySelectorAll('[placeholder],[aria-label],[title]')]) for (const a of ['placeholder', 'aria-label', 'title']) { const v = el.getAttribute?.(a); if (v) { const t = tr(v); if (t !== v) el.setAttribute(a, t); } }
+}
+new MutationObserver(ms => { if (!isFR()) return; for (const m of ms) for (const n of m.addedNodes) translateTree(n); }).observe(document.documentElement, { childList: true, subtree: true });
+const DOW_EN = [...DOW], MON_EN = [...MON];
+const DOW_FR = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'], MON_FR = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+const MONA_FR = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+function applyLangDates() {
+  const fr = isFR();
+  DOW.splice(0, 7, ...(fr ? DOW_FR.map(d => d[0].toUpperCase() + d.slice(1)) : DOW_EN));
+  MON.splice(0, 12, ...(fr ? MON_FR : MON_EN));
+  document.documentElement.lang = fr ? 'fr' : 'en';
+}
 
 /* ---------- sync between devices (offline first) ----------
    Every record gets a change time (_u) when it changes; deleted records leave a tombstone.
@@ -736,17 +909,17 @@ function syncCard() {
 }
 
 /* ---------- quick-add parser: "dentist tue 4pm", "worked 2h CATS", "read 20 min" ---------- */
-const WD = { sun:0,sunday:0,mon:1,monday:1,tue:2,tues:2,tuesday:2,wed:3,weds:3,wednesday:3,thu:4,thur:4,thurs:4,thursday:4,fri:5,friday:5,sat:6,saturday:6 };
+const WD = { dimanche:0,dim:0,lundi:1,lun:1,mardi:2,mercredi:3,mer:3,jeudi:4,jeu:4,vendredi:5,ven:5,samedi:6,sam:6, sun:0,sunday:0,mon:1,monday:1,tue:2,tues:2,tuesday:2,wed:3,weds:3,wednesday:3,thu:4,thur:4,thurs:4,thursday:4,fri:5,friday:5,sat:6,saturday:6 };
 const MO = { jan:0,january:0,feb:1,february:1,mar:2,march:2,apr:3,april:3,may:4,jun:5,june:5,jul:6,july:6,aug:7,august:7,sep:8,sept:8,september:8,oct:9,october:9,nov:10,november:10,dec:11,december:11 };
 const MO_RE = '(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
-const WD_RE = '(sun(?:day)?|mon(?:day)?|tue(?:s|sday)?|wed(?:s|nesday)?|thu(?:r|rs|rsday)?|fri(?:day)?|sat(?:urday)?)';
+const WD_RE = '(dimanche|dim|lundi|lun|mardi|mercredi|mer|jeudi|jeu|vendredi|ven|samedi|sam|sun(?:day)?|mon(?:day)?|tue(?:s|sday)?|wed(?:s|nesday)?|thu(?:r|rs|rsday)?|fri(?:day)?|sat(?:urday)?)';
 
 function guessCat(t) {
   t = t.toLowerCase();
   if (/\b(src|student association|student union)\b/.test(t)) return 'src';
   if (/\b(cats|incubator|bpne|job fair|c2c|campus to career|alumni|spotlight|supervisor|co-?op|gantt|bunited|cwd|the dish|retreat)\b/.test(t)) return 'cats';
-  if (/\b(class|lecture|exam|midterm|final|quiz|assignment|essay|course|lab|tutorial|seminar|prof|professor|study|studying|homework|presentation|group project|syllabus|marketing \d|consumer behaviou?r)\b/.test(t)) return 'school';
-  if (/\b(dentist|doctor|dr\.?|gym|workout|work out|yoga|pilates|run|running|therapy|therapist|appointment|appt|physio|pharmacy|clinic|hospital|meal ?prep|swim|walk|sleep)\b/.test(t)) return 'health';
+  if (/\b(cours|examen|intra|devoir|labo|exposé|séminaire|class|lecture|exam|midterm|final|quiz|assignment|essay|course|lab|tutorial|seminar|prof|professor|study|studying|homework|presentation|group project|syllabus|marketing \d|consumer behaviou?r)\b/.test(t)) return 'school';
+  if (/\b(dentiste|médecin|docteur|rendez-vous|rdv|pharmacie|clinique|psy|dentist|doctor|dr\.?|gym|workout|work out|yoga|pilates|run|running|therapy|therapist|appointment|appt|physio|pharmacy|clinic|hospital|meal ?prep|swim|walk|sleep)\b/.test(t)) return 'health';
   return 'personal';
 }
 function durOf(t) {
@@ -776,14 +949,14 @@ function parseQuick(raw, base = new Date()) {
   const low = text.toLowerCase();
   const cut = re => { const m = rest.match(re); if (m) rest = rest.replace(m[0], ' '); return m; };
   const tdy = ymd(base);
-  const hasWhen = new RegExp(`\\b(today|tonight|tomorrow|tmrw?|tomorow|next|${WD_RE}|${MO_RE})\\b|\\d(?::\\d\\d)?\\s*(am|pm)\\b|\\b\\d{1,2}:\\d{2}\\b|\\b([7-9]|1\\d|2[0-3])h\\d{2}\\b|\\bat \\d`, 'i').test(low.replace(/\b(today|yesterday)\b/, ''));
+  const hasWhen = new RegExp(`\\b(today|tonight|tomorrow|tmrw?|tomorow|next|demain|ce soir|prochain|${WD_RE}|${MO_RE})\\b|\\d(?::\\d\\d)?\\s*(am|pm)\\b|\\b\\d{1,2}:\\d{2}\\b|\\b([7-9]|1\\d|2[0-3])h\\d{2}\\b|\\bat \\d`, 'i').test(low.replace(/\b(today|yesterday)\b/, ''));
   const logDate = /\byesterday\b/i.test(low) ? ymd(addDays(base, -1)) : tdy;
 
   /* ----- logs (no date/time words) ----- */
-  if (/^(i\s+)?(took|take|taken)?\s*(my\s+)?(meds|medication|medicine|pills?)(\s+taken|\s+done)?\s*$/i.test(low)) return { kind: 'meds', desc: 'Meds taken' };
+  if (/^(i\s+)?(took|take|taken)?\s*(my\s+)?(meds|medication|medicine|pills?)(\s+taken|\s+done)?\s*$|^(pris\s+)?(mes\s+)?(médicaments|médocs|pilules)(\s+pris)?$/i.test(low)) return { kind: 'meds', desc: 'Meds taken' };
   if (!hasWhen) {
     let m;
-    if (/\bwater\b|\b\d+\s*ml\b|\bglass(es)? of water\b|^\+?\d+(\.\d+)?\s*l\b/i.test(low)) {
+    if (/\b(eau|verre d'eau)\b|\bwater\b|\b\d+\s*ml\b|\bglass(es)? of water\b|^\+?\d+(\.\d+)?\s*l\b/i.test(low)) {
       let ml = S.settings.waterStep;
       if ((m = low.match(/(\d+)\s*ml\b/))) ml = +m[1];
       else if ((m = low.match(/(\d+(?:[.,]\d+)?)\s*(l|litres?|liters?)\b/))) ml = Math.round(parseFloat(m[1].replace(',', '.')) * 1000);
@@ -798,17 +971,17 @@ function parseQuick(raw, base = new Date()) {
       const min = durOf(low); return { kind: 'screen', min, date: logDate, desc: `Social media today: ${fmtDur(min)}` };
     }
     if (/\bmeal ?prep(ped)?\b/i.test(low)) { const min = durOf(low) || S.settings.mealMin; return { kind: 'log', type: 'meal', min, date: logDate, desc: `Meal prep · ${fmtDur(min)}` }; }
-    if (/\b(worked out|work ?out|gym|exercised?|exercise|ran|run|yoga|pilates|swim|swam)\b/i.test(low) && !/\bworked\s+\d/i.test(low)) {
+    if (/\b(worked out|work ?out|gym|exercised?|exercise|ran|run|yoga|pilates|swim|swam|entraînement|entrainement|course)\b/i.test(low) && !/\bworked\s+\d/i.test(low)) {
       const min = durOf(low) || S.settings.workoutMin; return { kind: 'log', type: 'workout', min, date: logDate, desc: `Workout · ${fmtDur(min)}` };
     }
-    if (/\b(worked|work)\b/i.test(low) && durOf(low)) {
+    if ((/\b(worked|work)\b/i.test(low) || /(^|\s)travaill|(^|\s)travail(\s|$)/i.test(low)) && durOf(low)) {
       const job = /\bsrc\b/i.test(low) ? 'SRC' : 'CATS'; const min = durOf(low);
       return { kind: 'log', type: 'work', job, min, date: logDate, desc: `Worked ${fmtH(min / 60)} h · ${job}` };
     }
-    if (/\b(read|reading)\b/i.test(low) && (durOf(low) || /^\s*(read|reading)\s*$/i.test(low))) {
+    if (/\b(read|reading|lu|lecture|lire)\b/i.test(low) && (durOf(low) || /^\s*(read|reading|lu|lecture)\s*$/i.test(low))) {
       const min = durOf(low) || S.settings.readDefault; return { kind: 'log', type: 'read', min, date: logDate, desc: `Reading · ${fmtDur(min)}` };
     }
-    if (/\b(studied|study|studying|revised|revision)\b/i.test(low) && (durOf(low) || /^\s*(studied|study)\s*$/i.test(low))) {
+    if ((/\b(studied|study|studying|revised|revision)\b/i.test(low) || /(^|\s)(étudié|étude|étudier)(\s|$)/i.test(low)) && (durOf(low) || /^\s*(studied|study)\s*$/i.test(low))) {
       const min = durOf(low) || S.settings.studyDefault; return { kind: 'log', type: 'study', min, date: logDate, desc: `Study · ${fmtDur(min)}` };
     }
   }
@@ -818,8 +991,8 @@ function parseQuick(raw, base = new Date()) {
   if (cut(/^\s*(todo|to do|task)\s*[:\-]?\s*/i)) kind = 'task';
   if (cut(/\b(countdown)\b\s*(to|for)?/i)) kind = 'countdown';
   if (/\b(due|deadline)\b/i.test(rest)) { kind = kind === 'countdown' ? kind : 'deadline'; cut(/\b(is\s+)?(due|deadline)(\s+(on|by))?\b/i); }
-  if (cut(/\bevery\s+(2|two|other|second)\s+weeks?\b|\bevery other\b|\bbi-?weekly\b/i)) repeat = 'biweekly';
-  else if (cut(/\bevery\s+week\b|\bweekly\b/i)) repeat = 'weekly';
+  if (cut(/\bevery\s+(2|two|other|second)\s+weeks?\b|\bevery other\b|\bbi-?weekly\b|\b(aux|toutes les)\s+(2|deux)\s+semaines\b/i)) repeat = 'biweekly';
+  else if (cut(/\bevery\s+week\b|\bweekly\b|\bchaque semaine\b|\btoutes les semaines\b/i)) repeat = 'weekly';
   else if (/\bevery\s+/i.test(rest) && new RegExp(`\\bevery\\s+${WD_RE}`, 'i').test(rest)) { cut(/\bevery\b/i); repeat = 'weekly'; }
 
   let m;
@@ -833,8 +1006,8 @@ function parseQuick(raw, base = new Date()) {
     date = mkDate(moIdx(m[2]), +m[1], base);
   }
   if (!date) {
-    if (cut(/\b(today|tonight|this evening|this afternoon)\b/i)) date = tdy;
-    else if (cut(/\b(tomorrow|tmrw?|tomorow)\b/i)) date = ymd(addDays(base, 1));
+    if (cut(/\b(today|tonight|this evening|this afternoon|ce soir|cet après-midi)\b|aujourd'hui/i)) date = tdy;
+    else if (cut(/\b(tomorrow|tmrw?|tomorow|demain)\b/i)) date = ymd(addDays(base, 1));
     else if ((m = cut(new RegExp(`\\b(?:on\\s+)?(next\\s+|this\\s+)?${WD_RE}\\b`, 'i')))) {
       const want = WD[m[2].toLowerCase()] ?? WD[m[2].toLowerCase().slice(0, 3)];
       let n = (want - base.getDay() + 7) % 7;
@@ -845,8 +1018,8 @@ function parseQuick(raw, base = new Date()) {
   }
   // times
   if (/\bnoon\b/i.test(rest) && cut(/\b(at\s+)?noon\b/i)) start = 720;
-  const RANGE = /\b(?:from\s+|at\s+|@\s*)?(\d{1,2})(?:[:h](\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)?\s*(?:-|–|to|until|till)\s*(\d{1,2})(?:[:h](\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)?(?=\s|$|[,.])/i;
-  if (start == null && (m = rest.match(RANGE)) && (m[2] || m[3] || m[5] || m[6] || /\b(from|at)\b/i.test(m[0]))) {
+  const RANGE = /\b(?:from\s+|at\s+|de\s+|@\s*)?(\d{1,2})(?:[:h](\d{2})|h)?\s*(am|pm|a\.m\.|p\.m\.)?\s*(?:-|–|to|until|till|à)\s*(\d{1,2})(?:[:h](\d{2})|h)?\s*(am|pm|a\.m\.|p\.m\.)?(?=\s|$|[,.])/i;
+  if (start == null && (m = rest.match(RANGE)) && (m[2] || m[3] || m[5] || m[6] || /\b(from|at|de)\b|\dh/i.test(m[0]))) {
     cut(RANGE);
     const endAp = m[6]; start = to24(m[1], m[2], m[3], endAp && +m[1] <= +m[4] ? endAp : null); end = to24(m[4], m[5], m[6], m[3] || (endAp ? null : (start != null && start >= 720 ? 'pm' : null)));
     if (start != null && end != null && end <= start && end < 720) end += 720;
@@ -854,6 +1027,7 @@ function parseQuick(raw, base = new Date()) {
   if (start == null && (m = cut(/\b(?:at\s+|@\s*)?(\d{1,2}):(\d{2})\s*(am|pm|a\.m\.|p\.m\.)?/i))) start = to24(m[1], m[2], m[3]);
   if (start == null && (m = cut(/\b(?:at\s+|@\s*)?([7-9]|1\d|2[0-3])h(\d{2})\b/i))) start = to24(m[1], m[2], null);
   if (start == null && (m = cut(/\b(?:at\s+|@\s*)?(\d{1,2})\s*(am|pm|a\.m\.|p\.m\.)/i))) start = to24(m[1], 0, m[2]);
+  if (start == null && (m = cut(/\b(?:à\s+)?([7-9]|1\d|2[0-3])\s?h(?![\w\d])/i))) start = to24(m[1], 0, null);
   if (start == null && (m = cut(/\b(?:at|@)\s*(\d{1,2})\b/i))) start = to24(m[1], 0, null);
   if (start == null && kind === 'event' && (m = cut(/\bfor\s+(\d+(?:[.,]\d+)?\s*(?:h|hr|hrs|hours?|m|min|mins|minutes))\b/i))) { /* duration only */ }
 
@@ -880,9 +1054,9 @@ function parseQuick(raw, base = new Date()) {
     const d = durOf(text.replace(/\d{1,2}[:h]\d{2}/g, ''));
     end = start + (/\b(workout|gym)\b/i.test(low) ? S.settings.workoutMin : (d && d <= 600 && /\bfor\b/i.test(low)) ? d : 60);
   }
-  const social = /\b(dinner|lunch|brunch|drinks?|coffee|party|movies?|bar|hang ?out|going out|concert|picnic|games? night|karaoke|bowling|skating|shopping)\b/i.test(low)
-    && /(\bw\/|\bwith\b)/i.test(low) && !/\b(w\/|with)\s+(my\s+)?(dad|father|mom|mum|mother|bf|boyfriend|prof|professor|supervisor|team)\b(?!.*\b(and|&|,)\b)/i.test(low);
-  const who = social ? ((text.match(/(?:w\/|with)\s*([^,]+?)(?=\s+(?:on|at|this|next|tomorrow|today|tonight|mon|tue|wed|thu|fri|sat|sun|\d)|$)/i) || [])[1] || '').trim() : '';
+  const social = (/(^|\s)(café|soirée|sortie)(\s|$)/i.test(low) || /\b(souper|dîner|diner|déjeuner|dinner|lunch|brunch|drinks?|coffee|party|movies?|bar|hang ?out|going out|concert|picnic|games? night|karaoke|bowling|skating|shopping)\b/i.test(low))
+    && /(\bw\/|\bwith\b|\bavec\b)/i.test(low) && !/\b(w\/|with)\s+(my\s+)?(dad|father|mom|mum|mother|bf|boyfriend|prof|professor|supervisor|team)\b(?!.*\b(and|&|,)\b)/i.test(low);
+  const who = social ? ((text.match(/(?:w\/|with|avec)\s*([^,]+?)(?=\s+(?:on|at|this|next|tomorrow|today|tonight|mon|tue|wed|thu|fri|sat|sun|\d)|$)/i) || [])[1] || '').trim() : '';
   const ev = { kind: 'event', title, date, endDate, start: allDay ? null : hm(start), end: allDay ? null : hm(Math.min(end, 1439)), allDay, cat: social && c === 'personal' ? 'personal' : c, repeat, outing: social, who };
   ev.desc = `Event · ${title} · ${fmtShort(date)}${endDate ? '–' + fmtMD(endDate) : ''}${allDay ? ' · all day' : ` · ${ev.start}–${ev.end}`} · ${catName(ev.cat)}${repeat ? (repeat === 'weekly' ? ' · every week' : ' · every 2 weeks') : ''}${social ? ' · logs a friends outing' : ''}`;
   return ev;
@@ -991,23 +1165,23 @@ function upcomingCountdowns(limit = 99) {
 function cdText(c) { const n = diffDays(todayKey(), c.date); return n < 0 ? 'happening now' : n === 0 ? 'today' : n === 1 ? 'tomorrow' : `in ${n} days`; }
 
 function daySummary() {
-  const t = todayKey(), parts = [];
+  const t = todayKey(), parts = [], fr = frOn();
   const evs = eventsOn(t), due = dueOn(t);
   const timed = evs.filter(e => !e.allDay && toMin(e.end) > nowMin());
   const n = evs.length + due.length;
   if (n) {
-    let s = `${numw(n)} thing${n === 1 ? '' : 's'} on today`;
-    if (timed.length) s += `, ${toMin(timed[0].start) <= nowMin() ? 'now' : 'next'} is <b>${esc(timed[0].title)} at ${timed[0].start}</b>`;
+    let s = fr ? `${n} chose${n === 1 ? '' : 's'} aujourd'hui` : `${numw(n)} thing${n === 1 ? '' : 's'} on today`;
+    if (timed.length) { const now = toMin(timed[0].start) <= nowMin(); s += fr ? `, ${now ? 'en ce moment' : 'ensuite'} : <b>${esc(timed[0].title)} à ${timed[0].start}</b>` : `, ${now ? 'now' : 'next'} is <b>${esc(timed[0].title)} at ${timed[0].start}</b>`; }
     parts.push(s + '.');
-  } else parts.push('Nothing on the calendar today.');
+  } else parts.push(fr ? 'Rien au calendrier aujourd\'hui.' : 'Nothing on the calendar today.');
   const wk = thisWeek();
   const catsDue = openTasks().filter(x => x.job === 'CATS' && x.deadline && x.deadline >= t && wk.includes(x.deadline)).length;
-  if (catsDue) parts.push(`${numw(catsDue)} CATS task${catsDue === 1 ? ' is' : 's are'} due this week.`);
+  if (catsDue) parts.push(fr ? `${catsDue} tâche${catsDue === 1 ? '' : 's'} CATS à remettre cette semaine.` : `${numw(catsDue)} CATS task${catsDue === 1 ? ' is' : 's are'} due this week.`);
   const older = openTasks().filter(x => x.deadline && x.deadline < t).length;
-  if (older) parts.push(`${numw(older)} older task${older === 1 ? '' : 's'} still open, pick one when you can.`);
-  const wo = evs.find(e => !e.allDay && /workout|gym|yoga|run|pilates/i.test(e.title));
-  if (wo) parts.push(`Workout planned at ${wo.start}.`);
-  parts.push(`Bedtime is <b>${fmt12(S.settings.bedtime)}</b>.`);
+  if (older) parts.push(fr ? `${older} tâche${older === 1 ? '' : 's'} plus ancienne${older === 1 ? '' : 's'} encore ouverte${older === 1 ? '' : 's'}, choisis-en une quand tu peux.` : `${numw(older)} older task${older === 1 ? '' : 's'} still open, pick one when you can.`);
+  const wo = evs.find(e => !e.allDay && /workout|gym|yoga|run|pilates|entraînement/i.test(e.title));
+  if (wo) parts.push(fr ? `Entraînement prévu à ${wo.start}.` : `Workout planned at ${wo.start}.`);
+  parts.push(fr ? `Coucher à <b>${fmt12(S.settings.bedtime)}</b>.` : `Bedtime is <b>${fmt12(S.settings.bedtime)}</b>.`);
   return parts.join(' ');
 }
 
@@ -1112,7 +1286,9 @@ function summaryCard() {
   upcomingCountdowns(2).forEach(c => chips.push(`<button class="chip" data-act="go" data-v="${c.cat === 'school' ? 'school' : 'work'}">${esc(c.title)} ${cdText(c)}</button>`));
   const fd = friendsDue()[0]; if (fd) chips.push(`<button class="chip" data-act="reachSheet" data-v="${esc(fd.name)}">Reach out to ${esc(fd.name)}</button>`);
   const lo = lastOutingDays(); if (lo != null && lo >= S.settings.socialNudgeDays) chips.push(`<button class="chip" data-act="go" data-v="friends">No outing in ${lo} days</button>`);
-  return `<section class="card span-8"><div class="card-h"><h3>Your day in short</h3></div><p style="margin:0 0 14px;font-size:18px">${daySummary()}</p><div class="pills">${chips.join('')}</div></section>`;
+  const ai = day().ai, aiFresh = ai && Date.now() - ai.at < 6 * 3600e3;
+  return `<section class="card span-8"><div class="card-h"><h3>Your day in short</h3>${aiKey() ? `<button class="btn sm" data-act="aiDay">${icon('spark')}${aiFresh ? 'Ask again' : 'Ask Claude'}</button>` : ''}</div>
+    <p style="margin:0 0 14px;font-size:18px">${daySummary()}</p>${aiFresh ? `<div class="notice" style="margin-bottom:14px"><b style="color:var(--link)">Claude:</b> ${esc(ai.text)}</div>` : ''}<div class="pills">${chips.join('')}</div></section>`;
 }
 function timelineCard() {
   const t = todayKey();
@@ -1147,17 +1323,18 @@ function nextCard() {
   if (tm) {
     const t = S.tasks.find(x => x.id === tm.taskId);
     return `<section class="card hero span-5"><div class="hero-row"><div><div class="muted">${tm.phase === 'work' ? 'Focusing on' : 'Break time'}</div>
-      <div class="ttl">${tm.phase === 'work' ? esc(t?.title || 'Focus') : 'Stand up, stretch, drink some water'}</div><div class="timer" id="timerText">${timerLeft()}</div></div>
-      <div class="hero-btns">${tm.phase === 'work' && t ? `<button class="btn white" data-act="timerDoneTask">Task done</button>` : ''}<button class="btn ghost-w" data-act="timerStop">Stop</button></div></div></section>`;
+      <div class="ttl">${tm.phase === 'work' ? esc(t && nextStep(t) ? nextStep(t).title : t?.title || 'Focus') : 'Stand up, stretch, drink some water'}</div>${tm.phase === 'work' && t && nextStep(t) ? `<div class="muted">${esc(t.title)}</div>` : ''}<div class="timer" id="timerText">${timerLeft()}</div></div>
+      <div class="hero-btns">${tm.phase === 'work' && t ? (nextStep(t) ? `<button class="btn white" data-act="stepDone">Step done</button>` : `<button class="btn white" data-act="timerDoneTask">Task done</button>`) : ''}<button class="btn ghost-w" data-act="timerStop">Stop</button></div></div></section>`;
   }
   const list = nextList();
   if (!list.length) return `<section class="card hero span-5"><div class="muted">Do this next</div><div class="ttl">Nothing waiting. Enjoy it.</div><button class="btn white" data-act="taskSheet">${icon('plus')}Add a task</button></section>`;
   const t = list[nextOffset % list.length];
   const late = t.deadline && t.deadline < todayKey();
-  const est = +t.estH ? `about ${fmtDur(Math.round(t.estH * 60))}` : '';
-  return `<section class="card hero span-5"><div class="hero-row"><div style="min-width:0"><div class="muted">Do this next</div><div class="ttl">${esc(t.title)}</div>
-    <div class="muted">${[t.job || catName(t.cat), t.deadline ? (late ? 'from ' + fmtMD(t.deadline) : 'due ' + fmtShort(t.deadline)) : '', est].filter(Boolean).join(' · ')}</div></div>
-    <div class="hero-btns"><button class="btn white" data-act="timerStart" data-id="${t.id}">${icon('play')}Start ${S.settings.focusWork}:00</button>
+  const st = nextStep(t), all = (t.steps || []).length, k = all - (t.steps || []).filter(s => !s.done).length + 1;
+  const est = st ? `step ${k} of ${all} · about ${st.min} min` : +t.estH ? `about ${fmtDur(Math.round(t.estH * 60))}` : '';
+  return `<section class="card hero span-5"><div class="hero-row"><div style="min-width:0"><div class="muted">Do this next</div><div class="ttl">${esc(st ? st.title : t.title)}</div>
+    <div class="muted">${[st ? esc(t.title) : '', esc(t.job || catName(t.cat)), t.deadline ? (late ? 'from ' + fmtMD(t.deadline) : 'due ' + fmtShort(t.deadline)) : '', est].filter(Boolean).join(' · ')}</div></div>
+    <div class="hero-btns"><button class="btn white" data-act="timerStart" data-id="${t.id}">${icon('play')}Start ${st ? st.min : S.settings.focusWork}:00</button>${!all ? `<button class="btn ghost-w" data-act="taskSheet" data-id="${t.id}">Split into steps</button>` : ''}
     <button class="btn ghost-w" data-act="notNow">Not now</button></div></div></section>`;
 }
 function timerLeft() { const tm = S.ui.timer; if (!tm) return ''; const s = Math.max(0, Math.round((tm.ends - Date.now()) / 1000)); return `${pad(Math.floor(s / 60))}:${pad(s % 60)}`; }
@@ -1165,7 +1342,7 @@ function waterCard() {
   const w = day().water || 0, g = S.settings.waterGoal, pct = clamp(w / g * 100, 0, 100);
   const hit = lastNKeys(7, prevKey(dayKey())).filter(k => (S.days[k]?.water || 0) >= g).length;
   return `<section class="card span-3 half"><div class="row" style="gap:18px;flex-wrap:nowrap;align-items:flex-start"><div class="glass" aria-hidden="true"><i style="height:${pct}%"></i></div>
-    <div style="min-width:0"><h3>Water</h3><div class="big">${w.toLocaleString('en')} ml</div><div class="muted">of ${g.toLocaleString('en')} ml</div></div></div>
+    <div style="min-width:0"><h3>Water</h3><div class="big">${w.toLocaleString(frOn() ? 'fr-CA' : 'en')} ml</div><div class="muted">of ${g.toLocaleString(frOn() ? 'fr-CA' : 'en')} ml</div></div></div>
     <div class="row" style="margin-top:14px;flex-wrap:nowrap"><button class="btn primary" style="flex:1" data-act="water" data-v="${S.settings.waterStep}">+ ${S.settings.waterStep} ml</button>
     <button class="btn icon" data-act="water" data-v="-${S.settings.waterStep}" aria-label="Remove ${S.settings.waterStep} ml">−</button></div>
     ${g < 2000 && hit >= 5 ? `<div class="notice" style="margin-top:12px">You hit your goal ${hit} of the last 7 days. <button class="link" data-act="waterUp">Make it 2 L?</button></div>` : ''}</section>`;
@@ -1321,16 +1498,27 @@ function taskSheet(id, preset = {}) {
     <div><div style="font-weight:600;font-size:15px;margin-bottom:6px">Status</div>${chipRadio('status', [['todo', 'To do'], ['ip', 'In progress'], ['done', 'Done']], v.status)}</div>
     <div><div style="font-weight:600;font-size:15px;margin-bottom:6px">Category</div>${catPills('cat', v.cat)}</div>
     <label>Project (optional)<input class="inp" name="project" list="projList" value="${esc(v.project || '')}" placeholder="e.g. Project Incubator"><datalist id="projList">${[...new Set(['Project Incubator', ...S.tasks.map(x => x.project).filter(Boolean)])].map(p => `<option value="${esc(p)}">`).join('')}</datalist></label>
+    <div><div class="between"><div style="font-weight:600;font-size:15px">Small steps</div><div class="row" style="gap:6px"><button type="button" class="btn sm" id="stAuto">Split for me</button>${aiKey() ? `<button type="button" class="btn sm" id="stAI">${icon('spark')}Split with AI</button>` : ''}</div></div>
+      <div id="stList" class="list"></div>
+      <div class="row" style="flex-wrap:nowrap;margin-top:6px"><input class="inp" id="stNew" placeholder="Add a step, then press Enter" style="flex:1"><input class="inp" id="stMin" type="number" min="5" step="5" value="25" style="width:84px" aria-label="Minutes"></div></div>
     <label>Notes<textarea class="inp" name="notes" placeholder="Optional">${esc(v.notes || '')}</textarea></label>
     <div class="form-foot">${t ? `<button type="button" class="btn danger" id="tDel">${icon('trash')}Delete</button>` : '<span></span>'}<button class="btn primary" type="submit">Save</button></div></form>`);
   wireRadios(sh);
   const f = sh.querySelector('form');
   wireDayChips(sh, f.deadline);
   $$('[data-est]', sh).forEach(b => b.onclick = () => { f.estH.value = b.dataset.est; });
+  let steps = (v.steps || []).map(s => ({ ...s }));
+  const drawSteps = () => { $('#stList', sh).innerHTML = steps.map((s, i) => `<div class="li" style="min-height:44px;padding:4px 0"><button type="button" class="check${s.done ? ' on' : ''}" data-sd="${i}" aria-label="Step done">${s.done ? icon('check') : ''}</button><span class="grow" style="${s.done ? 'text-decoration:line-through;opacity:.6' : ''}">${esc(s.title)}</span><span class="muted" style="font-size:14px">${s.min} min</span><button type="button" class="x" data-sx="${i}" aria-label="Remove step">${icon('x')}</button></div>`).join('') || '<div class="muted" style="font-size:14px;padding:4px 0">Big task? Break it into 15 to 30 minute steps so it is easy to start.</div>'; };
+  drawSteps();
+  $('#stList', sh).addEventListener('click', e => { const d = e.target.closest('[data-sd]'), x = e.target.closest('[data-sx]'); if (d) { steps[+d.dataset.sd].done = !steps[+d.dataset.sd].done; drawSteps(); } if (x) { steps.splice(+x.dataset.sx, 1); drawSteps(); } });
+  $('#stNew', sh).addEventListener('keydown', e => { if (e.key !== 'Enter') return; e.preventDefault(); const tt = e.target.value.trim(); if (!tt) return; steps.push({ id: uid(), title: tt, min: +$('#stMin', sh).value || 25, done: false }); e.target.value = ''; drawSteps(); });
+  $('#stAuto', sh).onclick = () => { steps = autoSteps(f.title.value, +f.estH.value || 1); drawSteps(); };
+  const aiB = $('#stAI', sh); if (aiB) aiB.onclick = async () => { aiB.disabled = true; aiB.textContent = 'Thinking…'; try { const r = await aiCall('splitTask', { title: f.title.value, notes: f.notes.value, estimatedHours: +f.estH.value || null, deadline: f.deadline.value || null }); steps = r.map(s => ({ id: uid(), title: s.title, min: s.minutes, done: false })); drawSteps(); } catch (e) { toast(aiErrText(e)); } aiB.disabled = false; aiB.innerHTML = `${icon('spark')}Split with AI`; };
   $$('input[name=job]', f).forEach(r => r.addEventListener('change', () => { const c = r.value === 'CATS' ? 'cats' : r.value === 'SRC' ? 'src' : null; if (c) { const cr = $(`input[name=cat][value=${c}]`, f); cr.checked = true; cr.dispatchEvent(new Event('change', { bubbles: true })); } }));
   f.onsubmit = ev => {
     ev.preventDefault(); const d = fd(sh);
-    const rec = { title: d.title.trim() || 'Task', job: d.job || '', cat: d.cat || 'personal', deadline: d.deadline || '', estH: d.estH || '', assigned: d.assigned || '', status: d.status || 'todo', notes: d.notes || '', project: d.project.trim() };
+    const pending = $('#stNew', sh).value.trim(); if (pending) steps.push({ id: uid(), title: pending, min: +$('#stMin', sh).value || 25, done: false });
+    const rec = { title: d.title.trim() || 'Task', job: d.job || '', cat: d.cat || 'personal', deadline: d.deadline || '', estH: d.estH || (steps.length ? String(Math.round(steps.reduce((a, s) => a + s.min, 0) / 15) / 4) : ''), assigned: d.assigned || '', status: d.status || 'todo', notes: d.notes || '', project: d.project.trim(), steps };
     closeSheet(true);
     change(t ? 'Task saved' : `Added: ${rec.title}`, () => {
       if (t) { if (rec.status === 'done' && t.status !== 'done') rec.doneAt = todayKey(); Object.assign(t, rec); }
@@ -1590,13 +1778,210 @@ function wireDayChips(root, input) {
 }
 function pastTitles() { const seen = new Set(), out = []; for (const e of [...S.events].reverse()) { const k = e.title.toLowerCase(); if (!seen.has(k)) { seen.add(k); out.push(e.title); } if (out.length > 60) break; } return out; }
 
+/* ---------- task steps ---------- */
+function autoSteps(title, estH) {
+  const total = Math.max(30, Math.round(estH * 60));
+  const blocks = Math.max(1, Math.round((total - 25) / 25));
+  const out = [{ title: 'Get set up: open what you need, read the brief', min: 10 }];
+  for (let i = 1; i <= blocks; i++) out.push({ title: blocks === 1 ? 'Do the main part' : `Work block ${i} of ${blocks}`, min: 25 });
+  out.push({ title: 'Finish: check it over and send or submit', min: 15 });
+  return out.map(s => ({ id: uid(), ...s, done: false }));
+}
+const nextStep = t => (t.steps || []).find(s => !s.done);
+const stepInfo = t => { const st = t.steps || []; if (!st.length) return ''; const n = st.filter(s => s.done).length; return `${n}/${st.length} steps`; };
+
+/* ---------- AI helper (optional, needs the user's own Anthropic API key) ---------- */
+const AI_KEY = 'glow-ai-key';
+const aiKey = () => { try { return localStorage.getItem(AI_KEY) || ''; } catch (e) { return ''; } };
+let aiLoading = null;
+function loadAI() {
+  if (window.GlowAI) return Promise.resolve();
+  if (!aiLoading) aiLoading = new Promise((res, rej) => {
+    const s = document.createElement('script'); s.src = 'ai.js'; s.onload = () => window.GlowAI ? res() : rej(Object.assign(new Error('no ai'), { kind: 'load' }));
+    s.onerror = () => { aiLoading = null; rej(Object.assign(new Error('load'), { kind: 'load' })); }; document.head.appendChild(s);
+  });
+  return aiLoading;
+}
+async function aiCall(fn, ...args) {
+  if (!aiKey()) throw Object.assign(new Error('nokey'), { kind: 'nokey' });
+  if (!navigator.onLine) throw Object.assign(new Error('offline'), { kind: 'net' });
+  await loadAI();
+  return window.GlowAI[fn](aiKey(), ...args);
+}
+function aiErrText(e) {
+  return ({ nokey: 'Add your AI key in Me first.', key: 'The AI key was not accepted. Check it in Me.', credit: 'Your Anthropic account is out of credit. Add some at console.anthropic.com.',
+    busy: 'Claude is busy right now. Try again in a minute.', net: "You're offline. AI needs an internet connection.", load: "Couldn't load the AI part. Are you online?",
+    refused: "Claude couldn't help with that one.", long: 'That was too long to finish. Try a shorter text.' })[e?.kind] || 'Something went wrong with AI. Try again.';
+}
+function aiCard() {
+  const k = aiKey();
+  return `<section class="card span-6"><div class="card-h"><h3>AI helper (optional)</h3></div>
+    <p class="muted" style="margin-top:0">${k ? 'On. Uses your Anthropic key on this device: "Ask Claude" for your day, "Split with AI" in tasks, and reading syllabi in School.' : 'Off. With an Anthropic API key, Claude can summarize your day, split tasks into steps and turn a syllabus into a study plan. Each use costs a few cents from your Anthropic account. What you ask about is sent to Anthropic to answer it.'}</p>
+    ${k ? `<div class="row"><button class="btn" data-act="aiTest">Test it</button><button class="btn danger" data-act="aiOff">Remove key</button></div>`
+    : `<form class="row" id="aiForm" style="flex-wrap:nowrap"><label class="sr" for="aiIn">Anthropic API key</label><input class="inp" id="aiIn" type="password" autocomplete="off" placeholder="sk-ant-..." style="flex:1"><button class="btn primary">Save</button></form>`}
+    <p class="muted" style="font-size:13px;margin-bottom:0">The key stays on this device only. It is not synced.</p></section>`;
+}
+document.addEventListener('submit', e => {
+  if (e.target.id !== 'aiForm') return; e.preventDefault();
+  const v = $('#aiIn').value.trim(); if (!v) return;
+  if (!/^sk-ant-/.test(v)) { toast('That does not look like an Anthropic key (it starts with sk-ant-).'); return; }
+  try { localStorage.setItem(AI_KEY, v); } catch (err) {}
+  toast('AI key saved. Tap "Test it".'); render();
+});
+async function aiTest() {
+  toast('Asking Claude…');
+  try { const r = await aiCall('splitTask', { title: 'Make a cup of tea' }); toast(r.length ? 'AI works. You are all set.' : 'AI answered, but oddly. Try again later.'); }
+  catch (e) { toast(aiErrText(e)); }
+}
+function dayContext() {
+  const t = todayKey(), d = day(), st = S.settings, wk = thisWeek();
+  return {
+    now: nowHM(), date: fmtLong(t), bedtime: st.bedtime,
+    events: eventsOn(t).map(e => ({ title: e.title, start: e.allDay ? 'all day' : e.start, end: e.end, category: catName(e.cat) })),
+    tasksDueToday: dueOn(t).map(x => x.title),
+    nextTasks: nextList().slice(0, 5).map(x => ({ title: x.title, deadline: x.deadline || null, estHours: +x.estH || null, nextStep: nextStep(x)?.title || null, overdue: !!(x.deadline && x.deadline < t) })),
+    checkin: d.morning ? { mood: d.morning.mood, energy: d.morning.energy, stress: d.morning.stress, focus: d.morning.focus } : null,
+    medsTaken: !!d.meds, waterMl: d.water || 0, waterGoal: st.waterGoal,
+    thisWeek: { workouts: `${countLogs('workout', wk)} of ${st.workoutPerWeek}`, mealPrep: `${countLogs('meal', wk)} of ${st.mealPerWeek}`, catsHours: `${fmtH(catsWeek().worked)} of ${st.catsTarget}` },
+    countdowns: upcomingCountdowns(3).map(c => `${c.title} ${cdText(c)}`), friendToReachOut: friendsDue()[0]?.name || null
+  };
+}
+async function aiDay(btn) {
+  btn.disabled = true; btn.textContent = 'Thinking…';
+  try { const txt = await aiCall('daySummary', dayContext()); change('', () => { day().ai = { text: txt, at: Date.now() }; }, { noUndo: true }); }
+  catch (e) { toast(aiErrText(e)); btn.disabled = false; btn.innerHTML = `${icon('spark')}Ask Claude`; }
+}
+
+/* ---------- syllabus -> classes, deadlines, study steps ---------- */
+function syllabusSheet() {
+  if (!aiKey()) { openSheet(`${sheetHead('Add a syllabus')}<p>Reading a syllabus uses the AI helper. Add your Anthropic key in <b>Me</b> first (see the guide from Claude), then come back here.</p><p class="muted">No key? You can also paste your syllabus into the chat with Claude and ask for a starter file.</p><div class="form-foot"><span></span><button class="btn primary" data-act="moreGo" data-v="me">Go to Me</button></div>`); return; }
+  const sh = openSheet(`${sheetHead('Add a syllabus')}<p class="muted" style="margin-top:-6px">Choose the syllabus PDF, or paste its text. Claude finds your class times, due dates and exams, estimates the hours, and splits the work into small steps. You check everything before it's added.</p>
+    <form class="form" id="syForm"><label class="btn" style="align-self:flex-start">${icon('up')}Choose PDF<input type="file" accept="application/pdf,.pdf,.txt" class="sr" id="syFile"></label><span class="muted" id="syFileName"></span>
+    <label>Or paste the text<textarea class="inp" id="syText" style="min-height:160px" placeholder="Paste the whole syllabus here"></textarea></label>
+    <div class="form-foot"><span class="muted" id="syStatus"></span><button class="btn primary" id="syGo">Read it</button></div></form>`, { wide: true });
+  let pdf = null, fileText = '';
+  $('#syFile', sh).onchange = e => { const f = e.target.files[0]; if (!f) return; $('#syFileName').textContent = f.name; const r = new FileReader();
+    if (/pdf$/i.test(f.name) || f.type === 'application/pdf') { r.onload = () => { pdf = String(r.result).split(',')[1]; }; r.readAsDataURL(f); } else { r.onload = () => { fileText = String(r.result); }; r.readAsText(f); } };
+  $('#syForm', sh).onsubmit = async ev => {
+    ev.preventDefault(); const txt = $('#syText').value.trim() || fileText;
+    if (!pdf && !txt) { toast('Choose a PDF or paste the text first.'); return; }
+    const b = $('#syGo'); b.disabled = true; b.textContent = 'Reading… (up to a minute)';
+    try { const res = await aiCall('readSyllabus', txt, todayKey(), pdf); syllabusPreview(res); }
+    catch (e) { toast(aiErrText(e)); b.disabled = false; b.textContent = 'Read it'; }
+  };
+}
+const WDN = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+const okDate = s => /^\d{4}-\d{2}-\d{2}$/.test(s || '');
+const okTime = s => /^\d{1,2}:\d{2}$/.test(s || '');
+function syllabusPreview(r) {
+  const name = (r.code ? r.code + ' ' : '') + (r.course || 'Course');
+  const items = (r.items || []).filter(i => i.title);
+  const classes = (r.classes || []).filter(c => okTime(c.start) && okTime(c.end));
+  openSheet(`${sheetHead(name)}${r.notes ? `<div class="notice" style="margin-bottom:12px">${esc(r.notes)}</div>` : ''}
+    <div class="sec-t">Classes${okDate(r.firstClass) ? ` · ${fmtMD(r.firstClass)} to ${okDate(r.lastClass) ? fmtMD(r.lastClass) : '?'}` : ''}</div>
+    ${classes.map((c, i) => `<label class="toggle"><span>${esc(c.weekday)} ${esc(c.start)}–${esc(c.end)}${c.place ? ' · ' + esc(c.place) : ''}</span><input type="checkbox" class="sw" data-sc="${i}" checked></label>`).join('') || '<div class="muted">No regular class times found.</div>'}
+    <div class="sec-t">Work and exams</div>
+    ${items.map((it, i) => `<label class="toggle" style="align-items:flex-start"><span><b>${esc(it.title)}</b><br><span class="muted" style="font-size:14px">${[it.kind, okDate(it.due) ? 'due ' + fmtShort(it.due) + (okTime(it.dueTime) ? ' ' + it.dueTime : '') : 'no date', it.weight, it.estHours ? `about ${fmtH(it.estHours)} h` : '', it.steps?.length ? plural(it.steps.length, 'step') : ''].filter(Boolean).map(esc).join(' · ')}</span></span><input type="checkbox" class="sw" data-si="${i}" checked></label>`).join('') || '<div class="muted">No dated work found.</div>'}
+    <p class="muted" style="font-size:14px">Exams and quizzes also get a countdown. Check the dates against the syllabus: AI can make mistakes.</p>
+    <div class="form-foot"><button class="btn" data-act="closeSheet">Cancel</button><button class="btn primary" id="syAdd">Add selected</button></div>`, { wide: true });
+  $('#syAdd').onclick = () => {
+    const pickC = classes.filter((c, i) => $(`[data-sc="${i}"]`).checked), pickI = items.filter((it, i) => $(`[data-si="${i}"]`).checked);
+    closeSheet(true);
+    change(`Added ${plural(pickC.length, 'class')} and ${plural(pickI.length, 'item')} for ${name}`, () => {
+      const startK = okDate(r.firstClass) ? r.firstClass : todayKey();
+      for (const c of pickC) {
+        const s = parseYmd(startK), n = (WDN[c.weekday] - s.getDay() + 7) % 7;
+        S.events.push({ id: uid(), title: r.code || r.course || 'Class', date: ymd(addDays(s, n)), endDate: '', start: hm(toMin(c.start)), end: hm(toMin(c.end)), allDay: false, cat: 'school', repeat: 'weekly', until: okDate(r.lastClass) ? r.lastClass : '', notes: [r.course, c.place].filter(Boolean).join(' · ') });
+      }
+      for (const it of pickI) {
+        const due = okDate(it.due) ? it.due : '';
+        S.tasks.push({ id: uid(), title: `${r.code ? r.code + ': ' : ''}${it.title}`, job: '', cat: 'school', assigned: todayKey(), deadline: due, estH: it.estHours ? String(it.estHours) : '', status: 'todo', notes: [it.kind, it.weight, okTime(it.dueTime) ? 'due at ' + it.dueTime : ''].filter(Boolean).join(' · '), project: name, steps: (it.steps || []).map(s => ({ id: uid(), title: s.title, min: Math.round(s.minutes) || 25, done: false })) });
+        if (due && /exam|quiz|presentation/.test(it.kind)) S.countdowns.push({ id: uid(), title: `${r.code || r.course}: ${it.title}`, date: due, endDate: '', cat: 'school' });
+      }
+    });
+  };
+}
+
+/* ---------- calendar import (.ics from Outlook, Google, school) ---------- */
+function parseICS(text) {
+  const lines = text.replace(/\r\n/g, '\n').replace(/\n[ \t]/g, '').split('\n');
+  const evs = []; let cur = null;
+  const val = l => l.slice(l.indexOf(':') + 1);
+  const unesc = s => s.replace(/\\n/gi, ' ').replace(/\\([,;\\])/g, '$1').trim();
+  const dt = l => {
+    const v = val(l).trim(), allDay = /VALUE=DATE(?!-)/.test(l.slice(0, l.indexOf(':'))) || /^\d{8}$/.test(v);
+    const m = v.match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?/); if (!m) return null;
+    let d = m[7] ? new Date(Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5])) : new Date(+m[1], m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0));
+    return { date: ymd(d), time: allDay ? null : hm(d.getHours() * 60 + d.getMinutes()), allDay };
+  };
+  for (const l of lines) {
+    if (l === 'BEGIN:VEVENT') cur = { exd: [] };
+    else if (l === 'END:VEVENT') { if (cur && cur.start) evs.push(cur); cur = null; }
+    else if (cur) {
+      const key = l.split(/[:;]/)[0];
+      if (key === 'SUMMARY') cur.title = unesc(val(l));
+      else if (key === 'UID') cur.uid = val(l).trim();
+      else if (key === 'LOCATION') cur.place = unesc(val(l));
+      else if (key === 'DTSTART') cur.start = dt(l);
+      else if (key === 'DTEND') cur.end = dt(l);
+      else if (key === 'RRULE') cur.rrule = val(l);
+      else if (key === 'EXDATE') val(l).split(',').forEach(x => { const d = dt('X:' + x); if (d) cur.exd.push(d.date); });
+      else if (key === 'STATUS' && /CANCELLED/i.test(val(l))) cur.cancelled = true;
+    }
+  }
+  const cutoff = ymd(addDays(new Date(), -14)), out = [];
+  for (const e of evs) {
+    if (e.cancelled) continue;
+    let repeat = '', until = '';
+    if (e.rrule) {
+      const r = Object.fromEntries(e.rrule.split(';').map(p => p.split('=')));
+      if (r.FREQ === 'WEEKLY' && (!r.BYDAY || !r.BYDAY.includes(',')) && (!r.INTERVAL || r.INTERVAL === '1' || r.INTERVAL === '2')) { repeat = r.INTERVAL === '2' ? 'biweekly' : 'weekly'; if (r.UNTIL) until = dt('X:' + r.UNTIL)?.date || ''; }
+    }
+    if (!repeat && e.start.date < cutoff) continue;
+    if (repeat && until && until < cutoff) continue;
+    const allDay = e.start.allDay;
+    let endDate = '';
+    if (allDay && e.end && e.end.date > nextKey(e.start.date)) endDate = prevKey(e.end.date);
+    out.push({ uid: e.uid || '', title: e.title || 'Event', date: e.start.date, endDate, allDay, start: allDay ? null : e.start.time, end: allDay ? null : (e.end && e.end.date === e.start.date ? e.end.time : hm(Math.min(toMin(e.start.time) + 60, 1439))), repeat, until, skip: e.exd, notes: e.place || '', cat: guessCat(e.title || '') });
+  }
+  return out;
+}
+function importICS(text, label) {
+  const list = parseICS(text);
+  if (!list.length) { toast('No upcoming events found in that file.'); return; }
+  let added = 0, updated = 0;
+  change('', () => {
+    for (const ev of list) {
+      const ex = ev.uid && S.events.find(e => e.uid === ev.uid);
+      if (ex) { Object.assign(ex, { ...ev, cat: ex.cat, id: ex.id }); updated++; } else { S.events.push({ id: uid(), src: 'ics', ...ev }); added++; }
+    }
+  });
+  toast(`${label || 'Calendar'}: ${added} added${updated ? `, ${updated} updated` : ''}`);
+}
+function icsSheet() {
+  const url = S.settings.icsUrl || '';
+  const sh = openSheet(`${sheetHead('Import a calendar')}<p class="muted" style="margin-top:-6px">Bring in events from Outlook (or Google, or your school) as a calendar file (.ics). Importing again later updates the same events instead of doubling them.</p>
+    <label class="btn" style="align-self:flex-start">${icon('up')}Choose .ics file<input type="file" accept=".ics,text/calendar" class="sr" id="icsFile"></label>
+    <div class="sec-t">Or use a calendar link</div>
+    <form class="form" id="icsForm"><label>Calendar link (.ics)<input class="inp" name="url" value="${esc(url)}" placeholder="https://outlook.office365.com/owa/calendar/…/calendar.ics" autocapitalize="off" spellcheck="false"></label>
+    <div class="form-foot"><span class="muted" style="font-size:14px">If the link doesn't load here, open it in Safari to download the file, then choose the file above.</span><button class="btn primary">Import from link</button></div></form>
+    <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700;min-height:44px">How to get your Outlook calendar file</summary><ol style="padding-left:20px;line-height:1.7"><li>Go to <b>outlook.office.com</b> in Safari and sign in.</li><li>Click the gear (Settings), then <b>Calendar</b>, then <b>Shared calendars</b>.</li><li>Under <b>Publish a calendar</b>, choose your calendar, choose <b>Can view all details</b>, click <b>Publish</b>.</li><li>Copy the <b>ICS</b> link and paste it above. If it won't load here, paste it into Safari's address bar: it downloads a .ics file. Choose that file above.</li></ol><p class="muted" style="font-size:14px">Anyone who has that link can see your calendar, so keep it private.</p></details>`);
+  $('#icsFile', sh).onchange = e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { closeSheet(true); importICS(String(r.result), f.name.replace(/\.ics$/i, '')); }; r.readAsText(f); };
+  $('#icsForm', sh).onsubmit = async ev => {
+    ev.preventDefault(); let u = ev.target.url.value.trim().replace(/^webcal:/i, 'https:'); if (!u) return;
+    S.settings.icsUrl = u; save();
+    try { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) throw 0; const t = await r.text(); if (!/BEGIN:VCALENDAR/.test(t)) throw 0; closeSheet(true); importICS(t, 'Outlook'); }
+    catch (e) { toast("That link can't be read from here. Open it in Safari to download the file, then choose the file."); }
+  };
+}
+
 /* ---------- My week ---------- */
 let weekOffset = 0;
 const isNarrow = () => matchMedia('(max-width:900px)').matches;
 function weekView() {
   const base = addDays(new Date(), weekOffset * 7), keys = weekKeys(base), t = todayKey();
   const head = `<div class="head"><div><h1>My week</h1><div class="date">${fmtMD(keys[0])} – ${fmtMD(keys[6])}</div></div>
-    <div class="head-actions">${weekTabs('cal')}<button class="btn icon" data-act="weekNav" data-v="-1" aria-label="Previous week">${icon('chevL')}</button><button class="btn" data-act="weekNav" data-v="0">This week</button><button class="btn icon" data-act="weekNav" data-v="1" aria-label="Next week">${icon('chevR')}</button><button class="btn" data-act="printWeek">Print</button><button class="btn primary" data-act="eventSheet">${icon('plus')}Event</button></div></div>`;
+    <div class="head-actions">${weekTabs('cal')}<button class="btn icon" data-act="weekNav" data-v="-1" aria-label="Previous week">${icon('chevL')}</button><button class="btn" data-act="weekNav" data-v="0">This week</button><button class="btn icon" data-act="weekNav" data-v="1" aria-label="Next week">${icon('chevR')}</button><button class="btn" data-act="icsImport">Import</button><button class="btn" data-act="printWeek">Print</button><button class="btn primary" data-act="eventSheet">${icon('plus')}Event</button></div></div>`;
   if (isNarrow()) {
     return head + `<section class="card">${keys.map(k => {
       const evs = eventsOn(k), due = dueOn(k), cds = S.countdowns.filter(c => c.date === k);
@@ -1633,7 +2018,7 @@ function weekView() {
 let workFilter = 'all', showDone = false;
 function taskRow(t) {
   const tdy = todayKey(), late = t.deadline && t.deadline < tdy && t.status !== 'done';
-  const meta = [t.job ? `<span class="tag" style="border-color:${tint(catColor(t.job === 'CATS' ? 'cats' : 'src'), .6)}">${esc(t.job)}</span>` : '', t.deadline ? (late ? `from ${fmtMD(t.deadline)}` : `due ${fmtShort(t.deadline)}`) : '', +t.estH ? `${fmtH(+t.estH)} h` : '', t.status === 'ip' ? 'in progress' : '', t.project ? esc(t.project) : ''].filter(Boolean).join(' · ');
+  const meta = [t.job ? `<span class="tag" style="border-color:${tint(catColor(t.job === 'CATS' ? 'cats' : 'src'), .6)}">${esc(t.job)}</span>` : '', t.deadline ? (late ? `from ${fmtMD(t.deadline)}` : `due ${fmtShort(t.deadline)}`) : '', +t.estH ? `${fmtH(+t.estH)} h` : '', stepInfo(t), t.status === 'ip' ? 'in progress' : '', t.project ? esc(t.project) : ''].filter(Boolean).join(' · ');
   return `<div class="li"><button class="check${t.status === 'done' ? ' on' : ''}" data-act="toggleTask" data-id="${t.id}" aria-label="${t.status === 'done' ? 'Mark not done' : 'Mark done'}: ${esc(t.title)}">${t.status === 'done' ? icon('check') : ''}</button>
     <button class="grow" style="text-align:left;min-height:44px" data-act="taskSheet" data-id="${t.id}"><div class="t" style="${t.status === 'done' ? 'text-decoration:line-through;opacity:.6' : ''}">${esc(t.title)}</div><div class="s">${meta}</div>${t.notes ? `<div class="s" style="font-style:italic">${esc(t.notes)}</div>` : ''}</button></div>`;
 }
@@ -1679,9 +2064,9 @@ function schoolView() {
   const cds = upcomingCountdowns().filter(c => c.cat === 'school');
   const tasks = openTasks().filter(t => t.cat === 'school');
   const wk = thisWeek(), evs = wk.flatMap(k => eventsOn(k).filter(e => e.cat === 'school').map(e => ({ ...e, k })));
-  return `<div class="head"><div><h1>School</h1><div class="date">Winter 2027 · 4 courses</div></div><div class="head-actions"><button class="btn" data-act="countdownSheet">${icon('hour')}Exam countdown</button><button class="btn primary" data-act="taskSheet" data-v="school">${icon('plus')}Assignment</button></div></div>
+  return `<div class="head"><div><h1>School</h1><div class="date">Winter 2027 · 4 courses</div></div><div class="head-actions"><button class="btn primary" data-act="syllabus">${icon('spark')}Add a syllabus</button><button class="btn" data-act="countdownSheet">${icon('hour')}Exam countdown</button><button class="btn primary" data-act="taskSheet" data-v="school">${icon('plus')}Assignment</button></div></div>
   <div class="grid">
-    <section class="card span-12"><div class="notice">When your syllabi arrive in January, paste them into the chat with Claude. Your class times, exams and assignment dates will be loaded here for you.</div></section>
+    <section class="card span-12"><div class="notice">When your syllabi arrive in January, tap <b>Add a syllabus</b> and choose the PDF. Claude reads it and adds your class times, due dates and exams, with each assignment split into small steps. You check it all before anything is added. (Needs the AI helper in Me.)</div></section>
     <section class="card span-4"><div class="card-h"><h3>Exams and big dates</h3></div>${cds.map(c => `<button class="li" style="width:100%;text-align:left" data-act="countdownSheet" data-id="${c.id}"><span class="grow t">${esc(c.title)}<div class="s">${fmtShort(c.date)}</div></span><b>${cdText(c)}</b></button>`).join('') || '<div class="empty">Nothing yet.</div>'}</section>
     <section class="card span-4"><div class="card-h"><h3>Assignments</h3></div>${tasks.length ? `<div class="list">${tasks.map(taskRow).join('')}</div>` : '<div class="empty">Nothing yet.</div>'}</section>
     <section class="card span-4"><div class="card-h"><h3>Classes this week</h3><button class="btn sm" data-act="eventSheet" data-v="school">${icon('plus')}Class</button></div>${evs.map(e => `<button class="ag-item" data-act="eventSheet" data-id="${e.id}" data-occ="${e.occ}"><span class="t">${fmtShort(e.k).slice(0, 3)}</span><span>${e.allDay ? '' : e.start + ' · '}${esc(e.title)}</span></button>`).join('') || '<div class="empty">No classes on the calendar this week.</div>'}
@@ -1761,7 +2146,9 @@ function meView() {
   return `<div class="head"><div><h1>Me</h1><div class="date">Settings, reminders and your data</div></div></div>
   <div class="grid">
     ${syncCard()}
+    ${aiCard()}
     <section class="card span-6"><div class="card-h"><h3>You</h3></div><div class="form"><label>Name for greetings<input class="inp" data-on="setStr" data-v="name" value="${esc(st.name)}"></label>
+      <div><div style="font-weight:600;font-size:15px;margin-bottom:6px">Language</div>${chipRadio('lang', [['en', 'English'], ['fr', 'Français']], st.lang || 'en')}</div>
       <div><div style="font-weight:600;font-size:15px;margin-bottom:6px">Look</div>${chipRadio('theme', [['auto', 'Match my Mac'], ['light', 'Light'], ['dark', 'Dark']], st.theme)}</div>
       <div>${chipRadio('preset', [['pink', 'Pink'], ['lilac', 'Lilac'], ['peach', 'Peach']], st.preset)}</div>
       <label>Glass blur<input type="range" min="0" max="40" value="${st.blur}" data-on="blur"></label></div></section>
@@ -1785,7 +2172,7 @@ function meView() {
     <section class="card span-6"><div class="card-h"><h3>Your data</h3></div>
       <p class="muted" style="margin-top:0">Everything is saved only on this device. ${lb == null ? 'You have not made a backup yet.' : `Last backup: ${lb === 0 ? 'today' : lb + ' days ago'}.`} A backup is a file you can keep in Documents or iCloud Drive.</p>
       <div class="row"><button class="btn primary" data-act="backup">${icon('down')}Back up now</button><label class="btn">${icon('up')}Restore a backup<input type="file" accept=".json,application/json" class="sr" data-on="restore"></label></div>
-      <div class="row" style="margin-top:10px"><label class="btn">${icon('up')}Load a starter file<input type="file" accept=".json,application/json" class="sr" data-on="starter"></label><button class="btn danger" data-act="eraseAll">${icon('trash')}Erase everything</button></div></section>
+      <div class="row" style="margin-top:10px"><label class="btn">${icon('up')}Load a starter file<input type="file" accept=".json,application/json" class="sr" data-on="starter"></label><button class="btn" data-act="icsImport">${icon('cal')}Import a calendar</button><button class="btn danger" data-act="eraseAll">${icon('trash')}Erase everything</button></div></section>
   </div>`;
 }
 
@@ -1817,7 +2204,9 @@ function weekDashView() {
   const free = keys.filter((k, i) => k >= t && !eventsOn(k).some(e => !e.allDay && toMin(e.end) > 17 * 60)).map(k => DOW[parseYmd(k).getDay()].slice(0, 3));
   const dueOpen = S.tasks.filter(x => x.status !== 'done' && x.deadline && keys.includes(x.deadline)).sort((a, b) => a.deadline.localeCompare(b.deadline));
   const evN = keys.reduce((a, k) => a + eventsOn(k).length, 0);
-  const summary = `${plural(evN, 'event')} and ${plural(dueOpen.length, 'open task')} due${busiest ? `. Busiest day: <b>${DOW[parseYmd(keys[counts.indexOf(busiest)]).getDay()]}</b> (${busiest} things)` : ''}.${free.length && isNow ? ` Free evenings left: ${free.join(', ')}.` : ''}`;
+  const bd = busiest ? DOW[parseYmd(keys[counts.indexOf(busiest)]).getDay()] : '';
+  const summary = frOn() ? `${evN} événement${evN === 1 ? '' : 's'} et ${dueOpen.length} tâche${dueOpen.length === 1 ? '' : 's'} à remettre${busiest ? `. Journée la plus chargée : <b>${bd}</b> (${busiest})` : ''}.${free.length && isNow ? ` Soirées libres : ${free.join(', ')}.` : ''}`
+    : `${plural(evN, 'event')} and ${plural(dueOpen.length, 'open task')} due${busiest ? `. Busiest day: <b>${bd}</b> (${busiest} things)` : ''}.${free.length && isNow ? ` Free evenings left: ${free.join(', ')}.` : ''}`;
   // habits for this week
   const wo = countLogs('workout', keys), mp = countLogs('meal', keys), rd = sumMin('read', keys), sd = sumMin('study', keys), ou = countLogs('outing', past);
   const medsN = past.filter(k => S.days[k]?.meds).length, waterN = past.filter(k => (S.days[k]?.water || 0) >= st.waterGoal).length;
@@ -1936,7 +2325,7 @@ const A = {
   delLog: el => change('Removed', () => { S.logs = S.logs.filter(l => l.id !== el.dataset.id); }),
   customize: () => customizeSheet(), findTime: () => findTime(),
   notNow: () => { nextOffset++; render(); },
-  timerStart: el => change('', () => { S.ui.timer = { phase: 'work', taskId: el.dataset.id, ends: Date.now() + S.settings.focusWork * 60e3 }; }, { noUndo: true }),
+  timerStart: el => change('', () => { const t = S.tasks.find(x => x.id === el.dataset.id), s = t && nextStep(t); S.ui.timer = { phase: 'work', taskId: el.dataset.id, ends: Date.now() + (s ? s.min : S.settings.focusWork) * 60e3 }; }, { noUndo: true }),
   timerStop: () => change('', () => { S.ui.timer = null; }),
   timerDoneTask: () => { const t = S.tasks.find(x => x.id === S.ui.timer?.taskId); change('Task done. Nice!', () => { if (t) { t.status = 'done'; t.doneAt = todayKey(); } S.ui.timer = null; }); },
   toggleTask: el => { const t = S.tasks.find(x => x.id === el.dataset.id); change(t.status === 'done' ? 'Marked not done' : 'Done. Nice!', () => { if (t.status === 'done') { t.status = 'todo'; t.doneAt = ''; } else { t.status = 'done'; t.doneAt = todayKey(); } }); },
@@ -1957,6 +2346,9 @@ const A = {
   backup: () => downloadBackup(),
   eraseAll: () => ask('Erase everything?', 'This deletes all your data on this device. Make a backup first if you might want it back.', 'Erase everything', () => { localStorage.removeItem(KEY); S = DEFAULT_STATE(); save(); go('today'); }),
   syncSetup: () => syncSheet(),
+  aiTest: () => aiTest(), aiOff: () => ask('Remove the AI key?', 'AI features turn off on this device. You can add a key again any time.', 'Remove', () => { localStorage.removeItem(AI_KEY); render(); }),
+  aiDay: el => aiDay(el), syllabus: () => syllabusSheet(), icsImport: () => { closeSheet(true); icsSheet(); },
+  stepDone: () => { const t = S.tasks.find(x => x.id === S.ui.timer?.taskId); const s = t && nextStep(t); change(s ? 'Step done. Nice!' : '', () => { if (s) s.done = true; if (t && !nextStep(t)) { t.status = 'done'; t.doneAt = todayKey(); } S.ui.timer = null; }); },
   openDay: el => dayView(el.dataset.v), printWeek: () => { try { window.print(); } catch (e) { toast('Printing is not available here.'); } },
   runQuick: el => runQuick(el.dataset.id), quickEdit: () => quickEditSheet(),
   saveQuick: () => { const v = $('#qaIn').value.trim(); if (v) { saveQuickFrom(v); } },
@@ -2006,6 +2398,7 @@ document.addEventListener('input', e => { const el = e.target.closest('[data-on]
 document.addEventListener('change', e => {
   const el = e.target.closest('[data-on]'); if (el && !['quickHint', 'evNote', 'blur'].includes(el.dataset.on)) ON[el.dataset.on]?.(el);
   if (e.target.type === 'radio' && $('#main').contains(e.target) && (e.target.name === 'theme' || e.target.name === 'preset')) { S.settings[e.target.name] = e.target.value; save(); render(); }
+  if (e.target.type === 'radio' && $('#main').contains(e.target) && e.target.name === 'lang') { S.settings.lang = e.target.value; save(); applyLangDates(); shell(); render(); toast(isFR() ? 'Glow est maintenant en français' : 'Glow is now in English'); }
 });
 function rememberTyped(v) { S.typed = [v.trim(), ...(S.typed || []).filter(t => t.toLowerCase() !== v.trim().toLowerCase())].slice(0, 40); }
 function readJsonFile(input, cb) {
@@ -2081,6 +2474,7 @@ setInterval(() => { const t = $('#timerText'); if (t) t.textContent = timerLeft(
 
 /* ---------- start ---------- */
 load();
+applyLangDates();
 if (!Array.isArray(S.quick)) { S.quick = DEFAULT_QUICK(); }
 lastSnap = snapshot();
 shell();
