@@ -137,7 +137,8 @@ main{min-width:0}
 .glance{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
 .gday{background:var(--pill);border:1px solid var(--card-b);border-radius:18px;padding:8px 8px 10px;min-height:150px;display:flex;flex-direction:column;gap:4px}
 .gday.tdy{outline:2px solid #b14bff;outline-offset:-2px;background:var(--card-hi)}
-.gday.past{opacity:.7}
+.gday.past .gd-h{color:var(--muted)}
+:root[data-theme=dark] .gday.tdy .muted,:root[data-theme=dark] .notice .muted,:root[data-theme=dark] .card-hi-bg .muted{color:var(--ink)}
 .gd-h{font-size:16px;min-height:36px;padding:0 4px;text-align:left}
 .gd-h b{font-weight:800}
 .gi{width:100%;text-align:left;font-size:13px;line-height:1.25;padding:5px 7px;border-radius:9px;background:var(--card-hi);border-left:4px solid;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;min-height:30px}
@@ -155,6 +156,64 @@ main{min-width:0}
 .mc-bars em{position:absolute;top:-19px;left:0;right:0;text-align:center;font-size:12px;font-style:normal;font-weight:700;color:var(--ink)}
 .mc small{margin:8px 0 4px;color:var(--muted);font-size:13px}
 .mc small.tdy{color:var(--link);font-weight:800}
+/* study */
+.pomo-card{text-align:center}
+.pomo-ring{position:relative;width:min(300px,78vw);aspect-ratio:1;margin:14px auto 6px}
+.pomo-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.pomo-ring circle{fill:none;stroke-width:14}
+.pr-bg{stroke:var(--track)}
+.pr-fg{stroke:#b14bff;stroke-linecap:round;stroke-dasharray:754;transition:stroke-dashoffset 1s linear}
+.pomo-card.short .pr-fg,.pomo-card.long .pr-fg{stroke:#2bb3c0}
+.pomo-mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.pomo-time{font-size:clamp(48px,9vw,72px);font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.pomo-dots{display:flex;gap:8px;justify-content:center;margin:4px 0 10px}
+.pomo-dots i{width:12px;height:12px;border-radius:50%;background:var(--track);border:1px solid var(--pill-b)}
+.pomo-dots i.on{background:var(--grad-text);border-color:transparent}
+.big-b{font-size:18px;min-height:54px;padding:12px 28px}
+body.focusmode .side,body.focusmode .tabbar,body.focusmode .head,body.focusmode main .grid>section:not(.pomo-card){display:none!important}
+body.focusmode .app{grid-template-columns:1fr}
+body.focusmode .pomo-card{grid-column:1/-1;max-width:720px;margin:6vh auto 0;width:100%}
+/* projects */
+.proj{display:block;cursor:pointer}
+.proj:hover{transform:translateY(-1px)}
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.bcol{background:var(--pill);border:1px solid var(--card-b);border-radius:18px;padding:10px;min-height:120px}
+.pt{background:var(--card-hi);border-radius:12px;border-left:5px solid;padding:8px 10px;margin-bottom:8px}
+.pt-t{text-align:left;font-weight:700;width:100%;min-height:32px}
+@media (max-width:900px){.board{grid-template-columns:1fr}}
+/* backlog, insights */
+.bl-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bl-btns .btn{white-space:normal;min-height:54px}
+.backup-nudge{border:2px dashed rgba(177,75,255,.45)}
+.ibars{display:flex;align-items:flex-end;gap:3px;height:120px;position:relative;border-bottom:1px solid var(--line)}
+.ibars.tall{height:130px;padding-top:18px}
+.ibars span{flex:1;border-radius:4px 4px 0 0;background:#b14bff;position:relative;min-width:0}
+.ibars span.over{background:#c42f7c}
+.ibars span.en{background:#7c5cff}
+.ibars span.rd{background:#2bb3c0}
+.ibars span em{position:absolute;top:-17px;left:0;right:0;text-align:center;font-size:11px;font-style:normal;font-weight:700;color:var(--ink)}
+.ibars[style*="--lim"]::after{content:"";position:absolute;left:0;right:0;bottom:var(--lim);border-top:2px dashed var(--muted)}
+.ibars-x{display:flex;gap:3px;margin-top:4px}
+.ibars-x i{flex:1;text-align:center;font-size:11px;font-style:normal;color:var(--muted);font-weight:700}
+.ibars-x i.st-high{color:#c42f7c}
+.bedplot{position:relative;height:130px;display:flex;gap:3px;border-bottom:1px solid var(--line)}
+.bedplot span{flex:1;position:relative}
+.bedplot i{position:absolute;left:50%;width:12px;height:12px;margin:0 0 -6px -6px;border-radius:50%;background:#c42f7c;border:2px solid var(--card-hi)}
+.bedplot i.ok{background:#7c5cff}
+.goal-line{position:absolute;left:0;right:0;border-top:2px dashed var(--muted)}
+.goal-line em{position:absolute;right:0;top:-18px;font-size:11px;font-style:normal;color:var(--muted)}
+@media (max-width:520px){.bl-btns{grid-template-columns:1fr}}
+/* arrange */
+.card.arr{outline:2px dashed rgba(177,75,255,.55);outline-offset:-2px;cursor:grab}
+.card.arr.dragging{opacity:.45}
+.card.arr.drop-on{outline:3px solid #b14bff}
+.arr-bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:-6px -6px 12px;padding:6px;border-radius:14px;background:var(--pill);border:1px solid var(--pill-b);color:var(--ink)}
+.arr-grip{display:grid;place-items:center;width:32px;color:var(--muted)}
+.arr-bar .btn{background:var(--card-hi);color:var(--ink)}
+.card.hero .arr-bar .btn{color:var(--ink)}
+/* plan my day */
+.plan-ask{border:2px solid rgba(177,75,255,.45)}
+.plan-ask .qa input{font-size:18px}
 /* quick buttons */
 .quick{display:flex;gap:8px;flex-wrap:wrap;margin:-6px 0 22px}
 .quick .chip{min-height:44px}
@@ -345,6 +404,10 @@ textarea.inp{min-height:90px;resize:vertical}
 @media (max-width:420px){.pill.num{width:44px;height:44px}.scale{gap:7px}.lbl{min-width:64px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media print{.side,.tabbar,.qa,.hint,.head-actions,.quick,.toasts{display:none!important}.app{display:block;padding:0}body,.bg{background:#fff!important}.card{box-shadow:none;backdrop-filter:none;border:1px solid #ddd;background:#fff}.wk-scroll{max-height:none!important;overflow:visible}.ev{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+
+:root[data-theme=dark] .btn.danger{color:#ff8fb8}
+
+main:focus{outline:none}
 </style>
 </head>
 <body>
@@ -421,15 +484,17 @@ const IC = {
   sliders:'<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
   spark:'<path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/>',
   flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+  wave:'<path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 7v10M21 12h0"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
   undo:'<path d="M9 7L4 12l5 5"/><path d="M4 12h11a5 5 0 0 1 0 10h-3"/>'
 };
 const icon = (n, cls = 'i') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${IC[n] || ''}</svg>`;
 
 /* ---------- data ---------- */
-const DEFAULT_CATS = [
+const DEFAULT_CATEGORIES = [
   { id: 'school', name: 'School', color: '#7c5cff' },
-  { id: 'cats', name: 'CATS', color: '#ff4f9a' },
-  { id: 'src', name: 'SRC', color: '#ff9a3d' },
+  { id: 'job', name: 'Job', color: '#ff4f9a' },
+  { id: 'club', name: 'Club', color: '#ff9a3d' },
   { id: 'personal', name: 'Personal', color: '#f5b326' },
   { id: 'health', name: 'Health', color: '#2bb3c0' }
 ];
@@ -441,15 +506,16 @@ const DEFAULT_SETTINGS = () => ({
   waterGoal: 1500, waterStep: 250, waterReminders: false, waterEvery: 120,
   screenLimit: 120, workoutPerWeek: 3, workoutMin: 90, mealPerWeek: 2, mealMin: 90,
   readDefault: 20, studyDefault: 60,
-  catsTarget: 20, socialNudgeDays: 14, focusWork: 25, focusBreak: 5,
+  jobTarget: 20, socialNudgeDays: 14, focusWork: 25, focusBreak: 5, longBreak: 15, longEvery: 4, autoBreak: true, autoFocus: false,
   fields: { mood: true, energy: true, stress: true, focus: true, note: true, tags: true },
   tagsMorning: ['rested', 'motivated', 'anxious'], tagsEvening: ['productive', 'tired', 'anxious'],
-  cats: DEFAULT_CATS.map(c => ({ ...c })),
+  cats: DEFAULT_CATEGORIES.map(c => ({ ...c })),
+  learn: { on: true, cats: {}, mins: {}, alias: {} },
   srcMeetingId: null, notifAsked: false, lastBackup: null, starterLoaded: false
 });
 const DEFAULT_STATE = () => ({
   v: 1, created: Date.now(), settings: DEFAULT_SETTINGS(), days: {}, logs: [], events: [], tasks: [],
-  countdowns: [], notes: [], books: [], goals: [], friends: [], recent: [], quick: null, typed: [], deleted: {},
+  countdowns: [], notes: [], books: [], goals: [], friends: [], recent: [], quick: null, typed: [], deleted: {}, projects: [],
   ui: { hidden: [], order: [], timer: null, welcomed: false }
 });
 const KEY = 'glow-dashboard-data';
@@ -466,7 +532,32 @@ function fill(def, obj) {
 function load() {
   try { const raw = localStorage.getItem(KEY); S = raw ? fill(DEFAULT_STATE(), JSON.parse(raw)) : DEFAULT_STATE(); }
   catch (e) { S = DEFAULT_STATE(); }
+  migrateIds(S);
 }
+/* Older versions used department names as ids; convert them to neutral ids (job / club). Safe to run many times. */
+function migrateIds(st) {
+  if (!st?.settings?.cats) return st;
+  const set = st.settings, cats = set.cats;
+  const a = cats[1]?.id, b = cats[2]?.id;
+  if (!a || !b || (a === 'job' && b === 'club') || ['school', 'personal', 'health'].includes(a) || ['school', 'personal', 'health'].includes(b)) return st;
+  const OLD_ID = { [a]: 'job', [b]: 'club' }, OLD_JOB = { [a.toUpperCase()]: 'job', [b.toUpperCase()]: 'club' };
+  const c = x => OLD_ID[x] || x, j = x => OLD_JOB[x] || x;
+  cats.forEach(k => { k.id = c(k.id); });
+  if (set[a + 'Target'] != null) { set.jobTarget = set[a + 'Target']; delete set[a + 'Target']; }
+  for (const t of st.tasks || []) { t.cat = c(t.cat); if (t.job) t.job = j(t.job); }
+  for (const e of st.events || []) e.cat = c(e.cat);
+  for (const x of st.countdowns || []) x.cat = c(x.cat);
+  for (const p of st.projects || []) p.cat = c(p.cat);
+  for (const l of st.logs || []) if (l.job) l.job = j(l.job);
+  for (const w of Object.values(set.learn?.cats || {})) for (const k of [a, b]) if (w[k] != null) { w[OLD_ID[k]] = (w[OLD_ID[k]] || 0) + w[k]; delete w[k]; }
+  const ui = st.ui || {}, card = x => x === a ? 'hours' : x;
+  if (ui.order) ui.order = ui.order.map(card); if (ui.hidden) ui.hidden = ui.hidden.map(card);
+  if (ui.sizes?.[a] != null) { ui.sizes.hours = ui.sizes[a]; delete ui.sizes[a]; }
+  return st;
+}
+/* data loaded from a starter file or backup made with old ids */
+function migrateLoose(st, a, b) { if (!st) return st; const c = x => x === a ? 'job' : x === b ? 'club' : x, j = x => x === a.toUpperCase() ? 'job' : x === b.toUpperCase() ? 'club' : x; for (const t of st.tasks || []) { t.cat = c(t.cat); if (t.job) t.job = j(t.job); } for (const x of st.countdowns || []) x.cat = c(x.cat); for (const e of st.events || []) e.cat = c(e.cat); return st; }
+const jobName = () => catName('job'), clubName = () => catName('club');
 let saveT, saveOk = true;
 function save() {
   clearTimeout(saveT);
@@ -484,7 +575,7 @@ window.addEventListener('pagehide', saveNow);
 document.addEventListener('visibilitychange', () => { if (document.hidden) saveNow(); });
 
 const day = (k = dayKey()) => (S.days[k] ||= {});
-const cat = id => S.settings.cats.find(c => c.id === id) || S.settings.cats.find(c => c.id === 'personal') || DEFAULT_CATS[3];
+const cat = id => S.settings.cats.find(c => c.id === id) || S.settings.cats.find(c => c.id === 'personal') || DEFAULT_CATEGORIES[3];
 const catColor = id => cat(id).color;
 const catName = id => cat(id).name;
 function tint(hex, a) { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; }
@@ -530,7 +621,7 @@ function closeSheet(silent) {
   const ov = $('#ov'); if (ov) ov.remove();
   if (!silent && sheetCloseCb) { const c = sheetCloseCb; sheetCloseCb = null; c(); }
 }
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#ov')) closeSheet(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#ov')) closeSheet(); else if (e.key === 'Escape') document.body.classList.remove('focusmode'); });
 const sheetHead = t => `<div class="sheet-h"><h2>${esc(t)}</h2><button class="btn icon" data-act="closeSheet" aria-label="Close">${icon('x')}</button></div>`;
 function ask(title, text, yesLabel, onYes) {
   openSheet(`${sheetHead(title)}<p>${esc(text)}</p><div class="form-foot"><button class="btn" data-act="closeSheet">Cancel</button><button class="btn primary" id="askYes">${esc(yesLabel)}</button></div>`);
@@ -562,7 +653,7 @@ const FR = {
   'Past week': 'Semaine passée', 'Coming week': 'Semaine à venir', 'Customize': 'Personnaliser', 'Customize Today': "Personnaliser Aujourd'hui", 'Print': 'Imprimer', 'Import': 'Importer',
   'Saved on this device': 'Enregistré sur cet appareil', 'Good morning': 'Bonjour', 'Good afternoon': 'Bon après-midi', 'Good evening': 'Bonsoir', 'Good night': 'Bonne nuit',
   // add box, + menu
-  'Add': 'Ajouter', 'Add anything': 'Ajouter', 'Add anything: dinner w/ Sam fri 7pm, worked 2h CATS, read 20 min': 'Ajouter : souper avec Sam ven 19h, worked 2h CATS, read 20 min',
+  'Add': 'Ajouter', 'Add anything': 'Ajouter', 'Add anything: dinner w/ Sam fri 7pm, worked 2h, read 20 min': 'Ajouter : souper avec Sam ven 19h, travaillé 2h, lu 20 min',
   'Or just type': 'Ou écris simplement', 'Or just type: dentist tue 4pm': 'Ou écris : dentiste mardi 16h', 'Again': 'Encore', 'Plan': 'Planifier', 'Log': 'Noter', 'Write': 'Écrire',
   'Event': 'Événement', 'Task': 'Tâche', 'Deadline': 'Échéance', 'Countdown': 'Compte à rebours', 'Meds': 'Médicaments', 'Water': 'Eau', 'Worked hours': 'Heures travaillées',
   'Study': 'Étude', 'Workout': 'Entraînement', 'Meal prep': 'Préparation des repas', 'Reading': 'Lecture', 'Friends outing': 'Sortie entre amis', 'Reached out': 'Pris des nouvelles',
@@ -586,7 +677,7 @@ const FR = {
   'No countdowns.': 'Aucun compte à rebours.', 'Coming up': 'À venir', 'Do this next': 'À faire ensuite', 'Not now': 'Pas maintenant', 'Split into steps': 'Diviser en étapes',
   'Nothing waiting. Enjoy it.': "Rien en attente. Profites-en.", 'Add a task': 'Ajouter une tâche', 'Focusing on': 'Concentration sur', 'Break time': 'Pause', 'Stand up, stretch, drink some water': "Lève-toi, étire-toi, bois de l'eau",
   'Task done': 'Tâche terminée', 'Step done': 'Étape terminée', 'Stop': 'Arrêter', 'Make it 2 L?': 'Passer à 2 L?', 'No sleep logged for last night yet.': 'Pas encore de sommeil noté pour cette nuit.',
-  'Purple bars = in bed on time': "Barres mauves = couchée à l'heure", 'Find me time': 'Trouve-moi du temps', 'Friends outings': 'Sorties entre amis', 'CATS hours': 'Heures CATS',
+  'Purple bars = in bed on time': "Barres mauves = couchée à l'heure", 'Find me time': 'Trouve-moi du temps', 'Friends outings': 'Sorties entre amis', 'Job hours': 'Heures de travail', 'Work projects': 'Projets de travail', 'All projects': 'Tous les projets', 'No work projects yet.': 'Aucun projet de travail.',
   'Social media': 'Réseaux sociaux', 'Not logged today. Check Screen Time on your phone in the evening.': "Pas noté aujourd'hui. Regarde Temps d'écran sur ton téléphone le soir.",
   'Logged today': "Noté aujourd'hui", 'Nothing yet. Tap + to log something.': 'Rien encore. Touche + pour noter quelque chose.', 'Today (calendar)': "Aujourd'hui (calendrier)", 'Meds & check-in': 'Médicaments et bilan',
   'Choose which cards show on Today, and their order (arrows). Wide cards stay wide.': "Choisis les cartes affichées sur Aujourd'hui et leur ordre (flèches). Les cartes larges restent larges.",
@@ -597,9 +688,9 @@ const FR = {
   'Your check-ins will show here: how your mood moves from morning to evening.': "Tes bilans s'afficheront ici : comment ton humeur change du matin au soir.", 'Nothing due.': 'Rien à remettre.',
   'Nothing planned.': 'Rien de prévu.', 'Add event': 'Ajouter un événement', 'all day': 'toute la journée', 'All day': 'Toute la journée', 'Due': 'À remettre', 'Tap an empty slot to add an event there.': 'Touche une case vide pour y ajouter un événement.',
   // work
-  'CATS and SRC': 'CATS et SRC', 'CATS hours this week': 'Heures CATS cette semaine', 'SRC meeting': 'Réunion SRC', 'Every 2 weeks. Day and time not set yet.': "Aux 2 semaines. Jour et heure pas encore choisis.",
+   'Every 2 weeks. Day and time not set yet.': "Aux 2 semaines. Jour et heure pas encore choisis.",
   'Set day and time': "Choisir le jour et l'heure", 'Every 2 weeks': 'Aux 2 semaines', 'Every week': 'Chaque semaine', 'Change': 'Changer', 'Tasks': 'Tâches', 'All': 'Tout', 'Still open from before': 'Encore ouvert, de plus tôt',
-  'Later': 'Plus tard', 'No deadline': 'Sans échéance', 'No open tasks. Nice.': 'Aucune tâche ouverte. Bravo.', 'Project Incubator': 'Project Incubator', 'No Incubator tasks yet.': "Pas encore de tâches pour l'Incubator.",
+  'Later': 'Plus tard', 'No deadline': 'Sans échéance', 'No open tasks. Nice.': 'Aucune tâche ouverte. Bravo.', 
   // school
   'Add a syllabus': 'Ajouter un plan de cours', 'Exam countdown': 'Compte à rebours examen', 'Assignment': 'Travail', 'Exams and big dates': 'Examens et grandes dates', 'Assignments': 'Travaux',
   'Classes this week': 'Cours cette semaine', 'Class': 'Cours', 'No classes on the calendar this week.': 'Aucun cours au calendrier cette semaine.', 'Nothing yet.': 'Rien encore.', 'Winter 2027 · 4 courses': 'Hiver 2027 · 4 cours',
@@ -616,7 +707,7 @@ const FR = {
   'Nudge (min before)': 'Rappel (min avant)', 'Water reminders (10:00 to 20:00)': "Rappels d'eau (10 h à 20 h)", 'Water reminder every (min)': "Rappel d'eau aux (min)", 'Water goal (ml)': "Objectif d'eau (ml)",
   'My glass/bottle (ml)': 'Mon verre/bouteille (ml)', 'Usual wake-up': 'Réveil habituel', 'Social media limit (min)': 'Limite réseaux sociaux (min)', 'Workouts per week': 'Entraînements par semaine',
   'Workout length (min)': "Durée d'entraînement (min)", 'Meal preps per week': 'Préparations de repas par semaine', 'Meal prep length (min)': 'Durée de préparation (min)', 'Quick reading log (min)': 'Lecture rapide (min)',
-  'Quick study log (min)': 'Étude rapide (min)', 'CATS hours per week': 'Heures CATS par semaine', 'Nudge if no outing for (days)': 'Rappel si aucune sortie depuis (jours)', 'Focus timer (min)': 'Minuteur de concentration (min)',
+  'Quick study log (min)': 'Étude rapide (min)',  'Nudge if no outing for (days)': 'Rappel si aucune sortie depuis (jours)', 'Focus timer (min)': 'Minuteur de concentration (min)',
   'Break (min)': 'Pause (min)', 'Check-in questions': 'Questions du bilan', "Switch off anything you don't want to answer.": 'Désactive ce que tu ne veux pas répondre.', 'Focus (morning)': 'Concentration (matin)',
   '"How was today?" (evening)': '« Comment s\'est passée ta journée? » (soir)', 'Categories': 'Catégories', 'Category': 'Catégorie', 'Your data': 'Tes données', 'Back up now': 'Sauvegarder maintenant',
   'Restore a backup': 'Restaurer une sauvegarde', 'Load a starter file': 'Charger un fichier de départ', 'Import a calendar': 'Importer un calendrier', 'Erase everything': 'Tout effacer', 'Erase everything?': 'Tout effacer?',
@@ -651,6 +742,13 @@ const FR = {
   'This browser cannot show notifications. Add Glow to your Dock from Safari to get them.': "Ce navigateur ne peut pas afficher de notifications. Ajoute Glow au Dock depuis Safari pour les recevoir.",
   '+250 ml water': "+250 ml d'eau", 'Read 20 min': 'Lire 20 min', 'Study 1 h': 'Étude 1 h', 'Personal': 'Personnel', 'Health': 'Santé',
   'rested': 'reposée', 'motivated': 'motivée', 'anxious': 'anxieuse', 'productive': 'productive', 'tired': 'fatiguée',
+  'Anything to work on today?': "Quelque chose à faire aujourd'hui?", 'Plan my day': 'Planifier ma journée',
+  'What Glow has learned': 'Ce que Glow a appris', 'Your shortcuts': 'Tes raccourcis', 'Words and categories': 'Mots et catégories', 'How long things take you': 'Combien de temps ça te prend',
+  'Teach': 'Apprendre', 'Learning': 'Apprentissage', 'None yet.': 'Aucun pour le moment.', 'Forget everything learned': 'Tout oublier', 'When I write… (e.g. pres)': 'Quand j\'écris… (ex. prés)', 'I mean… (e.g. presentation)': 'Je veux dire… (ex. présentation)',
+  'Glow learns from what you save and correct: which category your words belong to, how long things usually take you, and your shortcuts. With the AI helper on, Claude also sees a few of your own recent entries and evening notes so it writes the way you do.': "Glow apprend de ce que tu enregistres et corriges : la catégorie de tes mots, le temps que les choses te prennent et tes raccourcis. Avec l'aide IA, Claude voit aussi quelques-unes de tes entrées et notes du soir pour écrire comme toi.",
+  'Projects': 'Projets', 'Study mode': 'Mode étude', 'Plan today': "Planifier aujourd'hui",
+  'Every month': 'Chaque mois', 'Until (optional)': "Jusqu'au (facultatif)", 'Change a repeating event': 'Modifier un événement répété', 'Changed this one': 'Celui-ci modifié',
+  'Simple view': 'Vue simple', 'Show everything': 'Tout afficher', 'Search': 'Rechercher', 'Same as yesterday': 'Comme hier',
   // toasts
   'Meds taken': 'Médicaments pris', 'Removed': 'Retiré', 'Synced': 'Synchronisé', 'Done. Nice!': 'Fait. Bravo!', 'Step done. Nice!': 'Étape faite. Bravo!', 'Task saved': 'Tâche enregistrée', 'Event saved': 'Événement enregistré',
   'Task deleted': 'Tâche supprimée', 'Event deleted': 'Événement supprimé', 'Note saved': 'Note enregistrée', 'Goal saved': 'Objectif enregistré', 'Book added': 'Livre ajouté', 'Book saved': 'Livre enregistré',
@@ -661,7 +759,7 @@ const FR = {
 };
 const FR_RE = [
   [/^(Good morning|Good afternoon|Good evening|Good night), (.+)$/, (m, g, n) => `${FR[g]}, ${n}`],
-  [/^Check-in: done$/, () => 'Bilan : fait'], [/^target (.+)$/, (m, t) => `objectif ${t}`], [/^Worked (\d[\d.]*) h (CATS|SRC)$/, (m, h, j) => `Travaillé ${h} h ${j}`],
+  [/^Check-in: done$/, () => 'Bilan : fait'], [/^target (.+)$/, (m, t) => `objectif ${t}`], [/^Worked (\d[\d.]*) h ([^·]+)$/, (m, h, j) => `Travaillé ${h} h ${j}`], [/^(.+) hours this week$/, (m, j) => `Heures ${j} cette semaine`], [/^(.+) hours per week$/, (m, j) => `Heures ${j} par semaine`], [/^(.+) hours$/, (m, j) => `Heures ${j}`], [/^(.+) meeting$/, (m, j) => `Réunion ${j}`],
   [/^Meds taken at (.+)$/, (m, t) => `Médicaments pris à ${t}`], [/^Taken at (.+)$/, (m, t) => `Pris à ${t}`],
   [/^Check-in: (.+)$/, (m, r) => `Bilan : ${r.replace('mood', 'humeur').replace('energy', 'énergie').replace('focus', 'concentration').replace('scattered', 'dispersée').replace('okay', 'correcte').replace('sharp', 'vive')}`],
   [/^in (\d+) days$/, (m, n) => `dans ${n} jours`], [/^(\d+) days ago$/, (m, n) => `il y a ${n} jours`], [/^today$/, () => "aujourd'hui"], [/^tomorrow$/, () => 'demain'], [/^happening now$/, () => 'en cours'],
@@ -671,7 +769,7 @@ const FR_RE = [
   [/^Right on your (.+) goal$/, (m, b) => `Pile à ton objectif de ${b}`], [/^Target (.+) · start winding down$/, (m, t) => `Objectif ${t} · commence à ralentir`],
   [/^Worked (.+) · planned (.+)$/, (m, a, b) => `Travaillé ${a} · prévu ${b.replace(' (tasks due this week)', ' (tâches de la semaine)')}`], [/^Worked (.+)$/, (m, a) => `Travaillé ${a}`], [/^planned (.+)$/i, (m, a) => `prévu ${a}`], [/^due (.+)$/, (m, d) => `à remettre ${d}`],
   [/^from (.+)$/, (m, d) => `depuis ${d}`], [/^step (\d+) of (\d+)$/, (m, a, b) => `étape ${a} sur ${b}`], [/^about (.+)$/, (m, t) => `environ ${t}`], [/^(\d+)\/(\d+) steps$/, (m, a, b) => `${a}/${b} étapes`],
-  [/^in progress$/, () => 'en cours'], [/^limit (.+)$/, (m, t) => `limite ${t}`], [/^Limit (.+)$/, (m, t) => `Limite ${t}`], [/^of (\d[\d,]*) ml$/, (m, n) => `sur ${n} ml`], [/^of (\d+)$/, (m, n) => `sur ${n}`],
+  [/^in progress$/, () => 'en cours'], [/^limit (.+)$/, (m, t) => `limite ${t}`], [/^Limit (.+)$/, (m, t) => `Limite ${t}`], [/^of (\d[\d,\s\u00a0\u202f]*) ml$/, (m, n) => `sur ${n} ml`], [/^of (\d+)$/, (m, n) => `sur ${n}`],
   [/^Start (\d+:\d\d)$/, (m, t) => `Commencer ${t}`], [/^Added: (.+)$/, (m, t) => `Ajouté : ${t}`], [/^Added to-do: (.+)$/, (m, t) => `À faire ajouté : ${t}`], [/^(.+) logged$/, (m, t) => `${tr(t)} noté`],
   [/^Water ([+−-]\d+ ml)$/, (m, t) => `Eau ${t}`], [/^Reached out to (.+)$/, (m, n) => `Nouvelles prises de ${n}`], [/^Reach out to (.+)$/, (m, n) => `Prendre des nouvelles de ${n}`],
   [/^You haven't talked in (\d+) days?$/, (m, n) => `Pas de nouvelles depuis ${n} jour${n === '1' ? '' : 's'}`], [/^No outing in (\d+) days$/, (m, n) => `Aucune sortie depuis ${n} jours`],
@@ -688,7 +786,7 @@ const FR_RE = [
   [/^(.+) read this year · (\d+) finished$/, (m, a, b) => `${a} lus cette année · ${b} terminés`], [/^Last outing (\d+) days? ago$/, (m, n) => `Dernière sortie il y a ${n} jour(s)`],
   [/^(.+) in (\d+) days$/, (m, t, n) => `${t} dans ${n} jours`], [/^(.+) (today|tomorrow)$/, (m, t, d) => `${t} ${d === 'today' ? "aujourd'hui" : 'demain'}`],
   [/^planned (.+) \(tasks due this week\)$/, (m, a) => `prévu ${a} (tâches de la semaine)`], [/^(\d+) of the last 7 days$/, (m, n) => `${n} des 7 derniers jours`],
-  [/^Study this week: (.+)$/, (m, t) => `Étude cette semaine : ${t}`], [/^All open CATS tasks: about (.+) of work(.*)$/, (m, t, r) => `Toutes les tâches CATS ouvertes : environ ${t} de travail${r.replace(' · SRC this week:', ' · SRC cette semaine :')}`],
+  [/^Study this week: (.+)$/, (m, t) => `Étude cette semaine : ${t}`], [/^All open (.+) tasks: about (.+) of work(.*)$/, (m, j, t, r) => `Toutes les tâches ${j} ouvertes : environ ${t} de travail${r.replace(/ · (.+) this week:/, ' · $1 cette semaine :')}`],
   [/^Everything is saved only on this device\. (.*)$/, (m, r) => `Tout est enregistré seulement sur cet appareil. ${r.replace('You have not made a backup yet.', "Tu n'as pas encore fait de sauvegarde.").replace(/Last backup: today\./, "Dernière sauvegarde : aujourd'hui.").replace(/Last backup: (\d+) days ago\./, 'Dernière sauvegarde : il y a $1 jours.').replace('A backup is a file you can keep in Documents or iCloud Drive.', 'Une sauvegarde est un fichier à garder dans Documents ou iCloud Drive.')}`],
   [/^(\d+) of (\d+) logged (nights|days)$/, (m, a, b, w) => w === 'nights' ? `${a} sur ${b} nuits notées` : `${a} sur ${b} jours notés`], [/^Social media under (.+)$/, (m, t) => `Réseaux sociaux sous ${t}`], [/^In bed by (.+)$/, (m, t) => `Couchée avant ${t}`]
 ];
@@ -726,7 +824,7 @@ function applyLangDates() {
    Every record gets a change time (_u) when it changes; deleted records leave a tombstone.
    When online, the app pulls the copy kept in a private GitHub repository, merges record by record
    (newest change wins), saves locally and pushes the result back. Works offline: changes wait. */
-const SYNC_COLS = ['logs', 'events', 'tasks', 'countdowns', 'notes', 'books', 'goals', 'friends', 'quick'];
+const SYNC_COLS = ['logs', 'events', 'tasks', 'countdowns', 'notes', 'books', 'goals', 'friends', 'quick', 'projects'];
 const LOCAL_DAY = new Set(['_t', 'medsLast', 'bedNudged', 'waterLast', 'medsSnooze']);
 const SYNC_KEY = 'glow-sync-settings';
 let SY = null; try { SY = JSON.parse(localStorage.getItem(SYNC_KEY) || 'null'); } catch (e) {}
@@ -783,7 +881,7 @@ function applySynced(data) {
   const next = fill(DEFAULT_STATE(), { ...S, ...data });
   next.ui = keepUi;
   for (const k in next.days) { const ld = localDays[k] || {}; for (const f of LOCAL_DAY) if (f !== '_t' && f in ld) next.days[k][f] = ld[f]; }
-  S = next; lastSnap = snapshot(); saveNow(true);
+  S = next; migrateIds(S); lastSnap = snapshot(); saveNow(true);
 }
 
 /* GitHub storage */
@@ -828,7 +926,7 @@ async function syncNow(manual) {
       if (data && stable(syncPart(S)) === stable(data)) break;
       try { await pushRemote(syncPart(S), sha); break; } catch (e) { if (e.conflict && attempt < 2) continue; throw e; }
     }
-    SY.last = Date.now(); SY.err = ''; syncState = 'ok'; saveSY();
+    SY.last = Date.now(); SY.err = ''; syncState = 'ok'; saveSY(); weeklySnapshot();
     if (manual) toast('Synced');
   } catch (e) {
     SY.err = e.status === 401 || e.status === 403 ? 'key' : e.status === 404 ? 'repo' : 'net'; saveSY();
@@ -908,16 +1006,89 @@ function syncCard() {
     <div id="codeBox"></div></section>`;
 }
 
-/* ---------- quick-add parser: "dentist tue 4pm", "worked 2h CATS", "read 20 min" ---------- */
-const WD = { dimanche:0,dim:0,lundi:1,lun:1,mardi:2,mercredi:3,mer:3,jeudi:4,jeu:4,vendredi:5,ven:5,samedi:6,sam:6, sun:0,sunday:0,mon:1,monday:1,tue:2,tues:2,tuesday:2,wed:3,weds:3,wednesday:3,thu:4,thur:4,thurs:4,thursday:4,fri:5,friday:5,sat:6,saturday:6 };
+/* ---------- Learning from the user: categories, time estimates, shortcuts, writing style ----------
+   Learns only from what she confirms or corrects (saving a form, adjusting a plan), never from guesses. */
+const STOPW = new Set('the a an and or of on in for to my with at by from this that need work working final draft new part de la le les des du et ou pour avec sur un une mon ma mes au aux en par'.split(' '));
+const L_ = () => (S.settings.learn ||= { on: true, cats: {}, mins: {}, alias: {} });
+const lwords = t => (String(t || '').toLowerCase().match(/[a-zà-ÿ0-9]{3,}/g) || []).filter(w => !STOPW.has(w));
+const lkey = t => lwords(t).slice(0, 3).join(' ');
+function learnCat(title, cat, weight = 1) {
+  const l = L_(); if (!l.on || !cat) return;
+  for (const w of lwords(title)) { const m = (l.cats[w] ||= {}); m[cat] = Math.min((m[cat] || 0) + weight, 20); for (const c in m) if (c !== cat) m[c] = Math.max(0, m[c] - 1); }
+}
+function learnedCat(title) {
+  const l = S?.settings?.learn; if (!l?.on) return null;
+  const tally = {};
+  for (const w of lwords(title)) for (const [c, n] of Object.entries(l.cats[w] || {})) tally[c] = (tally[c] || 0) + n;
+  const best = Object.entries(tally).sort((a, b) => b[1] - a[1]);
+  if (!best.length || best[0][1] < 2 || (best[1] && best[0][1] < best[1][1] * 2)) return null;
+  return S.settings.cats.some(c => c.id === best[0][0]) ? best[0][0] : null;
+}
+function learnMins(title, min) {
+  const l = L_(); if (!l.on || !(min > 0)) return;
+  const k = lkey(title); if (!k) return;
+  l.mins[k] = [...(l.mins[k] || []), Math.round(min)].slice(-5);
+}
+function learnedMins(title) {
+  const l = S?.settings?.learn; if (!l?.on) return null;
+  const k = lkey(title); let arr = l.mins[k];
+  if (!arr) { const w = lwords(title); const hit = Object.keys(l.mins).find(key => key.split(' ').filter(x => w.includes(x)).length >= Math.min(2, key.split(' ').length)); arr = hit && l.mins[hit]; }
+  if (!arr?.length) return null;
+  return Math.round(arr.reduce((a, b) => a + b, 0) / arr.length / 15) * 15 || 15;
+}
+function expandAliases(text) {
+  const al = S?.settings?.learn?.alias || {}; if (!S?.settings?.learn?.on) return text;
+  let out = text;
+  for (const [k, v] of Object.entries(al)) out = out.replace(new RegExp(`(^|[^\\wà-ÿ])${k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=$|[^\\wà-ÿ])`, 'gi'), (m, p) => p + v);
+  return out;
+}
+/* A few of her own words, for the AI helper to mirror her vocabulary and tone */
+function styleSample() {
+  if (!S?.settings?.learn?.on) return null;
+  const notes = Object.keys(S.days).sort().slice(-10).map(k => S.days[k]?.evening?.note).filter(Boolean).slice(-5);
+  return { recentEntries: (S.typed || []).slice(0, 12), eveningNotes: notes, shortcuts: S.settings.learn.alias || {} };
+}
+function learnCard() {
+  const l = L_();
+  const cats = Object.entries(l.cats).map(([w, m]) => { const b = Object.entries(m).sort((a, c) => c[1] - a[1])[0]; return b && b[1] >= 2 ? [w, b[0], b[1]] : null; }).filter(Boolean).sort((a, b) => b[2] - a[2]).slice(0, 12);
+  const mins = Object.entries(l.mins).slice(-8);
+  const al = Object.entries(l.alias || {});
+  return `<section class="card span-6"><div class="card-h"><h3>What Glow has learned</h3><label class="toggle" style="min-height:36px;gap:8px"><span class="muted" style="font-size:14px">Learning</span><input type="checkbox" class="sw" data-on="learnOn"${l.on ? ' checked' : ''}></label></div>
+    <p class="muted" style="margin-top:0;font-size:15px">Glow learns from what you save and correct: which category your words belong to, how long things usually take you, and your shortcuts. With the AI helper on, Claude also sees a few of your own recent entries and evening notes so it writes the way you do.</p>
+    <div class="sec-t">Your shortcuts</div>
+    ${al.length ? `<div class="list">${al.map(([k, v]) => `<div class="li"><span class="grow"><b>${esc(k)}</b> → ${esc(v)}</span><button class="x" data-act="unlearnAlias" data-v="${esc(k)}" aria-label="Forget ${esc(k)}">${icon('x')}</button></div>`).join('')}</div>` : '<div class="muted" style="font-size:14px">None yet.</div>'}
+    <form class="row" id="aliasForm" style="margin-top:8px"><input class="inp" name="k" placeholder="When I write… (e.g. pres)" autocapitalize="off" style="flex:1 1 140px"><input class="inp" name="v" placeholder="I mean… (e.g. presentation)" style="flex:2 1 180px"><button class="btn">Teach</button></form>
+    ${cats.length ? `<div class="sec-t">Words and categories</div><div class="pills">${cats.map(([w, c]) => `<span class="chip" style="border-color:${tint(catColor(c), .6)}">${esc(w)} → ${esc(catName(c))}<button class="x" style="width:28px;height:28px" data-act="unlearnWord" data-v="${esc(w)}" aria-label="Forget ${esc(w)}">${icon('x')}</button></span>`).join('')}</div>` : ''}
+    ${mins.length ? `<div class="sec-t">How long things take you</div><div class="pills">${mins.map(([k, a]) => `<span class="chip">${esc(k)} · ${fmtDur(Math.round(a.reduce((x, y) => x + y, 0) / a.length))}<button class="x" style="width:28px;height:28px" data-act="unlearnMins" data-v="${esc(k)}" aria-label="Forget">${icon('x')}</button></span>`).join('')}</div>` : ''}
+    <div class="row" style="margin-top:12px"><button class="btn sm danger" data-act="learnReset">Forget everything learned</button></div></section>`;
+}
+document.addEventListener('submit', e => {
+  if (e.target.id !== 'aliasForm') return; e.preventDefault();
+  const k = e.target.k.value.trim().toLowerCase(), v = e.target.v.value.trim(); if (!k || !v || k.length > 30) return;
+  change(`Got it: "${k}" means "${v}"`, () => { L_().alias[k] = v; });
+});
+
+/* Learn category words from the tasks and countdowns already saved (once), so Glow knows e.g. which event names are work */
+function seedLearning(force) {
+  const l = L_(); if (l.seeded && !force) return;
+  for (const t of S.tasks || []) if (t.cat && t.cat !== 'personal') learnCat(t.title + ' ' + (t.project || ''), t.cat, 2);
+  for (const c of S.countdowns || []) if (c.cat && c.cat !== 'personal') learnCat(c.title, c.cat, 2);
+  for (const e of S.events || []) if (e.cat && !['personal', 'health'].includes(e.cat)) learnCat(e.title, e.cat, 2);
+  l.seeded = true;
+}
+
+/* ---------- quick-add parser: "dentist tue 4pm", "worked 2h", "read 20 min" ---------- */
+const WD = { dimanche:0,dim:0,lundi:1,lun:1,mardi:2,mar:2,mercredi:3,mer:3,jeudi:4,jeu:4,vendredi:5,ven:5,samedi:6,sam:6, sun:0,sunday:0,mon:1,monday:1,tue:2,tues:2,tuesday:2,wed:3,weds:3,wednesday:3,thu:4,thur:4,thurs:4,thursday:4,fri:5,friday:5,sat:6,saturday:6 };
 const MO = { jan:0,january:0,feb:1,february:1,mar:2,march:2,apr:3,april:3,may:4,jun:5,june:5,jul:6,july:6,aug:7,august:7,sep:8,sept:8,september:8,oct:9,october:9,nov:10,november:10,dec:11,december:11 };
 const MO_RE = '(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
-const WD_RE = '(dimanche|dim|lundi|lun|mardi|mercredi|mer|jeudi|jeu|vendredi|ven|samedi|sam|sun(?:day)?|mon(?:day)?|tue(?:s|sday)?|wed(?:s|nesday)?|thu(?:r|rs|rsday)?|fri(?:day)?|sat(?:urday)?)';
+const WD_RE = '(dimanche|dim|lundi|lun|mardi|mar|mercredi|mer|jeudi|jeu|vendredi|ven|samedi|sam|sun(?:day)?|mon(?:day)?|tue(?:s|sday)?|wed(?:s|nesday)?|thu(?:r|rs|rsday)?|fri(?:day)?|sat(?:urday)?)';
 
 function guessCat(t) {
+  const lc = typeof learnedCat === 'function' && learnedCat(t); if (lc) return lc;
   t = t.toLowerCase();
-  if (/\b(src|student association|student union)\b/.test(t)) return 'src';
-  if (/\b(cats|incubator|bpne|job fair|c2c|campus to career|alumni|spotlight|supervisor|co-?op|gantt|bunited|cwd|the dish|retreat)\b/.test(t)) return 'cats';
+  for (const c of (typeof S !== 'undefined' && S?.settings?.cats) || []) { const n = (c.name || '').toLowerCase().trim(); if (n.length >= 2 && new RegExp(`(^|[^a-zà-ÿ0-9])${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^a-zà-ÿ0-9])`).test(t)) return c.id; }
+  if (/\b(student association|student union|association étudiante)\b/.test(t)) return 'club';
+  if (/\b(supervisor|internship|stage|co-?op|shift|quart de travail)\b/.test(t)) return 'job';
   if (/\b(cours|examen|intra|devoir|labo|exposé|séminaire|class|lecture|exam|midterm|final|quiz|assignment|essay|course|lab|tutorial|seminar|prof|professor|study|studying|homework|presentation|group project|syllabus|marketing \d|consumer behaviou?r)\b/.test(t)) return 'school';
   if (/\b(dentiste|médecin|docteur|rendez-vous|rdv|pharmacie|clinique|psy|dentist|doctor|dr\.?|gym|workout|work out|yoga|pilates|run|running|therapy|therapist|appointment|appt|physio|pharmacy|clinic|hospital|meal ?prep|swim|walk|sleep)\b/.test(t)) return 'health';
   return 'personal';
@@ -975,8 +1146,8 @@ function parseQuick(raw, base = new Date()) {
       const min = durOf(low) || S.settings.workoutMin; return { kind: 'log', type: 'workout', min, date: logDate, desc: `Workout · ${fmtDur(min)}` };
     }
     if ((/\b(worked|work)\b/i.test(low) || /(^|\s)travaill|(^|\s)travail(\s|$)/i.test(low)) && durOf(low)) {
-      const job = /\bsrc\b/i.test(low) ? 'SRC' : 'CATS'; const min = durOf(low);
-      return { kind: 'log', type: 'work', job, min, date: logDate, desc: `Worked ${fmtH(min / 60)} h · ${job}` };
+      const gc = guessCat(text), job = gc === 'club' ? 'club' : 'job'; const min = durOf(low);
+      return { kind: 'log', type: 'work', job, min, date: logDate, desc: `Worked ${fmtH(min / 60)} h · ${catName(job)}` };
     }
     if (/\b(read|reading|lu|lecture|lire)\b/i.test(low) && (durOf(low) || /^\s*(read|reading|lu|lecture)\s*$/i.test(low))) {
       const min = durOf(low) || S.settings.readDefault; return { kind: 'log', type: 'read', min, date: logDate, desc: `Reading · ${fmtDur(min)}` };
@@ -993,7 +1164,11 @@ function parseQuick(raw, base = new Date()) {
   if (/\b(due|deadline)\b/i.test(rest)) { kind = kind === 'countdown' ? kind : 'deadline'; cut(/\b(is\s+)?(due|deadline)(\s+(on|by))?\b/i); }
   if (cut(/\bevery\s+(2|two|other|second)\s+weeks?\b|\bevery other\b|\bbi-?weekly\b|\b(aux|toutes les)\s+(2|deux)\s+semaines\b/i)) repeat = 'biweekly';
   else if (cut(/\bevery\s+week\b|\bweekly\b|\bchaque semaine\b|\btoutes les semaines\b/i)) repeat = 'weekly';
-  else if (/\bevery\s+/i.test(rest) && new RegExp(`\\bevery\\s+${WD_RE}`, 'i').test(rest)) { cut(/\bevery\b/i); repeat = 'weekly'; }
+  else if (cut(/\bevery\s+month\b|\bmonthly\b|\bchaque mois\b|\btous les mois\b/i)) repeat = 'monthly';
+  let days = null;
+  { const MULTI = new RegExp(`\\b(?:every|tous les|chaque)\\s+(${WD_RE}(?:\\s*(?:,|and|&|et)\\s*${WD_RE})+)\\b`, 'i'), mm = rest.match(MULTI);
+    if (mm) { days = [...new Set(mm[1].split(/\s*(?:,|and|&|et)\s*/i).map(w => WD[w.toLowerCase()] ?? WD[w.toLowerCase().slice(0, 3)]).filter(x => x != null))]; rest = rest.replace(mm[0], ' ' + mm[1].split(/\s*(?:,|and|&|et)\s*/i)[0] + ' '); repeat = repeat === 'biweekly' ? 'biweekly' : 'weekly'; } }
+  if (!repeat && /\bevery\s+/i.test(rest) && new RegExp(`\\bevery\\s+${WD_RE}`, 'i').test(rest)) { cut(/\bevery\b/i); repeat = 'weekly'; }
 
   let m;
   // dates
@@ -1005,6 +1180,16 @@ function parseQuick(raw, base = new Date()) {
   } else if ((m = cut(new RegExp(`\\b(?:on\\s+)?(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?${MO_RE}\\b`, 'i')))) {
     date = mkDate(moIdx(m[2]), +m[1], base);
   }
+  if (!date && (m = cut(/\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/))) {
+    let a = +m[1], b = +m[2], dd, mo;
+    if (a > 12) { dd = a; mo = b; } else if (b > 12) { dd = b; mo = a; } else if (typeof frOn === 'function' && frOn()) { dd = a; mo = b; } else { dd = b; mo = a; }
+    if (mo >= 1 && mo <= 12 && dd >= 1 && dd <= 31) date = m[3] ? ymd(new Date(m[3].length === 2 ? 2000 + +m[3] : +m[3], mo - 1, dd)) : mkDate(mo - 1, dd, base);
+  }
+  if (!date && (m = cut(/\b(?:in|dans)\s+(\d{1,2}|a|one|two|three|un|une|deux|trois)\s+(days?|weeks?|jours?|semaines?)\b/i))) {
+    const n = { a: 1, one: 1, un: 1, une: 1, two: 2, deux: 2, three: 3, trois: 3 }[m[1].toLowerCase()] ?? +m[1];
+    date = ymd(addDays(base, /^(w|s)/i.test(m[2]) ? n * 7 : n));
+  }
+  if (!date && cut(/\bnext week\b|\bla semaine prochaine\b|\bsemaine prochaine\b/i)) date = ymd(addDays(weekStart(base), 7));
   if (!date) {
     if (cut(/\b(today|tonight|this evening|this afternoon|ce soir|cet après-midi)\b|aujourd'hui/i)) date = tdy;
     else if (cut(/\b(tomorrow|tmrw?|tomorow|demain)\b/i)) date = ymd(addDays(base, 1));
@@ -1042,11 +1227,11 @@ function parseQuick(raw, base = new Date()) {
     return { kind, title, date, endDate, cat: c, desc: `Countdown · ${title} · ${fmtShort(date)}` };
   }
   if (kind === 'deadline' || kind === 'task') {
-    const job = c === 'cats' ? 'CATS' : c === 'src' ? 'SRC' : '';
+    const job = c === 'job' || c === 'club' ? c : '';
     return { kind: 'task', title, deadline: date || '', cat: c, job, desc: `Task · ${title}${date ? ' · due ' + fmtShort(date) : ''}` };
   }
   if (!date && start == null) {
-    return { kind: 'task', title, deadline: '', cat: c, job: c === 'cats' ? 'CATS' : c === 'src' ? 'SRC' : '', desc: `To-do · ${title} (add a day or time to make it an event)` };
+    return { kind: 'task', title, deadline: '', cat: c, job: c === 'job' || c === 'club' ? c : '', desc: `To-do · ${title} (add a day or time to make it an event)` };
   }
   if (!date) date = tdy;
   const allDay = start == null;
@@ -1057,8 +1242,8 @@ function parseQuick(raw, base = new Date()) {
   const social = (/(^|\s)(café|soirée|sortie)(\s|$)/i.test(low) || /\b(souper|dîner|diner|déjeuner|dinner|lunch|brunch|drinks?|coffee|party|movies?|bar|hang ?out|going out|concert|picnic|games? night|karaoke|bowling|skating|shopping)\b/i.test(low))
     && /(\bw\/|\bwith\b|\bavec\b)/i.test(low) && !/\b(w\/|with)\s+(my\s+)?(dad|father|mom|mum|mother|bf|boyfriend|prof|professor|supervisor|team)\b(?!.*\b(and|&|,)\b)/i.test(low);
   const who = social ? ((text.match(/(?:w\/|with|avec)\s*([^,]+?)(?=\s+(?:on|at|this|next|tomorrow|today|tonight|mon|tue|wed|thu|fri|sat|sun|\d)|$)/i) || [])[1] || '').trim() : '';
-  const ev = { kind: 'event', title, date, endDate, start: allDay ? null : hm(start), end: allDay ? null : hm(Math.min(end, 1439)), allDay, cat: social && c === 'personal' ? 'personal' : c, repeat, outing: social, who };
-  ev.desc = `Event · ${title} · ${fmtShort(date)}${endDate ? '–' + fmtMD(endDate) : ''}${allDay ? ' · all day' : ` · ${ev.start}–${ev.end}`} · ${catName(ev.cat)}${repeat ? (repeat === 'weekly' ? ' · every week' : ' · every 2 weeks') : ''}${social ? ' · logs a friends outing' : ''}`;
+  const ev = { kind: 'event', title, date, endDate, days, start: allDay ? null : hm(start), end: allDay ? null : hm(Math.min(end, 1439)), allDay, cat: social && c === 'personal' ? 'personal' : c, repeat, outing: social, who };
+  ev.desc = `Event · ${title} · ${fmtShort(date)}${endDate ? '–' + fmtMD(endDate) : ''}${allDay ? ' · all day' : ` · ${ev.start}–${ev.end}`} · ${catName(ev.cat)}${repeat ? (repeat === 'monthly' ? ' · every month' : days ? ` · every ${days.map(x => DOW[x].slice(0, 3)).join(' + ')}` : repeat === 'weekly' ? ' · every week' : ' · every 2 weeks') : ''}${social ? ' · logs a friends outing' : ''}`;
   return ev;
 }
 function moIdx(s) { s = s.toLowerCase(); return MO[s] ?? MO[s.slice(0, 3)]; }
@@ -1079,11 +1264,11 @@ function applyParsed(p, sourceText) {
     case 'reached': return change(`Reached out to ${p.who}`, () => logReached(p.who, p.date));
     case 'log': return change(`${p.desc} logged`, () => {
       S.logs.push({ id: uid(), type: p.type, min: p.min, job: p.job, date: p.date, ts: Date.now() });
-      const lbl = { read: `Read ${p.min} min`, study: `Study ${fmtDur(p.min)}`, workout: 'Workout', meal: 'Meal prep', work: `Worked ${fmtH(p.min / 60)}h ${p.job}` }[p.type];
+      const lbl = { read: `Read ${p.min} min`, study: `Study ${fmtDur(p.min)}`, workout: 'Workout', meal: 'Meal prep', work: `Worked ${fmtH(p.min / 60)}h ${catName(p.job)}` }[p.type];
       rememberAgain(lbl, sourceText);
     });
     case 'task': {
-      const t = { id: uid(), title: p.title, job: p.job, cat: p.cat, assigned: todayKey(), deadline: p.deadline, estH: '', status: 'todo', notes: '', project: /incubator/i.test(p.title) ? 'Project Incubator' : '' };
+      const t = { id: uid(), title: p.title, job: p.job, cat: p.cat, assigned: todayKey(), deadline: p.deadline, estH: '', status: 'todo', notes: '', project: ((S.projects || []).find(pr => pr.status !== 'done' && p.title.toLowerCase().includes(pr.name.toLowerCase())) || {}).name || '' };
       return change(`Added to-do: ${p.title}${p.deadline ? ' · due ' + fmtShort(p.deadline) : ''}`, () => S.tasks.push(t), { extra: { label: 'Edit', fn: () => taskSheet(t.id) } });
     }
     case 'countdown': {
@@ -1091,7 +1276,7 @@ function applyParsed(p, sourceText) {
       return change(`Countdown added: ${p.title}`, () => S.countdowns.push(c));
     }
     case 'event': {
-      const e = { id: uid(), title: p.title, date: p.date, endDate: p.endDate || '', start: p.start, end: p.end, allDay: p.allDay, cat: p.cat, repeat: p.repeat || '', notes: '' };
+      const e = { id: uid(), title: p.title, date: p.date, endDate: p.endDate || '', start: p.start, end: p.end, allDay: p.allDay, cat: p.cat, repeat: p.repeat || '', notes: '', days: p.days && p.days.length > 1 ? p.days : null };
       return change(`Added: ${p.title} · ${fmtShort(p.date)}${p.allDay ? '' : ', ' + p.start}`, () => {
         S.events.push(e);
         if (p.outing) S.logs.push({ id: uid(), type: 'outing', who: p.who, date: p.date, ts: Date.now(), eventId: e.id });
@@ -1122,7 +1307,9 @@ function eventsOn(k) {
     if (e.repeat) {
       if (k < e.date || (e.skip || []).includes(k) || (e.until && k > e.until)) continue;
       const d = diffDays(e.date, k);
-      if (d % (e.repeat === 'biweekly' ? 14 : 7) === 0) out.push({ ...e, occ: k });
+      if (e.repeat === 'monthly') { if (parseYmd(k).getDate() === parseYmd(e.date).getDate()) out.push({ ...e, occ: k }); }
+      else if (e.days && e.days.length) { const wk = Math.floor(diffDays(ymd(weekStart(parseYmd(e.date))), k) / 7); if (e.days.includes(parseYmd(k).getDay()) && (e.repeat !== 'biweekly' || wk % 2 === 0)) out.push({ ...e, occ: k }); }
+      else if (d % (e.repeat === 'biweekly' ? 14 : 7) === 0) out.push({ ...e, occ: k });
     } else if (e.date === k || (e.endDate && e.date <= k && k <= e.endDate)) out.push({ ...e, occ: k });
   }
   return out.sort((a, b) => (a.allDay ? -1 : toMin(a.start)) - (b.allDay ? -1 : toMin(b.start)));
@@ -1131,8 +1318,8 @@ const openTasks = () => S.tasks.filter(t => t.status !== 'done');
 const dueOn = k => openTasks().filter(t => t.deadline === k);
 
 function catsWeek(keys = thisWeek()) {
-  const worked = sumMin('work', keys, 'CATS') / 60;
-  const planned = S.tasks.filter(t => t.job === 'CATS' && t.deadline && keys.includes(t.deadline)).reduce((a, t) => a + (+t.estH || 0), 0);
+  const worked = sumMin('work', keys, 'job') / 60;
+  const planned = S.tasks.filter(t => t.job === 'job' && t.deadline && keys.includes(t.deadline)).reduce((a, t) => a + (+t.estH || 0), 0);
   return { worked, planned };
 }
 function nextList() {
@@ -1143,7 +1330,10 @@ function nextList() {
     if (x.status === 'ip') return 2;
     return 3;
   };
-  return openTasks().slice().sort((a, b) => score(a) - score(b) || (a.assigned || '').localeCompare(b.assigned || ''));
+  const nm = nowMin(), planned = {};
+  for (const e of eventsOn(t)) if (e.taskId && !e.allDay && toMin(e.end) > nm) planned[e.taskId] = Math.min(planned[e.taskId] ?? 9999, toMin(e.start));
+  const pscore = x => planned[x.id] != null ? -10 + planned[x.id] / 10000 : null;
+  return openTasks().slice().sort((a, b) => (pscore(a) ?? score(a)) - (pscore(b) ?? score(b)) || (a.assigned || '').localeCompare(b.assigned || ''));
 }
 function friendsDue() {
   const t = todayKey(), d = parseYmd(t).getDate();
@@ -1175,8 +1365,8 @@ function daySummary() {
     parts.push(s + '.');
   } else parts.push(fr ? 'Rien au calendrier aujourd\'hui.' : 'Nothing on the calendar today.');
   const wk = thisWeek();
-  const catsDue = openTasks().filter(x => x.job === 'CATS' && x.deadline && x.deadline >= t && wk.includes(x.deadline)).length;
-  if (catsDue) parts.push(fr ? `${catsDue} tâche${catsDue === 1 ? '' : 's'} CATS à remettre cette semaine.` : `${numw(catsDue)} CATS task${catsDue === 1 ? ' is' : 's are'} due this week.`);
+  const catsDue = openTasks().filter(x => x.job === 'job' && x.deadline && x.deadline >= t && wk.includes(x.deadline)).length;
+  if (catsDue) parts.push(fr ? `${catsDue} tâche${catsDue === 1 ? '' : 's'} ${esc(jobName())} à remettre cette semaine.` : `${numw(catsDue)} ${esc(jobName())} task${catsDue === 1 ? ' is' : 's are'} due this week.`);
   const older = openTasks().filter(x => x.deadline && x.deadline < t).length;
   if (older) parts.push(fr ? `${older} tâche${older === 1 ? '' : 's'} plus ancienne${older === 1 ? '' : 's'} encore ouverte${older === 1 ? '' : 's'}, choisis-en une quand tu peux.` : `${numw(older)} older task${older === 1 ? '' : 's'} still open, pick one when you can.`);
   const wo = evs.find(e => !e.allDay && /workout|gym|yoga|run|pilates|entraînement/i.test(e.title));
@@ -1228,19 +1418,19 @@ function morningView() {
       <div id="sleepCalc"><b>${fmtDur(dur)} of sleep</b><div class="muted">${late > 0 ? `${fmtDur(late)} after your ${fmt12(S.settings.bedtime)} goal` : late < 0 ? `${fmtDur(-late)} before your ${fmt12(S.settings.bedtime)} goal` : `Right on your ${fmt12(S.settings.bedtime)} goal`}</div></div>
     </section>
     <section class="card"><div class="between"><div class="kick">3 · How do you feel?</div><span class="muted" style="font-size:14px">1 low · 5 great</span></div>
-      <div style="margin-top:10px">${feelBlock('morning')}${S.settings.fields.tags ? tagsRow('morning', S.settings.tagsMorning, d.morning?.tags) : ''}</div>
+      <div style="margin-top:10px">${S.days[prevKey(k)]?.morning?.mood ? `<button class="btn sm" style="margin-bottom:8px" data-act="sameYesterday">${L('Same as yesterday', 'Comme hier')}</button>` : ''}${feelBlock('morning')}${S.settings.fields.tags ? tagsRow('morning', S.settings.tagsMorning, d.morning?.tags) : ''}</div>
     </section>
   </div>
   <div class="row" style="margin-top:24px;gap:22px"><button class="btn dark" data-act="morningDone">Done, show my day</button><button class="link" data-act="morningSkip">Skip for now</button></div>`;
 }
 
 const CARDS = [
-  ['evening', 'Evening check-in'], ['meds', 'Meds & check-in'], ['summary', 'Your day in short'], ['timeline', 'Today (calendar)'],
-  ['next', 'Do this next'], ['water', 'Water'], ['sleep', 'Sleep'], ['week', 'This week'], ['cats', 'CATS hours'],
+  ['evening', 'Evening check-in'], ['meds', 'Meds & check-in'], ['plan', 'Anything to work on today?'], ['summary', 'Your day in short'], ['timeline', 'Today (calendar)'],
+  ['next', 'Do this next'], ['water', 'Water'], ['sleep', 'Sleep'], ['week', 'This week'], ['hours', 'Job hours'],
   ['screen', 'Social media'], ['countdowns', 'Countdowns'], ['logged', 'Logged today']
 ];
 const shown = id => !S.ui.hidden.includes(id);
-const DEFAULT_ORDER = ['evening', 'meds', 'summary', 'countdowns', 'timeline', 'next', 'water', 'sleep', 'week', 'cats', 'screen', 'logged'];
+const DEFAULT_ORDER = ['evening', 'meds', 'plan', 'summary', 'countdowns', 'timeline', 'next', 'water', 'sleep', 'week', 'hours', 'screen', 'logged'];
 const cardOrder = () => { const o = (S.ui.order || []).filter(id => DEFAULT_ORDER.includes(id)); return [...o, ...DEFAULT_ORDER.filter(id => !o.includes(id))]; };
 
 function todayView() {
@@ -1249,17 +1439,19 @@ function todayView() {
   const h = new Date().getHours();
   const out = [];
   out.push(`<div class="head"><div><h1>${greet()}${nameBit()}</h1><div class="date">${fmtLong(todayKey())}</div></div>
-    <div class="head-actions">${dayTabs()}<button class="btn" data-act="customize">${icon('sliders')}Customize</button></div></div>
+    <div class="head-actions">${dayTabs()}<button class="btn icon" data-act="search" aria-label="Search">${icon('search')}</button><button class="btn" data-act="simpleToggle" aria-pressed="${!!S.ui.simple}">${S.ui.simple ? L('Show everything', 'Tout afficher') : L('Simple view', 'Vue simple')}</button>${S.ui.simple ? '' : arranging ? `<button class="btn primary" data-act="arrange">${icon('check')}${L('Done arranging', 'Terminé')}</button>` : `<button class="btn" data-act="arrange">${icon('sliders')}${L('Arrange', 'Organiser')}</button><button class="btn" data-act="customize">Customize</button>`}</div></div>
+    ${arranging ? `<div class="notice" style="margin-bottom:16px">${L('Drag a card to move it, or use the arrows. The size button makes a card smaller or bigger. Tap Done arranging when finished.', 'Glisse une carte pour la déplacer, ou utilise les flèches. Le bouton de taille la rend plus petite ou plus grande. Touche Terminé quand tu as fini.')}</div>` : ''}
     ${quickBar()}`);
-  const MAKE = { evening: () => (h >= 18 || h < 4) && !d.evening?.done ? eveningPromptCard() : '', meds: medsCard, summary: summaryCard, countdowns: countdownCard, timeline: timelineCard, next: nextCard,
-    water: waterCard, sleep: sleepCard, week: weekCard, cats: catsCard, screen: screenCard, logged: loggedCard };
-  const cards = cardOrder().filter(shown).map(id => MAKE[id] ? MAKE[id]() : '');
-  out.push(`<div class="grid" style="grid-auto-flow:row dense">${cards.join('')}</div>`);
+  if (S.ui.simple) { out.push(`<div class="grid">${backupCard()}${simpleToday()}</div>`); return out.join(''); }
+  const MAKE = { plan: () => !d.planAsked && h >= 4 && h < 21 ? planAskCard() : '', evening: () => (h >= 18 || h < 4) && !d.evening?.done ? eveningPromptCard() : '', meds: medsCard, summary: summaryCard, countdowns: countdownCard, timeline: timelineCard, next: nextCard,
+    water: waterCard, sleep: sleepCard, week: weekCard, hours: catsCard, screen: screenCard, logged: loggedCard };
+  const cards = cardOrder().filter(shown).map(id => decorateCard(id, MAKE[id] ? MAKE[id]() : ''));
+  out.push(`<div class="grid" style="grid-auto-flow:row dense">${backupCard()}${cards.join('')}</div>`);
   return out.join('');
 }
 function quickBar() {
   return `<form class="qa" data-act-submit="quick" autocomplete="off"><button type="button" class="plus" data-act="plusMenu" aria-label="Open the add menu">${icon('plus')}</button>
-    <label class="sr" for="qaIn">Add anything</label><input id="qaIn" data-on="quickHint" placeholder="Add anything: dinner w/ Sam fri 7pm, worked 2h CATS, read 20 min" enterkeyhint="done" list="typedList"><datalist id="typedList">${(S.typed || []).map(t => `<option value="${esc(t)}">`).join('')}</datalist>
+    <label class="sr" for="qaIn">Add anything</label><input id="qaIn" data-on="quickHint" placeholder="Add anything: dinner w/ Sam fri 7pm, worked 2h, read 20 min" enterkeyhint="done" list="typedList"><datalist id="typedList">${(S.typed || []).map(t => `<option value="${esc(t)}">`).join('')}</datalist>
     <button class="btn primary" type="submit">Add</button></form><div class="hint" id="qaHint" aria-live="polite"></div>${quickRow()}`;
 }
 function eveningPromptCard() {
@@ -1285,9 +1477,10 @@ function summaryCard() {
   const chips = [];
   upcomingCountdowns(2).forEach(c => chips.push(`<button class="chip" data-act="go" data-v="${c.cat === 'school' ? 'school' : 'work'}">${esc(c.title)} ${cdText(c)}</button>`));
   const fd = friendsDue()[0]; if (fd) chips.push(`<button class="chip" data-act="reachSheet" data-v="${esc(fd.name)}">Reach out to ${esc(fd.name)}</button>`);
+  const bl = backlog().length; if (bl >= 3) chips.push(`<button class="chip" data-act="backlog">${L(`Clear ${bl} old tasks`, `Régler ${bl} vieilles tâches`)}</button>`);
   const lo = lastOutingDays(); if (lo != null && lo >= S.settings.socialNudgeDays) chips.push(`<button class="chip" data-act="go" data-v="friends">No outing in ${lo} days</button>`);
   const ai = day().ai, aiFresh = ai && Date.now() - ai.at < 6 * 3600e3;
-  return `<section class="card span-8"><div class="card-h"><h3>Your day in short</h3>${aiKey() ? `<button class="btn sm" data-act="aiDay">${icon('spark')}${aiFresh ? 'Ask again' : 'Ask Claude'}</button>` : ''}</div>
+  return `<section class="card span-8"><div class="card-h"><h3>Your day in short</h3><span class="row" style="gap:6px"><button class="btn sm" data-act="planDay">${icon('clock')}Plan my day</button>${aiKey() ? `<button class="btn sm" data-act="aiDay">${icon('spark')}${aiFresh ? 'Ask again' : 'Ask Claude'}</button>` : ''}</span></div>
     <p style="margin:0 0 14px;font-size:18px">${daySummary()}</p>${aiFresh ? `<div class="notice" style="margin-bottom:14px"><b style="color:var(--link)">Claude:</b> ${esc(ai.text)}</div>` : ''}<div class="pills">${chips.join('')}</div></section>`;
 }
 function timelineCard() {
@@ -1309,7 +1502,7 @@ function timeline(k, timed, id) {
     return `<button class="ev" style="top:${top}px;height:${ht}px;background:${tint(c, .2)};border-color:${tint(c, .45)};${n > 1 ? `left:calc(62px + (100% - 66px) * ${col / n});right:auto;width:calc((100% - 66px) / ${n} - 4px)` : ''}" data-act="eventSheet" data-id="${e.id}" data-occ="${e.occ}"><b>${esc(e.title)}</b>${e.start}–${e.end} · ${esc(catName(e.cat))}</button>`;
   }).join('');
   const isToday = k === todayKey(), nm = nowMin();
-  return `<div class="tl" id="${id}"><div class="tl-in" style="height:${(24 - H0) * PX}px">${hours}${evs}${isToday && nm >= H0 * 60 ? `<div class="now" style="top:${(nm - H0 * 60) / 60 * PX}px"></div>` : ''}</div></div>`;
+  return `<div class="tl" id="${id}" tabindex="0" role="region" aria-label="Today's timeline"><div class="tl-in" style="height:${(24 - H0) * PX}px">${hours}${evs}${isToday && nm >= H0 * 60 ? `<div class="now" style="top:${(nm - H0 * 60) / 60 * PX}px"></div>` : ''}</div></div>`;
 }
 function layoutCols(list) {
   const m = new Map(); const sorted = [...list].sort((a, b) => toMin(a.start) - toMin(b.start));
@@ -1333,9 +1526,9 @@ function nextCard() {
   const st = nextStep(t), all = (t.steps || []).length, k = all - (t.steps || []).filter(s => !s.done).length + 1;
   const est = st ? `step ${k} of ${all} · about ${st.min} min` : +t.estH ? `about ${fmtDur(Math.round(t.estH * 60))}` : '';
   return `<section class="card hero span-5"><div class="hero-row"><div style="min-width:0"><div class="muted">Do this next</div><div class="ttl">${esc(st ? st.title : t.title)}</div>
-    <div class="muted">${[st ? esc(t.title) : '', esc(t.job || catName(t.cat)), t.deadline ? (late ? 'from ' + fmtMD(t.deadline) : 'due ' + fmtShort(t.deadline)) : '', est].filter(Boolean).join(' · ')}</div></div>
+    <div class="muted">${[st ? esc(t.title) : '', esc(catName(t.job || t.cat)), t.deadline ? (late ? 'from ' + fmtMD(t.deadline) : 'due ' + fmtShort(t.deadline)) : '', est].filter(Boolean).join(' · ')}</div></div>
     <div class="hero-btns"><button class="btn white" data-act="timerStart" data-id="${t.id}">${icon('play')}Start ${st ? st.min : S.settings.focusWork}:00</button>${!all ? `<button class="btn ghost-w" data-act="taskSheet" data-id="${t.id}">Split into steps</button>` : ''}
-    <button class="btn ghost-w" data-act="notNow">Not now</button></div></div></section>`;
+    <button class="btn ghost-w" data-act="projFocus" data-id="${t.id}">Study mode</button><button class="btn ghost-w" data-act="notNow">Not now</button></div></div></section>`;
 }
 function timerLeft() { const tm = S.ui.timer; if (!tm) return ''; const s = Math.max(0, Math.round((tm.ends - Date.now()) / 1000)); return `${pad(Math.floor(s / 60))}:${pad(s % 60)}`; }
 function waterCard() {
@@ -1371,8 +1564,8 @@ function weekCard() {
     ${progRow('Friends outings', 0, 0, String(ou), 'outingSheet')}<button class="btn sm" style="margin-top:4px" data-act="findTime">${icon('clock')}Find me time</button></section>`;
 }
 function catsCard() {
-  const { worked, planned } = catsWeek(), tg = S.settings.catsTarget;
-  return `<section class="card span-4"><div class="card-h"><h3>CATS hours</h3><button class="btn sm" data-act="workSheet">${icon('plus')}Log</button></div>
+  const { worked, planned } = catsWeek(), tg = S.settings.jobTarget;
+  return `<section class="card span-4"><div class="card-h"><h3>${esc(jobName())} hours</h3><button class="btn sm" data-act="workSheet">${icon('plus')}Log</button></div>
     <div class="big">${fmtH(worked)} h <small>of ${tg}</small></div>
     <div class="bar" style="position:relative;margin:12px 0 10px"><i style="position:absolute;width:${clamp(planned / tg * 100, 0, 100)}%;opacity:.35"></i><i style="position:relative;width:${clamp(worked / tg * 100, 0, 100)}%"></i></div>
     <div class="muted">Worked ${fmtH(worked)} h · planned ${fmtH(planned)} h</div></section>`;
@@ -1391,7 +1584,7 @@ function countdownCard() {
     ${list.length ? `<div class="list">${list.map(c => `<button class="li" style="width:100%;text-align:left" data-act="countdownSheet" data-id="${c.id}"><span class="cbar" style="background:${catColor(c.cat)}"></span><span class="grow"><span class="t">${esc(c.title)}</span><div class="s">${fmtShort(c.date)}${c.endDate ? '–' + fmtMD(c.endDate) : ''}</div></span><b>${cdText(c)}</b></button>`).join('')}</div>` : '<div class="empty">No countdowns yet.</div>'}</section>`;
 }
 const LOGNAME = { workout: 'Workout', meal: 'Meal prep', read: 'Reading', study: 'Study', work: 'Worked', outing: 'Friends outing', reached: 'Reached out' };
-function logLine(l) { return `${LOGNAME[l.type] || l.type}${l.type === 'work' ? ` ${fmtH(l.min / 60)} h · ${esc(l.job)}` : l.min ? ` · ${fmtDur(l.min)}` : ''}${l.who ? ` · ${esc(l.who)}` : ''}`; }
+function logLine(l) { return `${LOGNAME[l.type] || l.type}${l.type === 'work' ? ` ${fmtH(l.min / 60)} h · ${esc(catName(l.job))}` : l.min ? ` · ${fmtDur(l.min)}` : ''}${l.who ? ` · ${esc(l.who)}` : ''}`; }
 function loggedCard() {
   const d = day(), t = todayKey();
   const logs = S.logs.filter(l => l.date === t || l.date === dayKey()).filter((l, i, a) => a.indexOf(l) === i).sort((a, b) => b.ts - a.ts);
@@ -1430,6 +1623,32 @@ function eveningView() {
   <div class="row" style="margin-top:24px"><button class="btn dark" data-act="eveningDone">Done for today</button></div>`;
 }
 
+/* Arrange: drag cards, change their size */
+let arranging = false;
+const SIZES = [['S', 3], ['M', 4], ['L', 6], ['XL', 8], ['Full', 12]];
+function decorateCard(id, html) {
+  if (!html) return '';
+  const sz = S.ui.sizes?.[id];
+  if (sz) html = html.replace(/(<section class="card[^"]*?)\bspan-\d+/, `$1span-${sz}`);
+  if (!arranging) return html;
+  const cur = sz || +(html.match(/span-(\d+)/)?.[1] || 4), lbl = (SIZES.find(s => s[1] === cur) || ['M'])[0];
+  html = html.replace('<section class="card', `<section data-card="${id}" draggable="true" class="arr card`);
+  const i = html.indexOf('>') + 1;
+  return html.slice(0, i) + `<div class="arr-bar"><span class="arr-grip" aria-hidden="true">${icon('menu')}</span><button class="btn sm icon" data-act="arrMove" data-id="${id}" data-v="-1" aria-label="Move earlier">${icon('chevL')}</button><button class="btn sm icon" data-act="arrMove" data-id="${id}" data-v="1" aria-label="Move later">${icon('chevR')}</button><button class="btn sm" data-act="arrSize" data-id="${id}" aria-label="Card size">${L('Size', 'Taille')}: ${lbl}</button><button class="btn sm icon" data-act="arrHide" data-id="${id}" aria-label="Hide card">${icon('x')}</button></div>` + html.slice(i);
+}
+function moveCard(id, toIdOrDelta) {
+  const o = cardOrder(), i = o.indexOf(id); if (i < 0) return;
+  o.splice(i, 1);
+  let j = typeof toIdOrDelta === 'number' ? clamp(i + toIdOrDelta, 0, o.length) : o.indexOf(toIdOrDelta);
+  if (j < 0) j = o.length;
+  o.splice(j, 0, id); S.ui.order = o; save(); render();
+}
+let dragId = null;
+document.addEventListener('dragstart', e => { const c = e.target.closest?.('[data-card]'); if (!c) return; dragId = c.dataset.card; c.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', dragId); } catch (x) {} });
+document.addEventListener('dragover', e => { if (!dragId) return; const c = e.target.closest?.('[data-card]'); if (c) { e.preventDefault(); $$('.drop-on').forEach(x => x.classList.remove('drop-on')); if (c.dataset.card !== dragId) c.classList.add('drop-on'); } });
+document.addEventListener('drop', e => { if (!dragId) return; const c = e.target.closest?.('[data-card]'); e.preventDefault(); const id = dragId; dragId = null; if (c && c.dataset.card !== id) moveCard(id, c.dataset.card); else render(); });
+document.addEventListener('dragend', () => { dragId = null; $$('.dragging,.drop-on').forEach(x => x.classList.remove('dragging', 'drop-on')); });
+
 /* ---------- dialogs ---------- */
 const catPills = (name, cur) => `<div class="pills" role="radiogroup">${S.settings.cats.map(c => `<label class="pill${cur === c.id ? ' on' : ''}" style="${cur === c.id ? `background:${c.color};color:#fff` : `border-color:${tint(c.color, .5)}`}"><input type="radio" class="sr" name="${name}" value="${c.id}"${cur === c.id ? ' checked' : ''}>${esc(c.name)}</label>`).join('')}</div>`;
 const chipRadio = (name, opts, cur) => `<div class="pills">${opts.map(([v, l]) => `<label class="pill${String(cur) === String(v) ? ' on' : ''}"><input type="radio" class="sr" name="${name}" value="${esc(v)}"${String(cur) === String(v) ? ' checked' : ''}>${esc(l)}</label>`).join('')}</div>`;
@@ -1456,7 +1675,9 @@ function eventSheet(id, preset = {}) {
     <label class="toggle">All day<input type="checkbox" class="sw" name="allDay"${v.allDay ? ' checked' : ''}></label>
     <div class="two" id="evTimes"${v.allDay ? ' hidden' : ''}><label>Starts<input class="inp" type="time" name="start" value="${v.start || '09:00'}"></label><label>Ends<input class="inp" type="time" name="end" value="${v.end || '10:00'}"></label><div class="pills" id="evDur" style="grid-column:1/-1">${[[30, '30 min'], [60, '1 h'], [90, '1 h 30'], [120, '2 h'], [180, '3 h'], [240, '4 h']].map(([m, l]) => `<button type="button" class="pill" data-dur="${m}">${l}</button>`).join('')}</div></div>
     <div><div style="font-weight:600;font-size:15px;margin-bottom:6px">Category</div>${catPills('cat', v.cat)}</div>
-    <div><div style="font-weight:600;font-size:15px;margin-bottom:6px">Repeats</div>${chipRadio('repeat', [['', 'Just once'], ['weekly', 'Every week'], ['biweekly', 'Every 2 weeks']], v.repeat || '')}</div>
+    <div><div style="font-weight:600;font-size:15px;margin-bottom:6px">Repeats</div>${chipRadio('repeat', [['', 'Just once'], ['weekly', 'Every week'], ['biweekly', 'Every 2 weeks'], ['monthly', 'Every month']], v.repeat || '')}
+      <div class="pills" id="evDaysOfWeek" style="margin-top:8px"${/weekly/.test(v.repeat || '') ? '' : ' hidden'}>${[1, 2, 3, 4, 5, 6, 0].map(n => `<label class="pill${(v.days || [parseYmd(v.date).getDay()]).includes(n) ? ' on' : ''}" style="min-width:52px"><input type="checkbox" class="sr" name="dow" value="${n}"${(v.days || [parseYmd(v.date).getDay()]).includes(n) ? ' checked' : ''}>${DOW[n].slice(0, 3)}</label>`).join('')}</div>
+      <label style="margin-top:8px" id="evUntilL"${v.repeat ? '' : ' hidden'}>Until (optional)<input class="inp" type="date" name="until" value="${v.until || ''}"></label></div>
     <label>Notes<textarea class="inp" name="notes" placeholder="Optional">${esc(v.notes || '')}</textarea></label>
     <div class="form-foot">${e ? `<span class="row"><button type="button" class="btn danger" id="evDel">${icon('trash')}Delete</button><button type="button" class="btn" id="evCopy">Copy to another day</button></span>` : '<span></span>'}<button class="btn primary" type="submit">Save</button></div></form>`);
   wireRadios(sh);
@@ -1469,13 +1690,22 @@ function eventSheet(id, preset = {}) {
   if (e) $('#evCopy', sh).onclick = () => { closeSheet(true); eventSheet(null, { title: e.title, cat: e.cat, start: e.start, end: e.end, allDay: e.allDay, notes: e.notes, date: todayKey() }); };
   f.allDay.onchange = () => { $('#evTimes').hidden = f.allDay.checked; };
   f.start.onchange = () => { if (toMin(f.end.value) <= toMin(f.start.value)) f.end.value = hm(Math.min(toMin(f.start.value) + 60, 1439)); };
+  $$('input[name=repeat]', f).forEach(r => r.addEventListener('change', () => { $('#evDaysOfWeek', sh).hidden = !/weekly/.test(r.value) || !r.checked; $('#evUntilL', sh).hidden = !r.value; }));
+  $$('input[name=dow]', f).forEach(c => c.addEventListener('change', () => c.closest('label').classList.toggle('on', c.checked)));
+  if (e && e.repeat && preset.occ) f.date.value = preset.occ;
   f.onsubmit = ev => {
     ev.preventDefault(); const d = fd(sh);
-    const rec = { title: d.title.trim() || 'Event', date: d.date, endDate: d.endDate && d.endDate > d.date ? d.endDate : '', allDay: !!f.allDay.checked, start: f.allDay.checked ? null : d.start, end: f.allDay.checked ? null : (toMin(d.end) > toMin(d.start) ? d.end : hm(Math.min(toMin(d.start) + 60, 1439))), cat: d.cat || 'personal', repeat: d.repeat || '', notes: d.notes || '' };
-    closeSheet(true);
-    change(e ? 'Event saved' : `Added: ${rec.title}`, () => {
-      if (e) Object.assign(e, rec); else { const ne = { id: uid(), ...rec }; S.events.push(ne); if (preset.onCreate) preset.onCreate(ne); }
+    const dows = $$('input[name=dow]:checked', f).map(c => +c.value);
+    const rec = { title: d.title.trim() || 'Event', date: d.date, endDate: d.endDate && d.endDate > d.date ? d.endDate : '', allDay: !!f.allDay.checked, start: f.allDay.checked ? null : d.start, end: f.allDay.checked ? null : (toMin(d.end) > toMin(d.start) ? d.end : hm(Math.min(toMin(d.start) + 60, 1439))), cat: d.cat || 'personal', repeat: d.repeat || '', notes: d.notes || '', until: d.repeat && d.until > d.date ? d.until : '', days: /weekly/.test(d.repeat) && dows.length > 1 ? dows : null };
+    closeSheet(true); learnCat(rec.title, rec.cat);
+    const saveAll = () => change(e ? 'Event saved' : `Added: ${rec.title}`, () => {
+      if (e) { if (e.repeat && preset.occ && rec.date === preset.occ) rec.date = e.date; Object.assign(e, rec); } else { const ne = { id: uid(), ...rec }; S.events.push(ne); if (preset.onCreate) preset.onCreate(ne); }
     });
+    if (e && e.repeat && preset.occ) {
+      openSheet(`${sheetHead('Change a repeating event')}<p>Change only this one (${fmtShort(preset.occ)}), or every time it repeats?</p><div class="form-foot"><button class="btn" id="c1">Only this one</button><button class="btn primary" id="cAll">All of them</button></div>`);
+      $('#c1').onclick = () => { closeSheet(true); change('Changed this one', () => { (e.skip ||= []).push(preset.occ); S.events.push({ ...rec, id: uid(), repeat: '', until: '', days: null, skip: [], from: e.id }); }); };
+      $('#cAll').onclick = () => { closeSheet(true); saveAll(); };
+    } else saveAll();
   };
   if (e) $('#evDel').onclick = () => {
     if (e.repeat && preset.occ) {
@@ -1488,16 +1718,16 @@ function eventSheet(id, preset = {}) {
 
 function taskSheet(id, preset = {}) {
   const t = id ? S.tasks.find(x => x.id === id) : null;
-  const v = t || { title: '', job: preset.job || '', cat: preset.cat || (preset.job === 'CATS' ? 'cats' : preset.job === 'SRC' ? 'src' : 'personal'), assigned: todayKey(), deadline: '', estH: '', status: 'todo', notes: '', project: preset.project || '' };
+  const v = t || { title: '', job: preset.job || '', cat: preset.cat || (preset.job === 'job' || preset.job === 'club' ? preset.job : 'personal'), assigned: todayKey(), deadline: '', estH: '', status: 'todo', notes: '', project: preset.project || '' };
   const sh = openSheet(`${sheetHead(t ? 'Edit task' : preset.deadlineFirst ? 'New deadline' : 'New task')}<form class="form">
     <label>Task<input class="inp" name="title" value="${esc(v.title)}" required autofocus placeholder="e.g. Draft the recruitment post"></label>
-    <div><div style="font-weight:600;font-size:15px;margin-bottom:6px">For</div>${chipRadio('job', [['', 'Me / school'], ['CATS', 'CATS'], ['SRC', 'SRC']], v.job || '')}</div>
+    <div><div style="font-weight:600;font-size:15px;margin-bottom:6px">For</div>${chipRadio('job', [['', 'Me / school'], ['job', jobName()], ['club', clubName()]], v.job || '')}</div>
     <div class="three"><label>Deadline<input class="inp" type="date" name="deadline" value="${v.deadline || ''}"${preset.deadlineFirst ? ' required' : ''}></label><label>Estimated hours<input class="inp" type="number" min="0" step="0.25" name="estH" value="${esc(v.estH)}" placeholder="e.g. 1.5"></label><label>Assigned<input class="inp" type="date" name="assigned" value="${v.assigned || ''}"></label></div>
     <div class="pills" id="tDays">${dayChips(true)}</div>
     <div class="pills">${[0.5, 1, 1.5, 2, 3].map(h => `<button type="button" class="pill" data-est="${h}">${fmtH(h)} h</button>`).join('')}</div>
     <div><div style="font-weight:600;font-size:15px;margin-bottom:6px">Status</div>${chipRadio('status', [['todo', 'To do'], ['ip', 'In progress'], ['done', 'Done']], v.status)}</div>
     <div><div style="font-weight:600;font-size:15px;margin-bottom:6px">Category</div>${catPills('cat', v.cat)}</div>
-    <label>Project (optional)<input class="inp" name="project" list="projList" value="${esc(v.project || '')}" placeholder="e.g. Project Incubator"><datalist id="projList">${[...new Set(['Project Incubator', ...S.tasks.map(x => x.project).filter(Boolean)])].map(p => `<option value="${esc(p)}">`).join('')}</datalist></label>
+    <label>Project (optional)<input class="inp" name="project" list="projList" value="${esc(v.project || '')}" placeholder="e.g. Marketing presentation"><datalist id="projList">${[...new Set([...(S.projects || []).map(x => x.name), ...S.tasks.map(x => x.project).filter(Boolean)])].map(p => `<option value="${esc(p)}">`).join('')}</datalist></label>
     <div><div class="between"><div style="font-weight:600;font-size:15px">Small steps</div><div class="row" style="gap:6px"><button type="button" class="btn sm" id="stAuto">Split for me</button>${aiKey() ? `<button type="button" class="btn sm" id="stAI">${icon('spark')}Split with AI</button>` : ''}</div></div>
       <div id="stList" class="list"></div>
       <div class="row" style="flex-wrap:nowrap;margin-top:6px"><input class="inp" id="stNew" placeholder="Add a step, then press Enter" style="flex:1"><input class="inp" id="stMin" type="number" min="5" step="5" value="25" style="width:84px" aria-label="Minutes"></div></div>
@@ -1513,13 +1743,13 @@ function taskSheet(id, preset = {}) {
   $('#stList', sh).addEventListener('click', e => { const d = e.target.closest('[data-sd]'), x = e.target.closest('[data-sx]'); if (d) { steps[+d.dataset.sd].done = !steps[+d.dataset.sd].done; drawSteps(); } if (x) { steps.splice(+x.dataset.sx, 1); drawSteps(); } });
   $('#stNew', sh).addEventListener('keydown', e => { if (e.key !== 'Enter') return; e.preventDefault(); const tt = e.target.value.trim(); if (!tt) return; steps.push({ id: uid(), title: tt, min: +$('#stMin', sh).value || 25, done: false }); e.target.value = ''; drawSteps(); });
   $('#stAuto', sh).onclick = () => { steps = autoSteps(f.title.value, +f.estH.value || 1); drawSteps(); };
-  const aiB = $('#stAI', sh); if (aiB) aiB.onclick = async () => { aiB.disabled = true; aiB.textContent = 'Thinking…'; try { const r = await aiCall('splitTask', { title: f.title.value, notes: f.notes.value, estimatedHours: +f.estH.value || null, deadline: f.deadline.value || null }); steps = r.map(s => ({ id: uid(), title: s.title, min: s.minutes, done: false })); drawSteps(); } catch (e) { toast(aiErrText(e)); } aiB.disabled = false; aiB.innerHTML = `${icon('spark')}Split with AI`; };
-  $$('input[name=job]', f).forEach(r => r.addEventListener('change', () => { const c = r.value === 'CATS' ? 'cats' : r.value === 'SRC' ? 'src' : null; if (c) { const cr = $(`input[name=cat][value=${c}]`, f); cr.checked = true; cr.dispatchEvent(new Event('change', { bubbles: true })); } }));
+  const aiB = $('#stAI', sh); if (aiB) aiB.onclick = async () => { aiB.disabled = true; aiB.textContent = 'Thinking…'; try { const r = await aiCall('splitTask', { language: frOn() ? 'fr' : 'en', title: f.title.value, notes: f.notes.value, estimatedHours: +f.estH.value || null, deadline: f.deadline.value || null }); steps = r.map(s => ({ id: uid(), title: s.title, min: s.minutes, done: false })); drawSteps(); } catch (e) { toast(aiErrText(e)); } aiB.disabled = false; aiB.innerHTML = `${icon('spark')}Split with AI`; };
+  $$('input[name=job]', f).forEach(r => r.addEventListener('change', () => { const c = r.value === 'job' || r.value === 'club' ? r.value : null; if (c) { const cr = $(`input[name=cat][value=${c}]`, f); cr.checked = true; cr.dispatchEvent(new Event('change', { bubbles: true })); } }));
   f.onsubmit = ev => {
     ev.preventDefault(); const d = fd(sh);
     const pending = $('#stNew', sh).value.trim(); if (pending) steps.push({ id: uid(), title: pending, min: +$('#stMin', sh).value || 25, done: false });
     const rec = { title: d.title.trim() || 'Task', job: d.job || '', cat: d.cat || 'personal', deadline: d.deadline || '', estH: d.estH || (steps.length ? String(Math.round(steps.reduce((a, s) => a + s.min, 0) / 15) / 4) : ''), assigned: d.assigned || '', status: d.status || 'todo', notes: d.notes || '', project: d.project.trim(), steps };
-    closeSheet(true);
+    closeSheet(true); learnCat(rec.title, rec.cat); if (+rec.estH) learnMins(rec.title, +rec.estH * 60);
     change(t ? 'Task saved' : `Added: ${rec.title}`, () => {
       if (t) { if (rec.status === 'done' && t.status !== 'done') rec.doneAt = todayKey(); Object.assign(t, rec); }
       else S.tasks.push({ id: uid(), ...rec, doneAt: rec.status === 'done' ? todayKey() : '' });
@@ -1545,9 +1775,9 @@ function countdownSheet(id) {
   if (c) $('#cDel').onclick = () => { closeSheet(true); change('Countdown deleted', () => { S.countdowns = S.countdowns.filter(x => x !== c); }); };
 }
 
-function workSheet(job = 'CATS') {
+function workSheet(job = 'job') {
   const sh = openSheet(`${sheetHead('Log worked hours')}<form class="form">
-    <div><div style="font-weight:600;font-size:15px;margin-bottom:6px">Job</div>${chipRadio('job', [['CATS', 'CATS'], ['SRC', 'SRC']], job)}</div>
+    <div><div style="font-weight:600;font-size:15px;margin-bottom:6px">Job</div>${chipRadio('job', [['job', jobName()], ['club', clubName()]], job)}</div>
     <div><div style="font-weight:600;font-size:15px;margin-bottom:6px">Hours</div>${chipRadio('hq', [['0.5', '30 min'], ['1', '1 h'], ['1.5', '1 h 30'], ['2', '2 h'], ['3', '3 h'], ['4', '4 h'], ['7', '7 h']], '')}</div>
     <div class="two"><label>Or type hours<input class="inp" type="number" min="0" step="0.25" name="h" placeholder="e.g. 2.5"></label><label>Day<input class="inp" type="date" name="date" value="${todayKey()}"></label></div>
     <div class="form-foot"><span></span><button class="btn primary" type="submit">Save</button></div></form>`);
@@ -1558,7 +1788,7 @@ function workSheet(job = 'CATS') {
     ev.preventDefault(); const d = fd(sh); const h = parseFloat(d.h || d.hq);
     if (!(h > 0)) { f.h.focus(); return; }
     closeSheet(true);
-    change(`Worked ${fmtH(h)} h · ${d.job}`, () => S.logs.push({ id: uid(), type: 'work', job: d.job, min: Math.round(h * 60), date: d.date || todayKey(), ts: Date.now() }));
+    change(`Worked ${fmtH(h)} h · ${catName(d.job)}`, () => S.logs.push({ id: uid(), type: 'work', job: d.job, min: Math.round(h * 60), date: d.date || todayKey(), ts: Date.now() }));
   };
 }
 function minutesSheet(type, title, def) {
@@ -1663,8 +1893,8 @@ function plusMenu() {
     <div class="sec-t">Write</div><div class="tiles">${TILE('pm', 'pencil', 'Note', P, 'note')}${TILE('pm', 'file', 'Sleep note', V, 'sleepnote')}${TILE('pm', 'square', 'Book', K, 'book')}${TILE('pm', 'target', 'Goal', O, 'goal')}</div>
     <p class="muted" style="font-size:14px;margin:16px 0 0">Workout, meal prep, reading and study log right away with your usual length. Tap Change in the message to adjust.</p>`, { wide: true });
   const inp = $('#pmIn', sh);
-  inp.addEventListener('input', () => { const p = safeParse(inp.value); $('#pmHint').textContent = p ? p.desc : ''; });
-  $('#pmForm', sh).onsubmit = ev => { ev.preventDefault(); const v = inp.value; if (!v.trim()) return; const p = safeParse(v); if (!p) return; closeSheet(true); rememberTyped(v); applyParsed(p, v); };
+  inp.addEventListener('input', () => { const p = safeParse(expandAliases(inp.value)); $('#pmHint').textContent = p ? p.desc : ''; });
+  $('#pmForm', sh).onsubmit = ev => { ev.preventDefault(); const v = expandAliases(inp.value); if (!v.trim()) return; const p = safeParse(v); if (!p) return; closeSheet(true); rememberTyped(v); applyParsed(p, v); };
 }
 function quickLog(type) {
   const st = S.settings, min = { workout: st.workoutMin, meal: st.mealMin, read: st.readDefault, study: st.studyDefault }[type];
@@ -1732,7 +1962,7 @@ function findTime() {
 
 /* ---------- quick buttons (one tap, no typing) ---------- */
 const DEFAULT_QUICK = () => [
-  ['+250 ml water', 'water 250ml'], ['Meds', 'took meds'], ['Read 20 min', 'read 20 min'], ['Worked 1 h CATS', 'worked 1h CATS'],
+  ['+250 ml water', 'water 250ml'], ['Meds', 'took meds'], ['Read 20 min', 'read 20 min'], [`Worked 1 h ${jobName()}`, `worked 1h ${jobName()}`],
   ['Workout', 'workout'], ['Study 1 h', 'study 1h'], ['Meal prep', 'meal prep']
 ].map(([label, text]) => ({ id: uid(), label, text }));
 function quickRow(cls = '') {
@@ -1753,7 +1983,7 @@ function quickEditSheet() {
   let list = (S.quick || []).map(b => ({ ...b }));
   const rows = () => list.map((b, i) => `<div class="qe-row"><div class="two"><label>Button says<input class="inp" data-i="${i}" data-k="label" value="${esc(b.label)}"></label><label>What it does (typed like in the Add box)<input class="inp" data-i="${i}" data-k="text" value="${esc(b.text)}" autocapitalize="off"></label></div>
     <div class="row" style="gap:6px"><span class="muted" style="font-size:13px;flex:1" data-prev="${i}">${esc(safeParse(b.text)?.desc || 'Not understood yet')}</span><button type="button" class="btn sm icon" data-mv="${i}" data-d="-1" aria-label="Move up">${icon('chevL')}</button><button type="button" class="btn sm icon" data-mv="${i}" data-d="1" aria-label="Move down">${icon('chevR')}</button><button type="button" class="x" data-rm="${i}" aria-label="Remove">${icon('trash')}</button></div></div>`).join('');
-  const sh = openSheet(`${sheetHead('Quick buttons')}<p class="muted" style="margin-top:-6px">One tap adds the entry. Examples: <code>worked 4h CATS</code>, <code>water 500ml</code>, <code>CATS shift 9am-1pm</code> (adds it to today's calendar), <code>texted Sam</code>.</p>
+  const sh = openSheet(`${sheetHead('Quick buttons')}<p class="muted" style="margin-top:-6px">One tap adds the entry. Examples: <code>worked 4h ${esc(jobName())}</code>, <code>water 500ml</code>, <code>shift 9am-1pm</code> (adds it to today's calendar), <code>texted Sam</code>.</p>
     <div id="qeList">${rows()}</div><div class="form-foot"><button type="button" class="btn" id="qeAdd">${icon('plus')}Add a button</button><button type="button" class="btn primary" id="qeSave">Save</button></div>`, { wide: true });
   const box = $('#qeList', sh), redraw = () => { box.innerHTML = rows(); };
   box.addEventListener('input', e => { const i = e.target.dataset.i; if (i == null) return; list[+i][e.target.dataset.k] = e.target.value; if (e.target.dataset.k === 'text') $(`[data-prev="${i}"]`, box).textContent = safeParse(e.target.value)?.desc || 'Not understood yet'; });
@@ -1836,7 +2066,7 @@ async function aiTest() {
 function dayContext() {
   const t = todayKey(), d = day(), st = S.settings, wk = thisWeek();
   return {
-    now: nowHM(), date: fmtLong(t), bedtime: st.bedtime,
+    now: nowHM(), date: fmtLong(t), bedtime: st.bedtime, language: frOn() ? 'fr' : 'en', herOwnWords: styleSample(),
     events: eventsOn(t).map(e => ({ title: e.title, start: e.allDay ? 'all day' : e.start, end: e.end, category: catName(e.cat) })),
     tasksDueToday: dueOn(t).map(x => x.title),
     nextTasks: nextList().slice(0, 5).map(x => ({ title: x.title, deadline: x.deadline || null, estHours: +x.estH || null, nextStep: nextStep(x)?.title || null, overdue: !!(x.deadline && x.deadline < t) })),
@@ -1866,7 +2096,7 @@ function syllabusSheet() {
     ev.preventDefault(); const txt = $('#syText').value.trim() || fileText;
     if (!pdf && !txt) { toast('Choose a PDF or paste the text first.'); return; }
     const b = $('#syGo'); b.disabled = true; b.textContent = 'Reading… (up to a minute)';
-    try { const res = await aiCall('readSyllabus', txt, todayKey(), pdf); syllabusPreview(res); }
+    try { const res = await aiCall('readSyllabus', txt, todayKey(), pdf, frOn() ? 'fr' : 'en'); syllabusPreview(res); }
     catch (e) { toast(aiErrText(e)); b.disabled = false; b.textContent = 'Read it'; }
   };
 }
@@ -1946,9 +2176,9 @@ function parseICS(text) {
   }
   return out;
 }
-function importICS(text, label) {
+function importICS(text, label, silent) {
   const list = parseICS(text);
-  if (!list.length) { toast('No upcoming events found in that file.'); return; }
+  if (!list.length) { if (!silent) toast('No upcoming events found in that file.'); return; }
   let added = 0, updated = 0;
   change('', () => {
     for (const ev of list) {
@@ -1956,7 +2186,8 @@ function importICS(text, label) {
       if (ex) { Object.assign(ex, { ...ev, cat: ex.cat, id: ex.id }); updated++; } else { S.events.push({ id: uid(), src: 'ics', ...ev }); added++; }
     }
   });
-  toast(`${label || 'Calendar'}: ${added} added${updated ? `, ${updated} updated` : ''}`);
+  S.settings.icsLast = Date.now(); save();
+  if (!silent || added) toast(`${label || 'Calendar'}: ${added} added${updated ? `, ${updated} updated` : ''}`);
 }
 function icsSheet() {
   const url = S.settings.icsUrl || '';
@@ -1973,6 +2204,559 @@ function icsSheet() {
     try { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) throw 0; const t = await r.text(); if (!/BEGIN:VCALENDAR/.test(t)) throw 0; closeSheet(true); importICS(t, 'Outlook'); }
     catch (e) { toast("That link can't be read from here. Open it in Safari to download the file, then choose the file."); }
   };
+}
+
+/* Refresh the Outlook calendar by itself (twice a day) when its link can be read from here */
+async function autoICS() {
+  const u = S.settings.icsUrl; if (!u || !navigator.onLine || (S.settings.icsLast && Date.now() - S.settings.icsLast < 12 * 3600e3)) return;
+  try { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) return; const t = await r.text(); if (/BEGIN:VCALENDAR/.test(t)) importICS(t, 'Outlook', true); } catch (e) {}
+}
+
+/* ---------- Plan my day: "I need to work on A, B and C" -> tasks + time blocks today ---------- */
+const NUMWORD = { two: 2, three: 3, four: 4, five: 5, six: 6, deux: 2, trois: 3, quatre: 4, cinq: 5 };
+const LIST_INTENT = /\b(need to|have to|got to|gotta|must|want to|should|to-?do|tasks?|things|work on|finish|get done|je dois|il faut|à faire|travailler sur|choses|tâches)\b/i;
+
+/* Pull a list of tasks out of a sentence. Returns [] when it doesn't look like a list. */
+function extractTasks(raw) {
+  raw = expandAliases(raw);
+  let s = ' ' + raw.replace(/\s+/g, ' ').trim() + ' ';
+  const hasIntent = LIST_INTENT.test(s) || /:/.test(s) || /\n|•|^\s*\d+[.)]/.test(raw);
+  const countM = s.match(/\b(\d|two|three|four|five|six|deux|trois|quatre|cinq)\s+(things|tasks|items|projects|assignments|choses|tâches|travaux)\b/i);
+  const expected = countM ? (+countM[1] || NUMWORD[countM[1].toLowerCase()]) : 0;
+  // drop the intro: everything up to a colon / "that are" / the list phrase
+  if (/:/.test(s)) s = s.slice(s.indexOf(':') + 1);
+  else {
+    s = s.replace(/^.*?\b(things|tasks|items|projects|assignments|choses|tâches|travaux)\b\s*(that are|which are|qui sont|:|-|today|aujourd'hui)?\s*[.:-]?/i, ' ');
+    s = s.replace(/^\s*(today\s+)?(i\s+)?(really\s+)?(need|have|want|got|must|should)\s+(to\s+)?(work on|do|finish|start|get done|complete|write|make|prepare)?\s*/i, ' ');
+    s = s.replace(/^\s*(aujourd'hui\s+)?(je dois|il faut que je|il faut)\s+(travailler sur|faire|finir|terminer|avancer)?\s*/i, ' ');
+  }
+  s = s.replace(/\b(today|aujourd'hui|this morning|this afternoon|tonight|ce matin|cet après-midi|ce soir)\b/gi, ' ');
+  const parts = s.split(/\n|;|•|,|\s+and\s+|\s+&\s+|\s+et\s+|\s+plus\s+|\s+then\s+|\s+puis\s+|\s\d+[.)]\s/i)
+    .map(p => p.replace(/^[\s.:\-–—)(]+|[\s.:\-–—)(]+$/g, '').replace(/^(the|my|a|an|le|la|les|mon|ma|mes|un|une|also|aussi)\s+/i, '').trim())
+    .filter(p => p.length >= 2 && /[a-zà-ÿ]/i.test(p) && !/^(that|that are|which|things|tasks)$/i.test(p));
+  if (parts.length >= 2 && (hasIntent || expected)) return parts.map(p => p[0].toUpperCase() + p.slice(1)).slice(0, 10);
+  if (parts.length === 1 && hasIntent && /\b(work on|need to|have to|je dois|travailler sur)\b/i.test(raw) && !safeParseEventish(raw)) return [parts[0][0].toUpperCase() + parts[0].slice(1)];
+  return [];
+}
+function safeParseEventish(raw) { const p = safeParse(raw); return p && p.kind === 'event'; }
+
+/* Rough time needed, in minutes, from the kind of work */
+function guessMinutes(title) {
+  const lm = learnedMins(title); if (lm) return lm;
+  const t = title.toLowerCase();
+  if (/thesis|dissertation|final project|projet final/.test(t)) return 180;
+  if (/presentation|présentation|exposé|pitch|slides|deck/.test(t)) return 120;
+  if (/paper|essay|report|rapport|dissertation|reflection|réflexion|analysis|analyse|proposal/.test(t)) return 120;
+  if (/media kit|campaign|brief|portfolio|website|design|graphic|graphique|video|vidéo/.test(t)) return 90;
+  if (/research|recherche|study|étude|review|révision|exam|examen|midterm|quiz/.test(t)) return 90;
+  if (/read|lire|lecture|chapter|chapitre/.test(t)) return 45;
+  if (/proofread|edit|correct|feedback/.test(t)) return 45;
+  if (/email|courriel|message|reply|répondre|call|appel|book|réserver|form|formulaire/.test(t)) return 15;
+  return 60;
+}
+function guessTaskCat(title) {
+  const c = guessCat(title);
+  if (c !== 'personal') return c;
+  if (/paper|reflection|research|presentation|essay|report|media kit|marketing|chapter|exam|study|quiz|travail|recherche/i.test(title)) return 'school';
+  return 'personal';
+}
+
+/* Fit work blocks into today's free time: 45-50 min blocks, 10 min breaks, around events and meals */
+function scheduleBlocks(items, dayK = todayKey(), fromMin) {
+  const st = S.settings, isToday = dayK === todayKey();
+  let start = Math.max(8 * 60 + 30, isToday ? Math.ceil(((fromMin ?? nowMin()) + 10) / 15) * 15 : toMin(st.wake) + 60);
+  const end = Math.min(toMin(st.bedtime) - 60, 22 * 60);
+  const busy = eventsOn(dayK).filter(e => !e.allDay).map(e => [toMin(e.start) - 10, toMin(e.end) + 10]);
+  for (const [a, b] of [[12 * 60, 12 * 60 + 45], [18 * 60, 18 * 60 + 45]]) if (!busy.some(([x, y]) => x < b && y > a)) busy.push([a, b]);
+  busy.sort((a, b) => a[0] - b[0]);
+  const free = []; let cur = start;
+  for (const [a, b] of busy) { if (a > cur) free.push([cur, Math.min(a, end)]); cur = Math.max(cur, b); }
+  if (cur < end) free.push([cur, end]);
+  const blocks = [], leftover = [];
+  const queue = items.map(it => ({ ...it, left: it.min, part: 0, parts: Math.ceil(it.min / 50) }));
+  let gi = 0, t = free.length ? free[0][0] : end;
+  for (const q of queue) {
+    while (q.left > 0) {
+      while (gi < free.length && (free[gi][1] - Math.max(t, free[gi][0]) < Math.min(20, q.left))) { gi++; if (gi < free.length) t = free[gi][0]; }
+      if (gi >= free.length) break;
+      t = Math.max(t, free[gi][0]);
+      const len = Math.min(q.left, 50, free[gi][1] - t);
+      q.part++;
+      blocks.push({ key: q.key, title: q.title, cat: q.cat, start: hm(t), end: hm(t + len), part: q.part, parts: q.parts });
+      q.left -= len; t += len + 10;
+    }
+    if (q.left > 0) leftover.push({ ...q, min: q.left });
+  }
+  return { blocks, leftover };
+}
+
+/* The plan window */
+function planSheet(rawText, preset) {
+  let items = (preset || extractTasks(rawText).map(title => ({ title }))).map((it, i) => ({ key: 'k' + i, title: it.title, min: it.min || guessMinutes(it.title), cat: it.cat || guessTaskCat(it.title), steps: it.steps || null, existing: it.existing || null }));
+  let aiNote = '';
+  const draw = () => {
+    const { blocks, leftover } = scheduleBlocks(items);
+    const totalMin = items.reduce((a, i) => a + i.min, 0);
+    const sh = openSheet(`${sheetHead(L('Your plan for today', "Ton plan pour aujourd'hui"))}
+      <p class="muted" style="margin-top:-6px">${L(`${plural(items.length, 'thing')} to work on, about ${fmtDur(totalMin)} in total. Change the times if they look off, then add it to your day.`, `${items.length} chose${items.length === 1 ? '' : 's'} à faire, environ ${fmtDur(totalMin)} en tout. Ajuste les durées au besoin, puis ajoute-les à ta journée.`)}</p>
+      ${aiNote ? `<div class="notice" style="margin-bottom:10px"><b style="color:var(--link)">Claude:</b> ${esc(aiNote)}</div>` : ''}
+      <div class="list" id="plItems">${items.map((it, i) => `<div class="li" style="flex-wrap:wrap;align-items:flex-start"><span class="cbar" style="background:${catColor(it.cat)};min-height:40px"></span>
+        <div class="grow" style="min-width:200px"><input class="inp" data-pi="${i}" data-k="title" value="${esc(it.title)}" aria-label="Task name" style="min-height:42px;font-weight:700">
+        <div class="pills" style="margin-top:6px">${[15, 30, 45, 60, 90, 120, 180].map(m => `<button type="button" class="pill${it.min === m ? ' on' : ''}" style="min-height:34px;padding:4px 11px;font-size:14px" data-pi="${i}" data-min="${m}">${fmtDur(m)}</button>`).join('')}
+        <select class="inp" data-pi="${i}" data-k="cat" style="width:auto;min-height:34px;padding:4px 10px;font-size:14px" aria-label="Category">${S.settings.cats.map(c => `<option value="${c.id}"${c.id === it.cat ? ' selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div></div>
+        <button type="button" class="x" data-prm="${i}" aria-label="Remove">${icon('x')}</button></div>`).join('')}</div>
+      <div class="sec-t">${L('Today', "Aujourd'hui")}</div>
+      ${blocks.length ? `<div class="list">${blocks.map(b => `<div class="li" style="min-height:44px"><b style="min-width:110px">${b.start}–${b.end}</b><span class="cbar" style="background:${catColor(b.cat)}"></span><span class="grow">${esc(b.title)}${b.parts > 1 ? ` <span class="muted">(${b.part}/${b.parts})</span>` : ''}</span></div>`).join('')}</div>`
+        : `<p class="muted">${L('No free time left today.', "Plus de temps libre aujourd'hui.")}</p>`}
+      ${leftover.length ? `<div class="notice" style="margin-top:10px">${L("Doesn't fit today:", "Ne rentre pas aujourd'hui :")} ${leftover.map(l => `${esc(l.title)} (${fmtDur(l.min)})`).join(', ')}. ${L('It goes to tomorrow morning if you add the plan.', 'Ça ira à demain matin si tu ajoutes le plan.')}</div>` : ''}
+      <p class="muted" style="font-size:14px">${L('Blocks are 50 minutes or less, with 10 minute breaks, around your events, lunch and supper.', 'Blocs de 50 minutes ou moins, avec des pauses de 10 minutes, autour de tes événements, du dîner et du souper.')}</p>
+      <div class="form-foot"><span class="row">${aiKey() && !aiNote ? `<button type="button" class="btn" id="plAI">${icon('spark')}${L('Ask Claude to refine', 'Demander à Claude')}</button>` : ''}<button type="button" class="btn" id="plTasks">${L('Just add the tasks', 'Juste les tâches')}</button></span><button type="button" class="btn primary" id="plGo">${L('Add plan to my day', 'Ajouter à ma journée')}</button></div>`, { wide: true, noAnim: true });
+    $('#plItems', sh).addEventListener('click', e => {
+      const b = e.target.closest('[data-min]'), r = e.target.closest('[data-prm]');
+      if (b) { items[+b.dataset.pi].min = +b.dataset.min; draw(); }
+      if (r) { items.splice(+r.dataset.prm, 1); if (!items.length) { closeSheet(true); return; } draw(); }
+    });
+    $('#plItems', sh).addEventListener('change', e => { const i = e.target.dataset.pi; if (i == null || !e.target.dataset.k) return; items[+i][e.target.dataset.k] = e.target.value.trim() || items[+i][e.target.dataset.k]; if (e.target.dataset.k === 'cat') { learnCat(items[+i].title, e.target.value, 2); draw(); } });
+    $('#plTasks', sh).onclick = () => { closeSheet(true); commitPlan(items, null); };
+    $('#plGo', sh).onclick = () => { closeSheet(true); commitPlan(items, scheduleBlocks(items)); };
+    const ai = $('#plAI', sh); if (ai) ai.onclick = () => refineWithAI(rawText, ai);
+  };
+  const refineWithAI = async (text, btn) => {
+    if (btn) { btn.disabled = true; btn.textContent = L('Thinking…', 'Je réfléchis…'); }
+    try {
+      const r = await aiCall('planTasks', { text: text || items.map(i => i.title).join(', '), now: nowHM(), bedtime: S.settings.bedtime, categories: S.settings.cats.map(c => ({ id: c.id, name: c.name })), language: frOn() ? 'fr' : 'en', style: styleSample(), freeMinutesToday: scheduleBlocks([{ key: 'x', title: 'x', min: 2000, cat: 'personal' }]).blocks.reduce((a, b) => a + toMin(b.end) - toMin(b.start), 0) });
+      if (r.tasks?.length) {
+        items = r.tasks.map((t, i) => ({ key: 'k' + i, title: t.title, min: clamp(Math.round(t.minutes / 15) * 15 || 60, 15, 300), cat: S.settings.cats.some(c => c.id === t.category) ? t.category : guessTaskCat(t.title), steps: (t.steps || []).map(s => ({ id: uid(), title: s.title, min: Math.round(s.minutes) || 25, done: false })) }));
+        aiNote = r.note || '';
+      }
+    } catch (e) { toast(aiErrText(e)); }
+    draw();
+  };
+  if (!items.length && rawText && aiKey() && navigator.onLine) items = [{ key: 'k0', title: rawText.trim().slice(0, 80), min: 60, cat: 'personal' }];
+  if (!items.length) { toast(L("I couldn't find a list in that. Try: work on A, B and C", "Je n'ai pas trouvé de liste. Essaie : travailler sur A, B et C")); return; }
+  draw();
+  if (aiKey() && navigator.onLine && rawText) refineWithAI(rawText, $('#plAI'));
+}
+function commitPlan(items, plan) {
+  const tk = todayKey();
+  for (const it of items) { learnCat(it.title, it.cat); learnMins(it.title, it.min); }
+  change(plan ? L(`Your day is planned: ${plural(plan.blocks.length, 'block')}`, `Ta journée est planifiée : ${plan.blocks.length} bloc${plan.blocks.length === 1 ? '' : 's'}`) : L(`Added ${plural(items.length, 'task')}`, `${items.length} tâche${items.length === 1 ? '' : 's'} ajoutée${items.length === 1 ? '' : 's'}`), () => {
+    const ids = {};
+    for (const it of items) {
+      let t = it.existing && S.tasks.find(x => x.id === it.existing);
+      if (!t) t = S.tasks.find(x => x.status !== 'done' && x.title.toLowerCase() === it.title.toLowerCase());
+      if (!t) { t = { id: uid(), title: it.title, job: it.cat === 'job' || it.cat === 'club' ? it.cat : '', cat: it.cat, assigned: tk, deadline: '', estH: String(Math.round(it.min / 15) / 4), status: 'todo', notes: '', project: '', steps: [] }; S.tasks.push(t); }
+      if (!(t.steps || []).length) t.steps = it.steps?.length ? it.steps : autoSteps(t.title, it.min / 60);
+      if (t.status === 'todo') t.status = 'ip';
+      ids[it.key] = t.id;
+    }
+    if (plan) {
+      for (const b of plan.blocks) S.events.push({ id: uid(), title: b.title, date: tk, endDate: '', start: b.start, end: b.end, allDay: false, cat: b.cat, repeat: '', notes: L('Work block from your day plan', 'Bloc de travail de ton plan'), taskId: ids[b.key], plan: true });
+      if (plan.leftover.length) {
+        const tm = nextKey(tk), rest = scheduleBlocks(plan.leftover.map(l => ({ ...l })), tm);
+        for (const b of rest.blocks) S.events.push({ id: uid(), title: b.title, date: tm, endDate: '', start: b.start, end: b.end, allDay: false, cat: b.cat, repeat: '', notes: L('Work block from your day plan', 'Bloc de travail de ton plan'), taskId: ids[b.key], plan: true });
+      }
+    }
+    const d = day(); d.planAsked = true;
+  });
+}
+
+/* "Anything you need to work on today?" card */
+function planAskCard() {
+  return `<section class="card span-12 plan-ask"><div class="card-h"><h3>${L('Anything you need to work on today?', "Sur quoi dois-tu travailler aujourd'hui?")}</h3><button class="link" data-act="planSkip">${L('Nothing today', "Rien aujourd'hui")}</button></div>
+    <form class="qa" id="planForm" style="margin:0;box-shadow:none" autocomplete="off"><label class="sr" for="planIn">${L('What you need to work on', 'Ce sur quoi tu dois travailler')}</label>
+    <input id="planIn" placeholder="${esc(L('e.g. Marketing presentation, reflection paper and the media kit', 'ex. présentation de marketing, travail de réflexion et le media kit'))}" enterkeyhint="go">
+    <button class="btn primary">${L('Plan my day', 'Planifier ma journée')}</button></form>
+    ${openTasks().length ? `<div class="row" style="margin-top:12px"><span class="muted" style="font-size:14px">${L('Or pick from your list:', 'Ou choisis dans ta liste :')}</span>${nextList().slice(0, 4).map(t => `<button class="chip" data-act="planPick" data-id="${t.id}">${esc(t.title.length > 40 ? t.title.slice(0, 38) + '…' : t.title)}</button>`).join('')}</div>` : ''}</section>`;
+}
+let planPicked = [];
+document.addEventListener('submit', e => {
+  if (e.target.id !== 'planForm') return; e.preventDefault();
+  const v = $('#planIn').value.trim();
+  const picked = planPicked.map(id => S.tasks.find(t => t.id === id)).filter(Boolean).map(t => ({ title: t.title, min: +t.estH ? Math.round(+t.estH * 60) : guessMinutes(t.title), cat: t.cat, existing: t.id }));
+  if (!v && !picked.length) return;
+  let items = v ? extractTasks(v).map(title => ({ title })) : [];
+  if (v && !items.length) items = [{ title: v[0].toUpperCase() + v.slice(1) }];
+  planPicked = [];
+  planSheet(v, [...picked, ...items]);
+});
+
+/* ---------- Study: Pomodoro timer, what you're working on, parking lot, study stats ---------- */
+const PHASES = { focus: ['Focus', 'Concentration'], short: ['Short break', 'Petite pause'], long: ['Long break', 'Longue pause'] };
+const pomo = () => (S.ui.pomo ||= { phase: 'focus', running: false, ends: 0, left: 0, n: 0, subject: '', taskId: '', goal: '' });
+const phaseLen = ph => (ph === 'focus' ? S.settings.focusWork : ph === 'short' ? S.settings.focusBreak : (S.settings.longBreak || 15)) * 60e3;
+const pomoLeft = () => { const p = pomo(); return p.running ? Math.max(0, p.ends - Date.now()) : (p.left || phaseLen(p.phase)); };
+const mmss = ms => { const s = Math.round(ms / 1000); return `${pad(Math.floor(s / 60))}:${pad(s % 60)}`; };
+
+/* sounds: a soft chime at the end of a phase, optional brown noise while studying */
+let audioCtx = null, noiseNode = null;
+const actx = () => (audioCtx ||= new (window.AudioContext || window.webkitAudioContext)());
+function chime() {
+  try { const c = actx(), t = c.currentTime;
+    [[660, 0], [880, .18], [1320, .36]].forEach(([f, d]) => { const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0, t + d); g.gain.linearRampToValueAtTime(.18, t + d + .02); g.gain.exponentialRampToValueAtTime(.001, t + d + .9); o.connect(g).connect(c.destination); o.start(t + d); o.stop(t + d + 1); });
+  } catch (e) {}
+}
+function toggleNoise(on) {
+  try {
+    if (!on) { noiseNode?.stop(); noiseNode = null; return; }
+    const c = actx(), len = c.sampleRate * 4, buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
+    let last = 0; for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; last = (last + .02 * w) / 1.02; d[i] = last * 3.2; }
+    const src = c.createBufferSource(), g = c.createGain(); src.buffer = buf; src.loop = true; g.gain.value = .22; src.connect(g).connect(c.destination); src.start(); noiseNode = src;
+  } catch (e) { toast('Sound is not available here.'); }
+}
+
+/* timer control */
+function pomoStart() { const p = pomo(); p.running = true; p.ends = Date.now() + (p.left || phaseLen(p.phase)); p.left = 0; if (p.phase === 'focus' && !p.started) p.started = Date.now(); save(); actx(); render(); }
+function pomoPause() { const p = pomo(); p.left = Math.max(1000, p.ends - Date.now()); p.running = false; save(); render(); }
+function pomoReset() { const p = pomo(); Object.assign(p, { running: false, left: 0, phase: 'focus', started: 0 }); save(); render(); }
+function pomoSkip() { pomoFinish(true); }
+function pomoFinish(skipped) {
+  const p = pomo(), st = S.settings;
+  if (p.phase === 'focus') {
+    const mins = skipped ? Math.round((phaseLen('focus') - pomoLeft()) / 60e3) : st.focusWork;
+    if (mins >= 5) logFocus(mins);
+    p.n = (p.n || 0) + (mins >= 5 ? 1 : 0);
+    p.phase = p.n && p.n % (st.longEvery || 4) === 0 ? 'long' : 'short';
+    if (!skipped) { chime(); notify(L('Focus done', 'Concentration terminée'), L(`Nice work. Take a ${p.phase === 'long' ? st.longBreak || 15 : st.focusBreak} minute break.`, `Bravo. Prends une pause de ${p.phase === 'long' ? st.longBreak || 15 : st.focusBreak} minutes.`), 'pomo'); }
+    p.running = false; p.left = 0; p.started = 0;
+    if (st.autoBreak !== false) pomoStart(); else { save(); render(); }
+  } else {
+    if (!skipped) { chime(); notify(L('Break over', 'Pause terminée'), L('Ready for the next focus session?', 'Prête pour la prochaine séance?'), 'pomo'); }
+    p.phase = 'focus'; p.running = false; p.left = 0;
+    if (st.autoFocus) pomoStart(); else { save(); render(); }
+  }
+}
+function logFocus(mins) {
+  const p = pomo(), proj = (S.projects || []).find(x => x.name === p.subject), t = S.tasks.find(x => x.id === p.taskId);
+  const cat = proj?.cat || t?.cat || guessCat(p.subject || '');
+  const job = cat === 'job' || cat === 'club' ? cat : '';
+  S.logs.push({ id: uid(), type: job ? 'work' : 'study', job: job || undefined, min: mins, date: todayKey(), ts: Date.now(), subject: p.subject || (t?.project || t?.title || ''), project: proj?.name || t?.project || '', taskId: p.taskId || '', pomo: true });
+  const d = day(); d.pomos = (d.pomos || 0) + 1;
+  save();
+}
+setInterval(() => {
+  const p = S?.ui?.pomo; if (!p) return;
+  if (p.running && Date.now() >= p.ends) pomoFinish(false);
+  const el = $('#pomoTime'); if (el) el.textContent = mmss(pomoLeft());
+  const ring = $('#pomoRing'); if (ring) ring.style.strokeDashoffset = String(754 * (pomoLeft() / phaseLen(p.phase)));
+  if (p.running) document.title = `${mmss(pomoLeft())} ${L(PHASES[p.phase][0], PHASES[p.phase][1])} · Glow`; else if (document.title !== 'Glow dashboard') document.title = 'Glow dashboard';
+}, 1000);
+
+/* page */
+function studySubjects() {
+  const set = new Set();
+  (S.projects || []).filter(p => p.status !== 'done').forEach(p => set.add(p.name));
+  S.tasks.filter(t => t.status !== 'done' && t.project).forEach(t => set.add(t.project));
+  S.logs.filter(l => l.pomo && l.subject).slice(-30).forEach(l => set.add(l.subject));
+  return [...set].slice(0, 12);
+}
+function studyView() {
+  const p = pomo(), st = S.settings, d = day(), tk = todayKey(), wk = thisWeek();
+  const left = pomoLeft(), frac = left / phaseLen(p.phase);
+  const t = S.tasks.find(x => x.id === p.taskId), step = t && nextStep(t);
+  const focusLogs = S.logs.filter(l => l.pomo);
+  const todayMin = focusLogs.filter(l => l.date === tk).reduce((a, l) => a + l.min, 0), weekMin = focusLogs.filter(l => wk.includes(l.date)).reduce((a, l) => a + l.min, 0);
+  const bySubj = {}; focusLogs.filter(l => wk.includes(l.date)).forEach(l => { const k = l.subject || L('Other', 'Autre'); bySubj[k] = (bySubj[k] || 0) + l.min; });
+  const subjTop = Object.entries(bySubj).sort((a, b) => b[1] - a[1]).slice(0, 6), maxS = subjTop[0]?.[1] || 1;
+  const every = st.longEvery || 4, inCycle = (p.n || 0) % every;
+  const tasks = openTasks().filter(x => !p.subject || x.project === p.subject || x.cat === 'school').slice(0, 8);
+  const parked = d.parked || [];
+  return `<div class="head"><div><h1>${L('Study', 'Étude')}</h1><div class="date">${L('One thing at a time. Phone face down.', 'Une chose à la fois. Téléphone à l\'envers.')}</div></div>
+    <div class="head-actions"><button class="btn" data-act="pomoFull">${icon('target')}${L('Full focus', 'Plein écran')}</button><button class="btn" data-act="pomoSettings">${icon('sliders')}${L('Timer settings', 'Réglages du minuteur')}</button></div></div>
+  <div class="grid">
+    <section class="card span-7 pomo-card ${p.phase}"><div class="pills seg" style="justify-content:center;margin:0 auto 6px;width:max-content">${['focus', 'short', 'long'].map(ph => `<button class="pill${p.phase === ph ? ' on' : ''}" data-act="pomoPhase" data-v="${ph}">${L(...PHASES[ph])}</button>`).join('')}</div>
+      <div class="pomo-ring"><svg viewBox="0 0 260 260" aria-hidden="true"><circle cx="130" cy="130" r="120" class="pr-bg"/><circle cx="130" cy="130" r="120" class="pr-fg" id="pomoRing" style="stroke-dashoffset:${754 * frac}"/></svg>
+        <div class="pomo-mid"><div class="pomo-time" id="pomoTime" role="timer" aria-live="off">${mmss(left)}</div><div class="muted">${p.running ? L(...PHASES[p.phase]) : p.left ? L('Paused', 'En pause') : L('Ready', 'Prête')}</div></div></div>
+      <div class="pomo-dots" role="img" aria-label="${inCycle} of ${every}">${[...Array(every)].map((_, i) => `<i class="${i < inCycle ? 'on' : ''}"></i>`).join('')}</div>
+      <div class="row" style="justify-content:center;gap:12px;margin-top:6px">
+        ${p.running ? `<button class="btn primary big-b" data-act="pomoPause">${L('Pause', 'Pause')}</button>` : `<button class="btn primary big-b" data-act="pomoStart">${icon('play')}${p.left ? L('Resume', 'Reprendre') : p.phase === 'focus' ? L('Start focus', 'Commencer') : L('Start break', 'Commencer la pause')}</button>`}
+        <button class="btn" data-act="pomoSkip">${L('Skip', 'Passer')}</button><button class="btn" data-act="pomoReset">${L('Reset', 'Réinitialiser')}</button>
+        <button class="btn icon" data-act="pomoNoise" aria-pressed="${!!noiseNode}" title="${L('Brown noise', 'Bruit brun')}" aria-label="${L('Brown noise', 'Bruit brun')}" style="${noiseNode ? 'background:var(--grad-text);color:#fff' : ''}">${icon('wave')}</button></div>
+      ${step ? `<div class="notice" style="margin-top:16px"><b>${L('Now:', 'Maintenant :')}</b> ${esc(step.title)} <span class="muted">· ${esc(t.title)}</span> <button class="btn sm" style="margin-left:6px" data-act="pomoStep">${L('Step done', 'Étape terminée')}</button></div>` : ''}
+    </section>
+    <section class="card span-5"><div class="card-h"><h3>${L('What are you working on?', 'Sur quoi travailles-tu?')}</h3></div>
+      <div class="pills">${studySubjects().map(s => `<button class="pill${p.subject === s ? ' on' : ''}" data-act="pomoSubj" data-v="${esc(s)}">${esc(s)}</button>`).join('')}<button class="pill" data-act="pomoSubjNew">+ ${L('Subject', 'Sujet')}</button></div>
+      <label style="display:block;margin:14px 0 6px;font-weight:600" for="pomoGoal">${L('This session I will…', 'Pendant cette séance, je vais…')}</label><input class="inp" id="pomoGoal" data-on="pomoGoal" value="${esc(p.goal || '')}" placeholder="${esc(L('e.g. outline slides 1 to 5', 'ex. faire le plan des diapos 1 à 5'))}">
+      ${tasks.length ? `<div class="sec-t">${L('Link a task (optional)', 'Lier une tâche (facultatif)')}</div><div class="list">${tasks.map(x => `<button class="li" style="width:100%;text-align:left;min-height:44px" data-act="pomoTask" data-id="${x.id}"><span class="check${p.taskId === x.id ? ' on' : ''}">${p.taskId === x.id ? icon('check') : ''}</span><span class="grow"><span class="t">${esc(x.title)}</span><div class="s">${[x.project, stepInfo(x)].filter(Boolean).map(esc).join(' · ')}</div></span></button>`).join('')}</div>` : ''}</section>
+    <section class="card span-4"><div class="card-h"><h3>${L('Parking lot', 'Stationnement')}</h3></div>
+      <p class="muted" style="margin-top:0;font-size:14px">${L('A thought pops up? Park it here and keep going. Deal with it on your break.', 'Une idée te vient? Stationne-la ici et continue. Tu t\'en occupes à la pause.')}</p>
+      <form class="row" id="parkForm" style="flex-wrap:nowrap"><input class="inp" name="t" placeholder="${esc(L('e.g. email prof about extension', 'ex. écrire au prof pour un délai'))}" autocomplete="off" style="flex:1"><button class="btn">${L('Park', 'Garer')}</button></form>
+      <div class="list" style="margin-top:6px">${parked.map((x, i) => `<div class="li"><span class="grow">${esc(x)}</span><button class="btn sm" data-act="parkTask" data-v="${i}">${L('Make task', 'En faire une tâche')}</button><button class="x" data-act="parkDel" data-v="${i}" aria-label="${L('Remove', 'Retirer')}">${icon('x')}</button></div>`).join('')}</div></section>
+    <section class="card span-4"><div class="card-h"><h3>${L('Today', "Aujourd'hui")}</h3></div>
+      <div class="row" style="gap:28px"><div><div class="big">${d.pomos || 0}</div><div class="muted" style="font-size:14px">${L('focus sessions', 'séances')}</div></div><div><div class="big">${fmtDur(todayMin)}</div><div class="muted" style="font-size:14px">${L('focused', 'de concentration')}</div></div></div>
+      <div class="muted" style="margin-top:12px;font-size:15px">${L(`This week: ${fmtDur(weekMin)}`, `Cette semaine : ${fmtDur(weekMin)}`)}</div></section>
+    <section class="card span-4"><div class="card-h"><h3>${L('This week by subject', 'Cette semaine par sujet')}</h3></div>
+      ${subjTop.length ? subjTop.map(([k, m]) => `<div class="prog"><div class="between"><span>${esc(k)}</span><b style="font-size:15px">${fmtDur(m)}</b></div><div class="bar"><i style="width:${m / maxS * 100}%"></i></div></div>`).join('') : `<div class="empty">${L('Your focus sessions will show here.', 'Tes séances apparaîtront ici.')}</div>`}</section>
+  </div>`;
+}
+function pomoSettingsSheet() {
+  const st = S.settings;
+  const sh = openSheet(`${sheetHead(L('Timer settings', 'Réglages du minuteur'))}<form class="form">
+    <div class="three"><label>${L('Focus (min)', 'Concentration (min)')}<input class="inp" type="number" min="5" max="120" name="w" value="${st.focusWork}"></label><label>${L('Short break', 'Petite pause')}<input class="inp" type="number" min="1" max="30" name="b" value="${st.focusBreak}"></label><label>${L('Long break', 'Longue pause')}<input class="inp" type="number" min="5" max="60" name="l" value="${st.longBreak || 15}"></label></div>
+    <div class="pills">${[[25, 5], [50, 10], [15, 3], [45, 15]].map(([w, b]) => `<button type="button" class="pill" data-pre="${w},${b}">${w} / ${b}</button>`).join('')}</div>
+    <label>${L('Long break after this many focus sessions', 'Longue pause après ce nombre de séances')}<input class="inp" type="number" min="2" max="8" name="e" value="${st.longEvery || 4}"></label>
+    <label class="toggle">${L('Start breaks automatically', 'Commencer les pauses automatiquement')}<input type="checkbox" class="sw" name="ab"${st.autoBreak !== false ? ' checked' : ''}></label>
+    <label class="toggle">${L('Start the next focus automatically', 'Commencer la séance suivante automatiquement')}<input type="checkbox" class="sw" name="af"${st.autoFocus ? ' checked' : ''}></label>
+    <div class="form-foot"><span></span><button class="btn primary">${L('Save', 'Enregistrer')}</button></div></form>`);
+  const f = sh.querySelector('form');
+  $$('[data-pre]', sh).forEach(b => b.onclick = () => { const [w, br] = b.dataset.pre.split(','); f.w.value = w; f.b.value = br; });
+  f.onsubmit = e => { e.preventDefault(); closeSheet(true); change(L('Timer saved', 'Minuteur enregistré'), () => { Object.assign(st, { focusWork: clamp(+f.w.value || 25, 5, 120), focusBreak: clamp(+f.b.value || 5, 1, 30), longBreak: clamp(+f.l.value || 15, 5, 60), longEvery: clamp(+f.e.value || 4, 2, 8), autoBreak: f.ab.checked, autoFocus: f.af.checked }); const p = pomo(); if (!p.running) p.left = 0; }); };
+}
+document.addEventListener('submit', e => {
+  if (e.target.id !== 'parkForm') return; e.preventDefault();
+  const v = e.target.t.value.trim(); if (!v) return;
+  const d = day(); d.parked = [...(d.parked || []), v]; save(); render();
+  setTimeout(() => $('#parkForm input')?.focus(), 30);
+});
+
+/* ---------- Projects: progress, board (To do / Doing / Done), time spent, notes ---------- */
+const PCOLORS = ['#7c5cff', '#ff4f9a', '#ff9a3d', '#2bb3c0', '#f5b326', '#9b2c78', '#13848f', '#6b4bb8'];
+let openProject = null;
+function ensureProjects() {
+  S.projects ||= [];
+  const names = new Set(S.projects.map(p => p.name.toLowerCase()));
+  for (const t of S.tasks) if (t.project && !names.has(t.project.toLowerCase())) {
+    names.add(t.project.toLowerCase());
+    S.projects.push({ id: uid(), name: t.project, cat: t.cat || 'personal', color: catColor(t.cat || 'personal'), due: S.countdowns.find(c => c.title.toLowerCase().includes(t.project.toLowerCase()))?.date || '', goal: '', notes: '', status: 'active', created: todayKey() });
+  }
+}
+const projTasks = p => S.tasks.filter(t => (t.project || '').toLowerCase() === p.name.toLowerCase());
+function projStats(p) {
+  const ts = projTasks(p), done = ts.filter(t => t.status === 'done').length;
+  const steps = ts.flatMap(t => t.steps || []), stepsDone = steps.filter(s => s.done).length;
+  const units = ts.length + steps.length, unitsDone = done + stepsDone;
+  const est = ts.reduce((a, t) => a + (+t.estH || 0), 0) * 60;
+  const spent = S.logs.filter(l => (l.project || '').toLowerCase() === p.name.toLowerCase() || (l.taskId && ts.some(t => t.id === l.taskId))).reduce((a, l) => a + (l.min || 0), 0);
+  const next = ts.filter(t => t.status !== 'done').sort((a, b) => (a.deadline || '9').localeCompare(b.deadline || '9'))[0];
+  return { ts, done, pct: units ? Math.round(unitsDone / units * 100) : 0, est, spent, next };
+}
+function projectsView() {
+  ensureProjects();
+  if (openProject) { const p = S.projects.find(x => x.id === openProject); if (p) return projectDetail(p); openProject = null; }
+  const act = S.projects.filter(p => p.status !== 'done'), fin = S.projects.filter(p => p.status === 'done');
+  const card = p => {
+    const s = projStats(p), d = p.due ? diffDays(todayKey(), p.due) : null;
+    return `<button class="card span-4 proj" data-act="projOpen" data-id="${p.id}" style="text-align:left;border-top:5px solid ${p.color}">
+      <div class="between"><h3 style="font-size:20px">${esc(p.name)}</h3><span class="tag">${esc(p.status === 'paused' ? L('Paused', 'En pause') : catName(p.cat))}</span></div>
+      ${p.goal ? `<div class="muted" style="margin:6px 0 0;font-size:15px">${esc(p.goal)}</div>` : ''}
+      <div class="between" style="margin:14px 0 6px"><b style="font-size:26px">${s.pct}%</b><span class="muted" style="font-size:14px">${L(`${s.done} of ${s.ts.length} tasks`, `${s.done} sur ${s.ts.length} tâches`)}</span></div>
+      <div class="bar"><i style="width:${s.pct}%;background:${p.color}"></i></div>
+      <div class="muted" style="font-size:14px;margin-top:10px">${[d != null ? (d < 0 ? L(`was due ${fmtMD(p.due)}`, `prévu le ${fmtMD(p.due)}`) : d === 0 ? L('due today', "pour aujourd'hui") : L(`due in ${d} days`, `dans ${d} jours`)) : '', s.spent ? L(`${fmtDur(s.spent)} spent`, `${fmtDur(s.spent)} investies`) : '', s.est ? L(`about ${fmtDur(s.est)} planned`, `environ ${fmtDur(s.est)} prévues`) : ''].filter(Boolean).join(' · ')}</div>
+      ${s.next ? `<div style="margin-top:10px;font-size:15px"><span class="muted">${L('Next:', 'Ensuite :')}</span> ${esc(s.next.title)}</div>` : ''}</button>`;
+  };
+  return `<div class="head"><div><h1>${L('Projects', 'Projets')}</h1><div class="date">${L('Big things, broken down. See how far you\'ve come.', 'Les gros projets, en petits morceaux. Vois ton progrès.')}</div></div>
+    <div class="head-actions"><button class="btn primary" data-act="projNew">${icon('plus')}${L('Project', 'Projet')}</button></div></div>
+    <div class="grid">${act.map(card).join('') || `<div class="card span-12"><div class="empty">${L('No projects yet. A project groups tasks around one goal: a course, an event, a paper.', 'Aucun projet. Un projet regroupe des tâches autour d\'un but : un cours, un événement, un travail.')}</div><button class="btn primary" data-act="projNew">${icon('plus')}${L('Create a project', 'Créer un projet')}</button></div>`}</div>
+    ${fin.length ? `<div class="sec-t" style="margin-top:24px">${L('Finished', 'Terminés')} · ${fin.length}</div><div class="grid">${fin.map(card).join('')}</div>` : ''}`;
+}
+function projectDetail(p) {
+  const s = projStats(p), cols = [['todo', L('To do', 'À faire')], ['ip', L('Doing', 'En cours')], ['done', L('Done', 'Fait')]];
+  const d = p.due ? diffDays(todayKey(), p.due) : null;
+  const byDay = {}; S.logs.filter(l => (l.project || '').toLowerCase() === p.name.toLowerCase()).forEach(l => byDay[l.date] = (byDay[l.date] || 0) + l.min);
+  const last14 = lastNKeys(14).reverse(), mx = Math.max(30, ...last14.map(k => byDay[k] || 0));
+  const tcard = t => `<div class="pt" style="border-left-color:${catColor(t.cat)}"><button class="pt-t" data-act="taskSheet" data-id="${t.id}">${esc(t.title)}</button>
+    <div class="muted" style="font-size:13px">${[t.deadline ? (t.deadline < todayKey() && t.status !== 'done' ? L('from ', 'depuis ') + fmtMD(t.deadline) : fmtShort(t.deadline)) : '', +t.estH ? fmtH(+t.estH) + ' h' : '', stepInfo(t)].filter(Boolean).join(' · ')}</div>
+    <div class="row" style="gap:4px;margin-top:6px">${t.status !== 'todo' ? `<button class="btn sm icon" style="width:36px;min-height:34px" data-act="projMove" data-id="${t.id}" data-v="${t.status === 'done' ? 'ip' : 'todo'}" aria-label="${L('Move left', 'Vers la gauche')}">${icon('chevL')}</button>` : ''}${t.status !== 'done' ? `<button class="btn sm icon" style="width:36px;min-height:34px" data-act="projMove" data-id="${t.id}" data-v="${t.status === 'todo' ? 'ip' : 'done'}" aria-label="${L('Move right', 'Vers la droite')}">${icon('chevR')}</button>` : ''}${t.status !== 'done' ? `<button class="btn sm" style="min-height:34px" data-act="projFocus" data-id="${t.id}">${icon('play')}${L('Focus', 'Focus')}</button>` : ''}</div></div>`;
+  return `<div class="head"><div><button class="link" data-act="projBack">${icon('chevL')}${L('All projects', 'Tous les projets')}</button><h1 style="margin-top:4px">${esc(p.name)}</h1>
+    <div class="date">${[catName(p.cat), d != null ? (d < 0 ? L(`was due ${fmtMD(p.due)}`, `prévu le ${fmtMD(p.due)}`) : L(`due ${fmtShort(p.due)} · ${cdText({ date: p.due })}`, `pour le ${fmtShort(p.due)} · ${cdText({ date: p.due })}`)) : ''].filter(Boolean).map(esc).join(' · ')}</div></div>
+    <div class="head-actions"><button class="btn" data-act="projPlan" data-id="${p.id}">${icon('clock')}${L('Plan today', "Planifier aujourd'hui")}</button><button class="btn" data-act="projEdit" data-id="${p.id}">${icon('pencil')}${L('Edit', 'Modifier')}</button></div></div>
+  <div class="grid">
+    <section class="card span-4" style="border-top:5px solid ${p.color}"><div class="card-h"><h3>${L('Progress', 'Progrès')}</h3></div><div class="big">${s.pct}%</div><div class="bar" style="margin:10px 0"><i style="width:${s.pct}%;background:${p.color}"></i></div>
+      <div class="muted" style="font-size:15px">${L(`${s.done} of ${s.ts.length} tasks done`, `${s.done} sur ${s.ts.length} tâches faites`)}${s.est ? ' · ' + L(`about ${fmtDur(s.est)} planned`, `environ ${fmtDur(s.est)} prévues`) : ''}</div>
+      ${p.goal ? `<div class="notice" style="margin-top:12px">${esc(p.goal)}</div>` : ''}</section>
+    <section class="card span-8"><div class="card-h"><h3>${L('Time spent', 'Temps investi')}</h3><b>${fmtDur(s.spent)}</b></div>
+      <div class="bars" style="height:80px" aria-label="${L('Minutes per day, last 14 days', 'Minutes par jour, 14 derniers jours')}">${last14.map(k => `<span class="ok" style="height:${Math.max(3, (byDay[k] || 0) / mx * 100)}%;background:${byDay[k] ? p.color : 'var(--track)'}" title="${fmtShort(k)}: ${fmtDur(byDay[k] || 0)}"><em>${parseYmd(k).getDate()}</em></span>`).join('')}</div>
+      <p class="muted" style="font-size:14px;margin:26px 0 0">${L('Counts focus sessions on this project and logged hours on its tasks.', 'Compte les séances de concentration et les heures notées sur ses tâches.')}</p></section>
+    <section class="card span-12"><div class="card-h"><h3>${L('Board', 'Tableau')}</h3></div>
+      <form class="row" id="projAdd" style="flex-wrap:nowrap;margin-bottom:14px"><input class="inp" name="t" placeholder="${esc(L('Add a task to this project, then Enter', 'Ajoute une tâche à ce projet, puis Entrée'))}" autocomplete="off" style="flex:1"><input type="hidden" name="p" value="${p.id}"><button class="btn primary">${L('Add', 'Ajouter')}</button></form>
+      <div class="board">${cols.map(([st, nm]) => { const list = s.ts.filter(t => (t.status || 'todo') === st); return `<div class="bcol"><div class="between" style="margin-bottom:8px"><b>${nm}</b><span class="tag">${list.length}</span></div>${list.map(tcard).join('') || `<div class="muted" style="font-size:14px;padding:8px 2px">${L('Nothing here', 'Rien ici')}</div>`}</div>`; }).join('')}</div></section>
+    <section class="card span-12"><div class="card-h"><h3>${L('Notes', 'Notes')}</h3></div><textarea class="inp" data-on="projNotes" data-id="${p.id}" style="min-height:120px" placeholder="${esc(L('Links, ideas, who to ask, what the prof said…', 'Liens, idées, qui contacter, ce que le prof a dit…'))}">${esc(p.notes || '')}</textarea></section>
+  </div>`;
+}
+function projectSheet(id) {
+  const p = id ? S.projects.find(x => x.id === id) : null;
+  const v = p || { name: '', cat: 'school', color: PCOLORS[(S.projects || []).length % PCOLORS.length], due: '', goal: '', status: 'active' };
+  const sh = openSheet(`${sheetHead(p ? L('Edit project', 'Modifier le projet') : L('New project', 'Nouveau projet'))}<form class="form">
+    <label>${L('Name', 'Nom')}<input class="inp" name="name" value="${esc(v.name)}" required autofocus placeholder="${esc(L('e.g. Marketing Research Presentation', 'ex. Présentation de recherche marketing'))}"></label>
+    <label>${L('Goal (optional)', 'But (facultatif)')}<input class="inp" name="goal" value="${esc(v.goal || '')}" placeholder="${esc(L('What does done look like?', 'À quoi ressemble « terminé »?'))}"></label>
+    <div class="two"><label>${L('Due date (optional)', 'Date de remise (facultatif)')}<input class="inp" type="date" name="due" value="${v.due || ''}"></label><label>${L('Category', 'Catégorie')}<select class="inp" name="cat">${S.settings.cats.map(c => `<option value="${c.id}"${c.id === v.cat ? ' selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label></div>
+    <div><div style="font-weight:600;font-size:15px;margin-bottom:6px">${L('Colour', 'Couleur')}</div><div class="pills">${PCOLORS.map(c => `<label class="pill" style="width:44px;padding:0;background:${c}${c === v.color ? ';outline:3px solid var(--ink);outline-offset:2px' : ''}"><input type="radio" class="sr" name="color" value="${c}"${c === v.color ? ' checked' : ''}><span class="sr">${c}</span></label>`).join('')}</div></div>
+    ${p ? `<div><div style="font-weight:600;font-size:15px;margin-bottom:6px">${L('Status', 'Statut')}</div>${chipRadio('status', [['active', L('Active', 'Actif')], ['paused', L('Paused', 'En pause')], ['done', L('Finished', 'Terminé')]], v.status)}</div>` : ''}
+    <div class="form-foot">${p ? `<button type="button" class="btn danger" id="pDel">${icon('trash')}${L('Delete', 'Supprimer')}</button>` : '<span></span>'}<button class="btn primary">${L('Save', 'Enregistrer')}</button></div></form>`);
+  wireRadios(sh);
+  sh.addEventListener('change', e => { if (e.target.name === 'color') $$('input[name=color]', sh).forEach(r => r.closest('label').style.outline = r.checked ? '3px solid var(--ink)' : ''); });
+  const f = sh.querySelector('form');
+  f.onsubmit = e => {
+    e.preventDefault(); const d = Object.fromEntries(new FormData(f).entries()); const name = d.name.trim(); if (!name) return;
+    if ((S.projects || []).some(x => x !== p && x.name.toLowerCase() === name.toLowerCase())) { toast(L('You already have a project with that name.', 'Tu as déjà un projet avec ce nom.')); return; }
+    closeSheet(true);
+    change(p ? L('Project saved', 'Projet enregistré') : L(`Project created: ${name}`, `Projet créé : ${name}`), () => {
+      if (p) { if (p.name !== name) S.tasks.forEach(t => { if ((t.project || '').toLowerCase() === p.name.toLowerCase()) t.project = name; }); Object.assign(p, { name, goal: d.goal.trim(), due: d.due, cat: d.cat, color: d.color || p.color, status: d.status || p.status }); }
+      else { const np = { id: uid(), name, goal: d.goal.trim(), due: d.due, cat: d.cat, color: d.color || PCOLORS[0], notes: '', status: 'active', created: todayKey() }; S.projects.push(np); openProject = np.id; view = 'projects'; }
+    });
+  };
+  if (p) $('#pDel', sh).onclick = () => ask(L('Delete this project?', 'Supprimer ce projet?'), L('Its tasks stay in your task list, just without the project.', 'Ses tâches restent dans ta liste, sans projet.'), L('Delete', 'Supprimer'), () => { closeSheet(true); openProject = null; change(L('Project deleted', 'Projet supprimé'), () => { S.tasks.forEach(t => { if ((t.project || '').toLowerCase() === p.name.toLowerCase()) t.project = ''; }); S.projects = S.projects.filter(x => x !== p); }); });
+}
+document.addEventListener('submit', e => {
+  if (e.target.id !== 'projAdd') return; e.preventDefault();
+  const title = e.target.t.value.trim(), p = S.projects.find(x => x.id === e.target.p.value); if (!title || !p) return;
+  change(L(`Added to ${p.name}`, `Ajouté à ${p.name}`), () => { const min = guessMinutes(title); S.tasks.push({ id: uid(), title, job: p.cat === 'job' || p.cat === 'club' ? p.cat : '', cat: p.cat, assigned: todayKey(), deadline: '', estH: String(min / 60), status: 'todo', notes: '', project: p.name, steps: [] }); });
+  setTimeout(() => $('#projAdd input')?.focus(), 30);
+});
+
+/* ---------- Day-to-day helpers: backlog cleanup, simple Today, search, backups, calendar reminders, insights, study plan ---------- */
+
+/* Clear the backlog: one old task at a time -> Done / Keep (when?) / Drop */
+const backlog = () => openTasks().filter(t => t.deadline && t.deadline < todayKey()).sort((a, b) => a.deadline.localeCompare(b.deadline));
+function backlogSheet() {
+  const list = backlog(); let i = 0, stats = { done: 0, kept: 0, dropped: 0 };
+  if (!list.length) { toast(L('Nothing old waiting. Nice!', 'Rien de vieux en attente. Bravo!')); return; }
+  const before = JSON.stringify(S);
+  const show = () => {
+    if (i >= list.length) {
+      closeSheet(true); save(); render();
+      toast(L(`Backlog cleared: ${stats.done} done, ${stats.kept} kept, ${stats.dropped} dropped`, `Arriéré réglé : ${stats.done} faites, ${stats.kept} gardées, ${stats.dropped} retirées`), () => { S = JSON.parse(before); save(); render(); });
+      return;
+    }
+    const t = list[i];
+    openSheet(`${sheetHead(L('Clear the backlog', "Régler l'arriéré"))}
+      <div class="muted" style="margin-top:-8px">${L(`${i + 1} of ${list.length} · older tasks, one at a time. No guilt, just decide.`, `${i + 1} sur ${list.length} · une vieille tâche à la fois. Sans culpabilité, décide simplement.`)}</div>
+      <div class="bar" style="margin:10px 0 16px"><i style="width:${i / list.length * 100}%"></i></div>
+      <div class="card" style="box-shadow:none"><div class="t" style="font-size:20px;font-weight:800">${esc(t.title)}</div>
+        <div class="muted" style="margin-top:6px">${[catName(t.job || t.cat), L('was due ', 'prévue le ') + fmtShort(t.deadline), +t.estH ? fmtH(+t.estH) + ' h' : ''].filter(Boolean).map(esc).join(' · ')}</div>${t.notes ? `<div class="muted" style="font-style:italic;margin-top:4px">${esc(t.notes)}</div>` : ''}</div>
+      <div class="sec-t">${L('Is it…', 'Est-ce…')}</div>
+      <div class="bl-btns"><button class="btn primary" data-bl="done">${icon('check')}${L('Already done', 'Déjà fait')}</button>
+        <button class="btn" data-bl="week">${L('Still to do, this week', 'À faire, cette semaine')}</button><button class="btn" data-bl="next">${L('Still to do, next week', 'À faire, semaine prochaine')}</button>
+        <button class="btn" data-bl="nodate">${L('Still to do, no date', 'À faire, sans date')}</button><button class="btn danger" data-bl="drop">${icon('trash')}${L("Drop it, it's not needed", 'Le retirer, plus nécessaire')}</button></div>
+      <div class="form-foot"><button class="link" data-bl="skip">${L('Decide later', 'Décider plus tard')}</button><button class="link" data-bl="stop">${L('Stop for now', 'Arrêter pour le moment')}</button></div>`, { noAnim: i > 0 });
+    $$('#ov [data-bl]').forEach(b => b.onclick = () => {
+      const a = b.dataset.bl, wk = weekKeys(new Date());
+      if (a === 'stop') { i = list.length; show(); return; }
+      if (a === 'done') { t.status = 'done'; t.doneAt = todayKey(); stats.done++; }
+      if (a === 'week') { t.deadline = wk[4] >= todayKey() ? wk[4] : wk[6]; stats.kept++; }
+      if (a === 'next') { t.deadline = ymd(addDays(parseYmd(wk[0]), 11)); stats.kept++; }
+      if (a === 'nodate') { t.deadline = ''; stats.kept++; }
+      if (a === 'drop') { S.tasks = S.tasks.filter(x => x !== t); stats.dropped++; }
+      i++; show();
+    });
+  };
+  show();
+}
+
+/* "Same as yesterday" for the morning check-in */
+function sameAsYesterday() {
+  const y = S.days[prevKey(dayKey())]?.morning;
+  if (!y || !(y.mood || y.energy)) { toast(L('No check-in yesterday to copy.', "Aucun bilan hier à copier.")); return; }
+  const d = day(); d.morning = { ...(d.morning || {}), mood: y.mood, energy: y.energy, stress: y.stress, focus: y.focus, tags: [...(y.tags || [])] }; save(); render();
+}
+
+/* Simple Today: only meds, the next thing on the calendar, the next small step */
+function simpleToday() {
+  const d = day(), t = todayKey(), nm = nowMin();
+  const nextEv = eventsOn(t).filter(e => !e.allDay && toMin(e.end) > nm)[0];
+  const parts = [];
+  if (!d.meds) parts.push(`<section class="card span-12"><div class="row" style="justify-content:space-between"><h2>${L('Meds', 'Médicaments')}</h2><button class="btn primary" style="font-size:19px;min-height:56px" data-act="takeMeds">${icon('check')}${L('I took my meds', "J'ai pris mes médicaments")}</button></div></section>`);
+  parts.push(`<section class="card span-12"><div class="kick">${L('Next on your calendar', 'Prochain au calendrier')}</div>${nextEv ? `<button class="ag-item" style="border:0" data-act="eventSheet" data-id="${nextEv.id}" data-occ="${nextEv.occ}"><span class="cbar" style="background:${catColor(nextEv.cat)}"></span><span class="t" style="font-size:22px">${nextEv.start}</span><span style="font-size:20px;font-weight:700">${esc(nextEv.title)}</span></button>` : `<p style="font-size:19px;margin:8px 0 0">${L('Nothing else today. Free time.', "Rien d'autre aujourd'hui. Du temps libre.")}</p>`}</section>`);
+  parts.push(nextCard().replace('span-5', 'span-12'));
+  return parts.join('');
+}
+
+/* Search everything */
+function searchSheet() {
+  const sh = openSheet(`${sheetHead(L('Search', 'Rechercher'))}<input class="inp" id="srchIn" autofocus placeholder="${esc(L('Tasks, events, notes, books, projects…', 'Tâches, événements, notes, livres, projets…'))}" autocomplete="off" style="font-size:18px"><div id="srchOut" class="list" style="margin-top:10px"></div>`, { wide: true });
+  const run = () => {
+    const q = $('#srchIn', sh).value.trim().toLowerCase(), out = $('#srchOut', sh);
+    if (q.length < 2) { out.innerHTML = `<div class="muted" style="padding:8px 0">${L('Type at least 2 letters.', 'Écris au moins 2 lettres.')}</div>`; return; }
+    const hit = s => (s || '').toLowerCase().includes(q);
+    const rows = [
+      ...S.tasks.filter(t => hit(t.title) || hit(t.notes) || hit(t.project)).map(t => ({ k: L('Task', 'Tâche'), t: t.title, s: [t.status === 'done' ? L('done', 'faite') : '', t.deadline ? fmtShort(t.deadline) : '', t.project].filter(Boolean).join(' · '), a: `data-act="srchGo" data-kind="task" data-id="${t.id}"` })),
+      ...S.events.filter(e => hit(e.title) || hit(e.notes)).map(e => ({ k: L('Event', 'Événement'), t: e.title, s: `${fmtShort(e.date)}${e.allDay ? '' : ' ' + e.start}${e.repeat ? ' · ' + L('repeats', 'répété') : ''}`, a: `data-act="srchGo" data-kind="event" data-id="${e.id}"` })),
+      ...S.notes.filter(n => hit(n.text)).map(n => ({ k: L('Note', 'Note'), t: n.text.slice(0, 80), s: fmtShort(n.date), a: `data-act="srchGo" data-kind="note" data-id="${n.id}"` })),
+      ...(S.projects || []).filter(p => hit(p.name) || hit(p.notes) || hit(p.goal)).map(p => ({ k: L('Project', 'Projet'), t: p.name, s: p.goal || '', a: `data-act="srchGo" data-kind="project" data-id="${p.id}"` })),
+      ...S.books.filter(b => hit(b.title) || hit(b.author) || hit(b.notes)).map(b => ({ k: L('Book', 'Livre'), t: b.title, s: b.author || '', a: `data-act="srchGo" data-kind="book" data-id="${b.id}"` })),
+      ...S.goals.filter(g => hit(g.title)).map(g => ({ k: L('Goal', 'Objectif'), t: g.title, s: '', a: `data-act="srchGo" data-kind="goal" data-id="${g.id}"` })),
+      ...S.countdowns.filter(c => hit(c.title)).map(c => ({ k: L('Countdown', 'Compte à rebours'), t: c.title, s: fmtShort(c.date), a: `data-act="srchGo" data-kind="countdown" data-id="${c.id}"` }))
+    ].slice(0, 40);
+    out.innerHTML = rows.map(r => `<button class="li" style="width:100%;text-align:left" ${r.a}><span class="tag">${esc(r.k)}</span><span class="grow"><span class="t">${esc(r.t)}</span>${r.s ? `<div class="s">${esc(r.s)}</div>` : ''}</span></button>`).join('') || `<div class="muted" style="padding:8px 0">${L('Nothing found.', 'Rien trouvé.')}</div>`;
+  };
+  $('#srchIn', sh).addEventListener('input', run); run();
+}
+function searchGo(kind, id) {
+  closeSheet(true);
+  if (kind === 'task') taskSheet(id); else if (kind === 'event') eventSheet(id); else if (kind === 'note') noteSheet('note', id);
+  else if (kind === 'project') { openProject = id; go('projects'); } else if (kind === 'book') bookSheet(id); else if (kind === 'goal') goalSheet(id); else if (kind === 'countdown') countdownSheet(id);
+}
+document.addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k' && S?.ui?.welcomed) { e.preventDefault(); searchSheet(); } });
+
+/* Backups: a gentle weekly reminder when sync is off; a weekly automatic copy in the private storage when sync is on */
+function backupCard() {
+  if (SY?.token) return '';
+  const lb = S.settings.lastBackup, days = lb ? diffDays(ymd(new Date(lb)), todayKey()) : null;
+  if (days != null && days < 7) return '';
+  if (S.ui.backupSnooze && S.ui.backupSnooze > Date.now()) return '';
+  if (!S.logs.length && !S.tasks.length) return '';
+  return `<section class="card span-12 backup-nudge"><div class="row" style="justify-content:space-between"><div><h3>${L('Time for a quick backup', 'Petite sauvegarde?')}</h3><div class="muted" style="font-size:15px">${days == null ? L('You have never saved a copy of your Glow data.', "Tu n'as jamais enregistré de copie de tes données.") : L(`Your last backup was ${days} days ago.`, `Ta dernière sauvegarde date de ${days} jours.`)} ${L('One tap, and it lands in Downloads.', 'Un toucher, et elle arrive dans Téléchargements.')}</div></div>
+    <div class="row"><button class="btn primary" data-act="backup">${icon('down')}${L('Back up now', 'Sauvegarder')}</button><button class="link" data-act="backupLater">${L('Later', 'Plus tard')}</button></div></div></section>`;
+}
+async function weeklySnapshot() {
+  if (!SY?.token || !navigator.onLine) return;
+  if (SY.lastSnap && Date.now() - SY.lastSnap < 7 * 864e5) return;
+  try {
+    const path = `backups/glow-backup-${todayKey()}.json`;
+    const r = await gh(`/repos/${SY.owner}/${SY.repo}/contents/${path}`, { method: 'PUT', body: JSON.stringify({ message: 'Weekly Glow backup', content: b64e(JSON.stringify(syncPart(S))) }) });
+    if (r.ok || r.status === 422) { SY.lastSnap = Date.now(); saveSY(); }
+  } catch (e) {}
+}
+
+/* Reminders that reach the iPhone: a calendar file with alarms (meds, bedtime) for Apple Calendar */
+const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function remindersICS() {
+  const st = S.settings, today = todayKey().replace(/-/g, '');
+  const ev = (uid, title, time, body) => { const [h, m] = time.split(':'); return ['BEGIN:VEVENT', `UID:${uid}@glow`, `DTSTAMP:${today}T000000`, `DTSTART:${today}T${h}${m}00`, `DURATION:PT5M`, 'RRULE:FREQ=DAILY', `SUMMARY:${title}`, `DESCRIPTION:${body}`, 'TRANSP:TRANSPARENT', 'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${title}`, 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT'].join('\r\n'); };
+  const bed = toMin(st.bedtime) - (st.bedNudge || 30);
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Glow dashboard//EN', 'CALSCALE:GREGORIAN',
+    ev('glow-meds', L('Meds', 'Médicaments'), st.medsFirst, L('Open Glow and tap I took my meds.', "Ouvre Glow et touche J'ai pris mes médicaments.")),
+    ev('glow-bed', L('Bedtime soon', 'Bientôt le coucher'), hm(bed), L('Start winding down, and do your evening check-in in Glow.', 'Commence à ralentir et fais ton bilan du soir dans Glow.')),
+    'END:VCALENDAR'].join('\r\n');
+  const blob = new Blob([ics], { type: 'text/calendar' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'glow-reminders.ics'; document.body.appendChild(a); a.click(); a.remove();
+  toast(L('Saved glow-reminders.ics. Open it to add the reminders to your Calendar.', 'glow-reminders.ics enregistré. Ouvre-le pour ajouter les rappels à ton Calendrier.'));
+}
+
+/* Insights */
+function insightsCards() {
+  const st = S.settings, k30 = lastNKeys(30).reverse(), k14 = lastNKeys(14).reverse();
+  const yr = String(new Date().getFullYear());
+  const sc = k30.map(k => S.days[k]?.screen), scMax = Math.max(st.screenLimit * 1.5, ...sc.filter(x => x != null));
+  const en = k14.map(k => [S.days[k]?.morning?.energy, S.days[k]?.morning?.stress]);
+  const beds = k14.map(k => S.days[k]?.sleep?.bed ? bedAdj(S.days[k].sleep.bed) : null), goal = bedAdj(st.bedtime);
+  const logged = beds.filter(x => x != null), spread = logged.length > 1 ? Math.round(Math.sqrt(logged.reduce((a, b) => a + (b - logged.reduce((x, y) => x + y, 0) / logged.length) ** 2, 0) / logged.length)) : null;
+  const months = [...Array(12)].map((_, m) => S.logs.filter(l => l.type === 'read' && l.date.startsWith(`${yr}-${pad(m + 1)}`)).reduce((a, l) => a + l.min, 0)), mMax = Math.max(60, ...months);
+  const limitLine = st.screenLimit / scMax * 100;
+  return `
+  <section class="card span-6"><div class="card-h"><h3>${L('Social media, last 30 days', 'Réseaux sociaux, 30 derniers jours')}</h3><span class="muted" style="font-size:14px">${L('line = your limit', 'ligne = ta limite')}</span></div>
+    ${sc.some(x => x != null) ? `<div class="ibars" style="--lim:${limitLine}%">${sc.map((v, i) => `<span class="${v != null && v > st.screenLimit ? 'over' : ''}" style="height:${v != null ? Math.max(3, v / scMax * 100) : 0}%" title="${fmtShort(k30[i])}: ${v != null ? fmtDur(v) : L('not logged', 'pas noté')}"></span>`).join('')}</div><div class="between muted" style="font-size:13px;margin-top:6px"><span>${fmtMD(k30[0])}</span><span>${fmtMD(k30[29])}</span></div>` : `<div class="empty">${L('Log your social media time in the evening check-in to see the trend.', 'Note ton temps de réseaux sociaux au bilan du soir pour voir la tendance.')}</div>`}</section>
+  <section class="card span-6"><div class="card-h"><h3>${L('Morning energy, last 14 days', 'Énergie du matin, 14 derniers jours')}</h3></div>
+    ${en.some(x => x[0]) ? `<div class="ibars tall">${en.map(([e, s], i) => `<span class="en" style="height:${e ? e * 20 : 0}%" title="${fmtShort(k14[i])}: ${L('energy', 'énergie')} ${e ?? '–'}, ${L('stress', 'stress')} ${s ?? '–'}">${e ? `<em>${e}</em>` : ''}</span>`).join('')}</div>
+      <div class="ibars-x">${en.map(([, s]) => `<i class="st-${s || 'none'}" title="${s || ''}">${s ? (s === 'low' ? L('L', 'B') : s === 'mid' ? 'M' : L('H', 'É')) : ''}</i>`).join('')}</div><div class="muted" style="font-size:13px;margin-top:4px">${L('Bars: energy 1 to 5. Letters: stress (L low, M mid, H high).', 'Barres : énergie de 1 à 5. Lettres : stress (B bas, M moyen, É élevé).')}</div>` : `<div class="empty">${L('Your morning check-ins will show here.', 'Tes bilans du matin apparaîtront ici.')}</div>`}</section>
+  <section class="card span-6"><div class="card-h"><h3>${L('Bedtime, last 14 nights', 'Coucher, 14 dernières nuits')}</h3>${spread != null ? `<b>${spread <= 30 ? L('Steady', 'Régulier') : spread <= 60 ? L('Fairly steady', 'Assez régulier') : L('All over the place', 'Irrégulier')}</b>` : ''}</div>
+    ${logged.length ? `<div class="bedplot">${beds.map((b, i) => `<span title="${fmtShort(k14[i])}${b != null ? ': ' + hm(b) : ''}">${b != null ? `<i class="${b <= goal ? 'ok' : ''}" style="bottom:${clamp((b - (goal - 120)) / 300 * 100, 0, 100)}%"></i>` : ''}</span>`).join('')}<div class="goal-line" style="bottom:${120 / 300 * 100}%"><em>${fmt12(st.bedtime)}</em></div></div>
+      <div class="muted" style="font-size:13px;margin-top:6px">${L(`Each dot is a night. Higher = later. ${spread != null ? `Your bedtime moves about ${fmtDur(spread)} from night to night.` : ''}`, `Chaque point est une nuit. Plus haut = plus tard. ${spread != null ? `Ton coucher varie d'environ ${fmtDur(spread)} d'une nuit à l'autre.` : ''}`)}</div>` : `<div class="empty">${L('Log when you go to bed to see how regular it is.', "Note l'heure du coucher pour voir ta régularité.")}</div>`}</section>
+  <section class="card span-6"><div class="card-h"><h3>${L(`Reading in ${yr}`, `Lecture en ${yr}`)}</h3><b>${fmtDur(months.reduce((a, b) => a + b, 0))}</b></div>
+    <div class="ibars">${months.map((m, i) => `<span class="rd" style="height:${Math.max(m ? 4 : 0, m / mMax * 100)}%" title="${MON[i]}: ${fmtDur(m)}"></span>`).join('')}</div>
+    <div class="ibars-x">${months.map((_, i) => `<i>${MON[i][0].toUpperCase()}</i>`).join('')}</div></section>`;
+}
+
+/* What should I study today? Across all courses: soonest deadline first, next steps, fits today */
+function studyPlan() {
+  const tk = todayKey();
+  const school = openTasks().filter(t => t.cat === 'school').map(t => {
+    const left = (t.steps || []).filter(s => !s.done).reduce((a, s) => a + s.min, 0) || (+t.estH ? +t.estH * 60 : guessMinutes(t.title));
+    const daysLeft = t.deadline ? Math.max(1, diffDays(tk, t.deadline)) : 21;
+    return { t, left, today: clamp(Math.ceil(left / daysLeft / 15) * 15, 25, 120), urgency: left / daysLeft };
+  }).sort((a, b) => b.urgency - a.urgency).slice(0, 4);
+  if (!school.length) { toast(L('No school tasks yet. Add a syllabus or an assignment first.', "Aucune tâche d'école. Ajoute un plan de cours ou un travail d'abord.")); return; }
+  planSheet('', school.map(x => ({ title: x.t.title, min: x.today, cat: 'school', existing: x.t.id })));
 }
 
 /* ---------- My week ---------- */
@@ -2018,7 +2802,7 @@ function weekView() {
 let workFilter = 'all', showDone = false;
 function taskRow(t) {
   const tdy = todayKey(), late = t.deadline && t.deadline < tdy && t.status !== 'done';
-  const meta = [t.job ? `<span class="tag" style="border-color:${tint(catColor(t.job === 'CATS' ? 'cats' : 'src'), .6)}">${esc(t.job)}</span>` : '', t.deadline ? (late ? `from ${fmtMD(t.deadline)}` : `due ${fmtShort(t.deadline)}`) : '', +t.estH ? `${fmtH(+t.estH)} h` : '', stepInfo(t), t.status === 'ip' ? 'in progress' : '', t.project ? esc(t.project) : ''].filter(Boolean).join(' · ');
+  const meta = [t.job ? `<span class="tag" style="border-color:${tint(catColor(t.job), .6)}">${esc(catName(t.job))}</span>` : '', t.deadline ? (late ? `from ${fmtMD(t.deadline)}` : `due ${fmtShort(t.deadline)}`) : '', +t.estH ? `${fmtH(+t.estH)} h` : '', stepInfo(t), t.status === 'ip' ? 'in progress' : '', t.project ? esc(t.project) : ''].filter(Boolean).join(' · ');
   return `<div class="li"><button class="check${t.status === 'done' ? ' on' : ''}" data-act="toggleTask" data-id="${t.id}" aria-label="${t.status === 'done' ? 'Mark not done' : 'Mark done'}: ${esc(t.title)}">${t.status === 'done' ? icon('check') : ''}</button>
     <button class="grow" style="text-align:left;min-height:44px" data-act="taskSheet" data-id="${t.id}"><div class="t" style="${t.status === 'done' ? 'text-decoration:line-through;opacity:.6' : ''}">${esc(t.title)}</div><div class="s">${meta}</div>${t.notes ? `<div class="s" style="font-style:italic">${esc(t.notes)}</div>` : ''}</button></div>`;
 }
@@ -2033,29 +2817,27 @@ function workView() {
     ['No deadline', open.filter(t => !t.deadline)]
   ];
   const done = list.filter(t => t.status === 'done').sort((a, b) => (b.doneAt || '').localeCompare(a.doneAt || ''));
-  const { worked, planned } = catsWeek(), tg = S.settings.catsTarget;
-  const srcWorked = sumMin('work', wk, 'SRC') / 60;
-  const openH = S.tasks.filter(t => t.job === 'CATS' && t.status !== 'done').reduce((a, t) => a + (+t.estH || 0), 0);
+  const { worked, planned } = catsWeek(), tg = S.settings.jobTarget;
+  const srcWorked = sumMin('work', wk, 'club') / 60;
+  const openH = S.tasks.filter(t => t.job === 'job' && t.status !== 'done').reduce((a, t) => a + (+t.estH || 0), 0);
   const src = S.events.find(e => e.id === S.settings.srcMeetingId);
   let srcNext = null; if (src) for (let i = 0; i < 28 && !srcNext; i++) { const k = ymd(addDays(new Date(), i)); if (eventsOn(k).some(e => e.id === src.id)) srcNext = k; }
-  const inc = S.tasks.filter(t => /incubator/i.test(t.project || '') || /incubator/i.test(t.title));
-  const incCd = S.countdowns.find(c => /incubator/i.test(c.title));
-  return `<div class="head"><div><h1>Work</h1><div class="date">CATS and SRC</div></div><div class="head-actions"><button class="btn" data-act="workSheet">${icon('clock')}Log hours</button><button class="btn primary" data-act="taskSheet" data-v="${workFilter === 'all' ? '' : workFilter}">${icon('plus')}Task</button></div></div>
+  ensureProjects(); const wprojs = (S.projects || []).filter(p => p.status !== 'done' && (p.cat === 'job' || p.cat === 'club'));
+  return `<div class="head"><div><h1>Work</h1><div class="date">${esc(jobName())} · ${esc(clubName())}</div></div><div class="head-actions">${backlog().length ? `<button class="btn" data-act="backlog">${L(`Clear the backlog (${backlog().length})`, `Régler l'arriéré (${backlog().length})`)}</button>` : ''}<button class="btn" data-act="workSheet">${icon('clock')}Log hours</button><button class="btn primary" data-act="taskSheet" data-v="${workFilter === 'all' ? '' : workFilter}">${icon('plus')}Task</button></div></div>
   <div class="grid">
-    <section class="card span-4"><div class="card-h"><h3>CATS hours this week</h3></div><div class="big">${fmtH(worked)} h <small>of ${tg}</small></div>
+    <section class="card span-4"><div class="card-h"><h3>${esc(jobName())} hours this week</h3></div><div class="big">${fmtH(worked)} h <small>of ${tg}</small></div>
       <div class="bar" style="position:relative;margin:12px 0 10px"><i style="position:absolute;width:${clamp(planned / tg * 100, 0, 100)}%;opacity:.35"></i><i style="position:relative;width:${clamp(worked / tg * 100, 0, 100)}%"></i></div>
-      <div class="muted">Worked ${fmtH(worked)} h · planned ${fmtH(planned)} h (tasks due this week)</div><div class="muted" style="font-size:14px;margin-top:6px">All open CATS tasks: about ${fmtH(openH)} h of work${srcWorked ? ` · SRC this week: ${fmtH(srcWorked)} h` : ''}</div></section>
+      <div class="muted">Worked ${fmtH(worked)} h · planned ${fmtH(planned)} h (tasks due this week)</div><div class="muted" style="font-size:14px;margin-top:6px">All open ${esc(jobName())} tasks: about ${fmtH(openH)} h of work${srcWorked ? ` · ${esc(clubName())} this week: ${fmtH(srcWorked)} h` : ''}</div></section>
     <section class="card span-4"><div class="card-h"><h3>Countdowns</h3><button class="btn sm" data-act="countdownSheet">${icon('plus')}Add</button></div>
       ${upcomingCountdowns(5).filter(c => c.cat !== 'school').map(c => `<button class="li" style="width:100%;text-align:left" data-act="countdownSheet" data-id="${c.id}"><span class="cbar" style="background:${catColor(c.cat)}"></span><span class="grow"><span class="t">${esc(c.title)}</span><div class="s">${fmtShort(c.date)}${c.endDate ? '–' + fmtMD(c.endDate) : ''}</div></span><b>${cdText(c)}</b></button>`).join('') || '<div class="empty">No countdowns yet.</div>'}</section>
-    <section class="card span-4"><div class="card-h"><h3>SRC meeting</h3></div>
+    <section class="card span-4"><div class="card-h"><h3>${esc(clubName())} meeting</h3></div>
       ${src ? `<div class="big" style="font-size:24px">Every 2 weeks</div><div class="muted">${DOW[parseYmd(src.date).getDay()]}s at ${src.start}${srcNext ? ` · next: ${fmtShort(srcNext)}` : ''}</div><button class="btn sm" style="margin-top:12px" data-act="eventSheet" data-id="${src.id}">Change</button>`
       : `<p class="muted" style="margin-top:0">Every 2 weeks. Day and time not set yet.</p><button class="btn primary" data-act="srcSet">Set day and time</button>`}</section>
-    <section class="card span-8"><div class="card-h"><h3>Tasks</h3><div class="pills">${[['all', 'All'], ['CATS', 'CATS'], ['SRC', 'SRC']].map(([v, l]) => `<button class="pill${workFilter === v ? ' on' : ''}" data-act="workFilter" data-v="${v}">${l}</button>`).join('')}</div></div>
+    <section class="card span-8"><div class="card-h"><h3>Tasks</h3><div class="pills">${[['all', 'All'], ['job', jobName()], ['club', clubName()]].map(([v, l]) => `<button class="pill${workFilter === v ? ' on' : ''}" data-act="workFilter" data-v="${v}">${l}</button>`).join('')}</div></div>
       ${groups.map(([n, g]) => g.length ? `<div class="sec-t">${n} · ${g.length}</div><div class="list">${g.map(taskRow).join('')}</div>` : '').join('') || '<div class="empty">No open tasks. Nice.</div>'}
       ${done.length ? `<button class="btn sm" style="margin-top:14px" data-act="toggleDone">${showDone ? 'Hide' : 'Show'} done (${done.length})</button>${showDone ? `<div class="list" style="margin-top:8px">${done.map(taskRow).join('')}</div>` : ''}` : ''}</section>
-    <section class="card span-4"><div class="card-h"><h3>Project Incubator</h3><button class="btn sm" data-act="taskSheet" data-v="incubator">${icon('plus')}Task</button></div>
-      ${incCd ? `<div class="muted" style="margin-bottom:8px">${fmtShort(incCd.date)}${incCd.endDate ? '–' + fmtMD(incCd.endDate) : ''} · ${cdText(incCd)}</div>` : ''}
-      ${inc.length ? `<div class="list">${inc.map(taskRow).join('')}</div>` : '<div class="empty">No Incubator tasks yet.</div>'}</section>
+    <section class="card span-4"><div class="card-h"><h3>Work projects</h3><button class="btn sm" data-act="go" data-v="projects">${icon('flag')}All projects</button></div>
+      ${wprojs.length ? `<div class="list">${wprojs.map(p => { const s = projStats(p); return `<button class="li" style="width:100%;text-align:left" data-act="projOpenGo" data-id="${p.id}"><span class="cbar" style="background:${p.color}"></span><span class="grow"><span class="t">${esc(p.name)}</span><div class="s">${s.pct}% · ${s.done}/${s.ts.length}${p.due ? ' · ' + cdText({ date: p.due }) : ''}</div></span></button>`; }).join('')}</div>` : '<div class="empty">No work projects yet.</div>'}</section>
   </div>`;
 }
 
@@ -2064,7 +2846,7 @@ function schoolView() {
   const cds = upcomingCountdowns().filter(c => c.cat === 'school');
   const tasks = openTasks().filter(t => t.cat === 'school');
   const wk = thisWeek(), evs = wk.flatMap(k => eventsOn(k).filter(e => e.cat === 'school').map(e => ({ ...e, k })));
-  return `<div class="head"><div><h1>School</h1><div class="date">Winter 2027 · 4 courses</div></div><div class="head-actions"><button class="btn primary" data-act="syllabus">${icon('spark')}Add a syllabus</button><button class="btn" data-act="countdownSheet">${icon('hour')}Exam countdown</button><button class="btn primary" data-act="taskSheet" data-v="school">${icon('plus')}Assignment</button></div></div>
+  return `<div class="head"><div><h1>School</h1><div class="date">Winter 2027 · 4 courses</div></div><div class="head-actions"><button class="btn" data-act="studyPlan">${icon('clock')}${L('What should I study today?', "Quoi étudier aujourd'hui?")}</button><button class="btn primary" data-act="syllabus">${icon('spark')}Add a syllabus</button><button class="btn" data-act="countdownSheet">${icon('hour')}Exam countdown</button><button class="btn primary" data-act="taskSheet" data-v="school">${icon('plus')}Assignment</button></div></div>
   <div class="grid">
     <section class="card span-12"><div class="notice">When your syllabi arrive in January, tap <b>Add a syllabus</b> and choose the PDF. Claude reads it and adds your class times, due dates and exams, with each assignment split into small steps. You check it all before anything is added. (Needs the AI helper in Me.)</div></section>
     <section class="card span-4"><div class="card-h"><h3>Exams and big dates</h3></div>${cds.map(c => `<button class="li" style="width:100%;text-align:left" data-act="countdownSheet" data-id="${c.id}"><span class="grow t">${esc(c.title)}<div class="s">${fmtShort(c.date)}</div></span><b>${cdText(c)}</b></button>`).join('') || '<div class="empty">Nothing yet.</div>'}</section>
@@ -2107,6 +2889,7 @@ function goalsView() {
   return `<div class="head"><div><h1>Goals</h1><div class="date">Gentle tracking. No streaks to break.</div></div><div class="head-actions"><button class="btn primary" data-act="goalSheet">${icon('plus')}Goal</button></div></div>
   <div class="grid"><section class="card span-7"><div class="card-h"><h3>Habits</h3><div class="row"><button class="btn sm" data-act="findTime">Find me time</button><button class="btn sm" data-act="go" data-v="me">Change targets</button></div></div>
     ${rows.map(([n, t, p]) => `<div class="prog"><div class="between"><span>${esc(n)}</span><b style="font-size:15px">${esc(t)}</b></div>${p != null ? `<div class="bar"><i style="width:${clamp(p * 100, 0, 100)}%"></i></div>` : ''}</div>`).join('')}</section>
+    ${insightsCards()}
     <section class="card span-5"><div class="card-h"><h3>My goals</h3></div>${S.goals.length ? `<div class="list">${S.goals.map(g => `<div class="li"><button class="check${g.done ? ' on' : ''}" data-act="toggleGoal" data-id="${g.id}" aria-label="Done: ${esc(g.title)}">${g.done ? icon('check') : ''}</button><button class="grow" style="text-align:left;min-height:44px" data-act="goalSheet" data-id="${g.id}"><div class="t">${esc(g.title)}</div><div class="s">${[g.by ? 'by ' + fmtShort(g.by) : '', esc(g.why || '')].filter(Boolean).join(' · ')}</div></button></div>`).join('')}</div>` : '<div class="empty">Add something you want to work toward.</div>'}</section></div>`;
 }
 
@@ -2147,6 +2930,7 @@ function meView() {
   <div class="grid">
     ${syncCard()}
     ${aiCard()}
+    ${learnCard()}
     <section class="card span-6"><div class="card-h"><h3>You</h3></div><div class="form"><label>Name for greetings<input class="inp" data-on="setStr" data-v="name" value="${esc(st.name)}"></label>
       <div><div style="font-weight:600;font-size:15px;margin-bottom:6px">Language</div>${chipRadio('lang', [['en', 'English'], ['fr', 'Français']], st.lang || 'en')}</div>
       <div><div style="font-weight:600;font-size:15px;margin-bottom:6px">Look</div>${chipRadio('theme', [['auto', 'Match my Mac'], ['light', 'Light'], ['dark', 'Dark']], st.theme)}</div>
@@ -2155,6 +2939,8 @@ function meView() {
     <section class="card span-6"><div class="card-h"><h3>Reminders</h3></div>
       <div class="notice" style="margin-bottom:12px">${perm === 'granted' ? 'Notifications are on. They appear while Glow is open (it can be minimized).' : perm === 'denied' ? 'Notifications are blocked. On your Mac: System Settings, Notifications, Glow dashboard, turn on Allow notifications.' : perm === 'unsupported' ? 'This browser cannot show notifications. Add Glow to your Dock from Safari to get them.' : 'Turn on notifications so Glow can remind you about meds and bedtime.'}
       <div class="row" style="margin-top:8px">${perm === 'default' ? '<button class="btn primary sm" data-act="askNotif">Turn on notifications</button>' : ''}${perm === 'granted' ? '<button class="btn sm" data-act="testNotif">Send a test</button>' : ''}</div></div>
+      ${isIOS() ? `<div class="notice" style="margin-bottom:12px">${L("On iPhone, Glow can only remind you while it's open. For reminders that always arrive, add them to your Calendar.", "Sur iPhone, Glow ne peut te rappeler que lorsqu'il est ouvert. Pour des rappels fiables, ajoute-les à ton Calendrier.")}</div>` : ''}
+      <button class="btn sm" style="margin-bottom:10px" data-act="remindersIcs">${icon('cal')}${L('Add meds and bedtime reminders to my Calendar', 'Ajouter les rappels à mon Calendrier')}</button>
       <div class="form">${sw('medsReminders', 'Meds reminder')}<div class="two">${time('medsFirst', 'First reminder')}${num('medsRepeat', 'Then every (min)', 5, 5)}</div>
       ${sw('bedReminder', 'Bedtime nudge')}<div class="two">${time('bedtime', 'Bedtime')}${num('bedNudge', 'Nudge (min before)', 5, 0)}</div>
       ${sw('waterReminders', 'Water reminders (10:00 to 20:00)')}${num('waterEvery', 'Water reminder every (min)', 15, 30)}</div></section>
@@ -2164,7 +2950,7 @@ function meView() {
       <div class="two">${num('workoutPerWeek', 'Workouts per week')}${num('workoutMin', 'Workout length (min)', 15, 5)}</div>
       <div class="two">${num('mealPerWeek', 'Meal preps per week')}${num('mealMin', 'Meal prep length (min)', 15, 5)}</div>
       <div class="two">${num('readDefault', 'Quick reading log (min)', 5, 5)}${num('studyDefault', 'Quick study log (min)', 5, 5)}</div>
-      <div class="two">${num('catsTarget', 'CATS hours per week', 1, 0)}${num('socialNudgeDays', 'Nudge if no outing for (days)', 1, 1)}</div>
+      <div class="two">${num('jobTarget', `${jobName()} hours per week`, 1, 0)}${num('socialNudgeDays', 'Nudge if no outing for (days)', 1, 1)}</div>
       <div class="two">${num('focusWork', 'Focus timer (min)', 5, 5)}${num('focusBreak', 'Break (min)', 1, 1)}</div></div></section>
     <section class="card span-6"><div class="card-h"><h3>Check-in questions</h3></div><p class="muted" style="margin-top:0">Switch off anything you don't want to answer.</p><div class="form">
       ${['mood', 'energy', 'stress', 'focus', 'note', 'tags'].map(f => `<label class="toggle">${{ mood: 'Mood', energy: 'Energy', stress: 'Stress', focus: 'Focus (morning)', note: '"How was today?" (evening)', tags: 'Tags' }[f]}<input type="checkbox" class="sw" data-on="setField" data-v="${f}"${st.fields[f] ? ' checked' : ''}></label>`).join('')}</div></section>
@@ -2181,7 +2967,7 @@ function welcomeView() {
   return `<div class="welcome"><div class="logo" style="width:72px;height:72px;border-radius:22px;margin-bottom:20px">${icon('spark')}</div>
     <h1>Welcome to Glow</h1><p style="font-size:19px" class="muted">Your day, your habits, your work, in one calm place. Three quick things and you're in.</p>
     <section class="card" style="margin-top:22px"><div class="kick">1 · Your name</div><input class="inp" id="wName" style="margin-top:10px" placeholder="What should Glow call you?" value="${esc(S.settings.name)}"></section>
-    <section class="card" style="margin-top:16px"><div class="kick">2 · Your starter file (optional)</div><p class="muted">If Claude gave you a file called <b>glow-starter.json</b>, choose it here. It loads your friends, countdowns and CATS tasks.</p>
+    <section class="card" style="margin-top:16px"><div class="kick">2 · Your starter file (optional)</div><p class="muted">If Claude gave you a file called <b>glow-starter.json</b>, choose it here. It loads your friends, countdowns and work tasks.</p>
       <label class="btn">${icon('up')}Choose starter file<input type="file" accept=".json,application/json" class="sr" data-on="starter"></label> <span id="wStarter" class="muted">${S.settings.starterLoaded ? 'Loaded.' : ''}</span></section>
     <section class="card" style="margin-top:16px"><div class="kick">3 · Reminders</div><p class="muted">Glow can remind you about meds and bedtime. Your Mac will ask you to allow it.</p>
       <button class="btn" data-act="askNotif">${icon('bell')}Turn on reminders</button> <span class="muted" id="wNotif">${typeof Notification !== 'undefined' && Notification.permission === 'granted' ? 'On.' : ''}</span></section>
@@ -2213,7 +2999,7 @@ function weekDashView() {
   const sl = past.filter(k => S.days[k]?.sleep?.bed), bedN = sl.filter(k => bedOnTime(S.days[k].sleep)).length;
   const durs = past.map(k => sleepDur(S.days[k]?.sleep)).filter(x => x != null), avgSleep = durs.length ? durs.reduce((a, b) => a + b, 0) / durs.length : null;
   const sc = past.map(k => S.days[k]?.screen).filter(x => x != null), avgScreen = sc.length ? sc.reduce((a, b) => a + b, 0) / sc.length : null;
-  const { worked, planned } = catsWeek(keys), tg = st.catsTarget, srcH = sumMin('work', keys, 'SRC') / 60;
+  const { worked, planned } = catsWeek(keys), tg = st.jobTarget, srcH = sumMin('work', keys, 'club') / 60;
   const nDays = past.length || 7;
   const habit = (label, val, max, txt) => `<div class="prog"><div class="between"><span>${label}</span><b style="font-size:15px">${txt}</b></div>${max ? `<div class="bar"><i style="width:${clamp(val / max * 100, 0, 100)}%"></i></div>` : ''}</div>`;
   // mood chart: morning vs evening per day
@@ -2233,9 +3019,9 @@ function weekDashView() {
       ${habit('Meds taken', medsN, nDays, `${medsN} of ${nDays} days`)}${habit('Water goal', waterN, nDays, `${waterN} of ${nDays} days`)}
       ${habit('Reading · study', 0, 0, `${fmtDur(rd)} · ${fmtDur(sd)}`)}${habit('Friends outings', 0, 0, String(ou))}</section>
     <section class="card span-4"><div class="card-h"><h3>Work</h3><button class="btn sm" data-act="workSheet">${icon('plus')}Log hours</button></div>
-      <div class="big">${fmtH(worked)} h <small>CATS of ${tg}</small></div>
+      <div class="big">${fmtH(worked)} h <small>${esc(jobName())} of ${tg}</small></div>
       <div class="bar" style="position:relative;margin:12px 0 8px"><i style="position:absolute;width:${clamp(planned / tg * 100, 0, 100)}%;opacity:.35"></i><i style="position:relative;width:${clamp(worked / tg * 100, 0, 100)}%"></i></div>
-      <div class="muted" style="font-size:15px">Planned ${fmtH(planned)} h${srcH ? ` · SRC ${fmtH(srcH)} h` : ''}</div>
+      <div class="muted" style="font-size:15px">Planned ${fmtH(planned)} h${srcH ? ` · ${esc(clubName())} ${fmtH(srcH)} h` : ''}</div>
       <div class="sec-t">Due this week · ${dueOpen.length}</div>${dueOpen.length ? `<div class="list">${dueOpen.slice(0, 5).map(taskRow).join('')}</div>${dueOpen.length > 5 ? `<button class="btn sm" data-act="go" data-v="work">See all ${dueOpen.length}</button>` : ''}` : '<div class="empty">Nothing due.</div>'}</section>
     <section class="card span-4"><div class="card-h"><h3>Sleep and screen</h3></div>
       <div class="row" style="gap:26px"><div><div class="big">${avgSleep != null ? fmtDur(Math.round(avgSleep)) : '–'}</div><div class="muted" style="font-size:14px">average sleep</div></div>
@@ -2255,11 +3041,11 @@ function dayView(k) {
 }
 
 /* ---------- shell ---------- */
-const NAV = [['today', 'Today', 'sun'], ['weekdash', 'My week', 'cal'], ['work', 'Work', 'brief'], ['school', 'School', 'cap'], ['notes', 'Notes', 'pencil'], ['goals', 'Goals', 'target'], ['books', 'Books', 'books'], ['friends', 'Friends', 'users'], ['me', 'Me', 'user']];
-const VIEWS = { today: todayView, evening: eveningView, week: weekView, weekdash: weekDashView, work: workView, school: schoolView, notes: notesView, goals: goalsView, books: booksView, friends: friendsView, me: meView };
+const NAV = [['today', 'Today', 'sun'], ['weekdash', 'My week', 'cal'], ['work', 'Work', 'brief'], ['projects', 'Projects', 'flag'], ['school', 'School', 'cap'], ['study', 'Study', 'clock'], ['notes', 'Notes', 'pencil'], ['goals', 'Goals', 'target'], ['books', 'Books', 'books'], ['friends', 'Friends', 'users'], ['me', 'Me', 'user']];
+const VIEWS = { today: todayView, evening: eveningView, week: weekView, weekdash: weekDashView, work: workView, projects: projectsView, study: studyView, school: schoolView, notes: notesView, goals: goalsView, books: booksView, friends: friendsView, me: meView };
 function shell() {
   document.body.innerHTML = `<div class="bg"></div><div class="app"><nav class="side" aria-label="Sections"><div class="brand"><div class="logo">${icon('spark')}</div><div><b>Glow</b><span>dashboard</span></div></div>
-    <div class="nav">${NAV.map(([id, n, ic]) => `<button data-act="go" data-v="${id}"><span class="ic">${icon(ic)}</span>${n}</button>`).join('')}</div>
+    <button class="btn" style="margin:0 6px 12px;justify-content:flex-start" data-act="search">${icon('search')}<span>${L('Search', 'Rechercher')}</span><span class="muted" style="margin-left:auto;font-size:13px">⌘K</span></button><div class="nav">${NAV.map(([id, n, ic]) => `<button data-act="go" data-v="${id}"><span class="ic">${icon(ic)}</span>${n}</button>`).join('')}</div>
     <div class="side-foot" id="savedFoot"><span class="dot"></span>Saved on this device</div></nav>
     <main id="main" tabindex="-1"></main></div>
     <nav class="tabbar" aria-label="Sections"><button data-act="go" data-v="today">${icon('sun')}Today</button><button data-act="go" data-v="weekdash">${icon('cal')}Week</button>
@@ -2279,7 +3065,7 @@ function render() {
   const w2 = $('#wkScroll'); if (w2) w2.scrollTop = keep.wk ?? Math.max(0, (8 - H0) * 48);
   if (w2 && $('.wk-top')) $('.wk-top').style.paddingRight = (w2.offsetWidth - w2.clientWidth) + 'px';
 }
-function go(v) { view = v; weekOffset = (v === 'week' || v === 'weekdash') ? weekOffset : 0; render(); window.scrollTo(0, 0); $('#main')?.focus({ preventScroll: true }); }
+function go(v) { arranging = false; if (v !== 'projects') openProject = null; view = v; weekOffset = (v === 'week' || v === 'weekdash') ? weekOffset : 0; render(); window.scrollTo(0, 0); $('#main')?.focus({ preventScroll: true }); }
 
 /* ---------- actions ---------- */
 function takeMeds() {
@@ -2315,7 +3101,7 @@ const A = {
   pm: el => pmAction(el.dataset.v),
   again: el => { closeSheet(true); applyParsed(parseQuick(el.dataset.v), el.dataset.v); },
   eventSheet: el => { const id = el.dataset.id; if (id === S.settings.srcMeetingId && !id) return; id ? eventSheet(id, { occ: el.dataset.occ }) : eventSheet(null, { date: el.dataset.date, start: el.dataset.start, cat: el.dataset.v || undefined }); },
-  taskSheet: el => { const v = el.dataset.v; el.dataset.id ? taskSheet(el.dataset.id) : taskSheet(null, v === 'incubator' ? { job: 'CATS', cat: 'cats', project: 'Project Incubator' } : v === 'school' ? { cat: 'school' } : v ? { job: v } : {}); },
+  taskSheet: el => { const v = el.dataset.v; el.dataset.id ? taskSheet(el.dataset.id) : taskSheet(null, v === 'school' ? { cat: 'school' } : v ? { job: v } : {}); },
   countdownSheet: el => countdownSheet(el.dataset.id),
   workSheet: () => workSheet(), sleepSheet: () => sleepSheet(), screenSheet: () => screenSheet(), outingSheet: () => outingSheet(),
   reachSheet: el => reachSheet(el.dataset.v), reachOne: el => { closeSheet(true); reachSheet(el.dataset.v); },
@@ -2333,7 +3119,7 @@ const A = {
   workFilter: el => { workFilter = el.dataset.v; render(); }, toggleDone: () => { showDone = !showDone; render(); },
   notesTab: el => { notesTab = el.dataset.v; render(); },
   weekNav: el => { const v = +el.dataset.v; weekOffset = v === 0 ? 0 : weekOffset + v; render(); },
-  srcSet: () => eventSheet(null, { title: 'SRC meeting', cat: 'src', repeat: 'biweekly', date: todayKey(), start: '18:00', onCreate: e => { S.settings.srcMeetingId = e.id; } }),
+  srcSet: () => eventSheet(null, { title: `${clubName()} meeting`, cat: 'club', repeat: 'biweekly', date: todayKey(), start: '18:00', onCreate: e => { S.settings.srcMeetingId = e.id; } }),
   moreMenu: () => openSheet(`${sheetHead('More')}<div class="tiles">${NAV.slice(3).map(([id, n, ic]) => `<button class="tile" data-act="moreGo" data-v="${id}"><span class="ti" style="background:var(--grad-text)">${icon(ic)}</span>${n}</button>`).join('')}<button class="tile" data-act="moreGo" data-v="evening"><span class="ti" style="background:var(--grad-text)">${icon('moon')}</span>Evening check-in</button></div>`),
   moreGo: el => { closeSheet(true); go(el.dataset.v); },
   addFriend: () => { openSheet(`${sheetHead('Add a friend')}<form class="form"><input class="inp" name="n" autofocus placeholder="Name"><div class="form-foot"><span></span><button class="btn primary">Add</button></div></form>`); $('#ov form').onsubmit = ev => { ev.preventDefault(); const n = ev.target.n.value.trim(); closeSheet(true); if (n) change(`${n} added`, () => S.friends.push({ id: uid(), name: n, last: '', dueDay: 1 + (S.friends.length * 3) % 28 })); }; },
@@ -2346,6 +3132,38 @@ const A = {
   backup: () => downloadBackup(),
   eraseAll: () => ask('Erase everything?', 'This deletes all your data on this device. Make a backup first if you might want it back.', 'Erase everything', () => { localStorage.removeItem(KEY); S = DEFAULT_STATE(); save(); go('today'); }),
   syncSetup: () => syncSheet(),
+  unlearnAlias: el => change('Shortcut forgotten', () => { delete L_().alias[el.dataset.v]; }),
+  unlearnWord: el => change('Forgotten', () => { delete L_().cats[el.dataset.v]; }),
+  unlearnMins: el => change('Forgotten', () => { delete L_().mins[el.dataset.v]; }),
+  learnReset: () => ask('Forget everything Glow learned?', 'Your shortcuts, word categories and usual task lengths are erased. Your tasks and events stay.', 'Forget', () => change('Glow starts learning fresh', () => { S.settings.learn = { on: L_().on, cats: {}, mins: {}, alias: {} }; })),
+  pomoStart: () => pomoStart(), pomoPause: () => pomoPause(), pomoReset: () => pomoReset(), pomoSkip: () => pomoSkip(), pomoSettings: () => pomoSettingsSheet(),
+  pomoPhase: el => { const p = pomo(); if (p.running) { toast(L('Pause or skip first.', "Mets en pause ou passe d'abord.")); return; } p.phase = el.dataset.v; p.left = 0; save(); render(); },
+  pomoNoise: () => { toggleNoise(!noiseNode); render(); },
+  pomoFull: () => { document.body.classList.toggle('focusmode'); if (document.body.classList.contains('focusmode')) toast(L('Full focus. Press Esc or the button again to come back.', 'Plein écran. Appuie sur Échap ou le bouton pour revenir.')); },
+  pomoSubj: el => { const p = pomo(); p.subject = p.subject === el.dataset.v ? '' : el.dataset.v; save(); render(); },
+  pomoSubjNew: () => { openSheet(`${sheetHead(L('New subject', 'Nouveau sujet'))}<form class="form"><input class="inp" name="s" autofocus placeholder="${esc(L('e.g. Consumer Behaviour', 'ex. Comportement du consommateur'))}"><div class="form-foot"><span></span><button class="btn primary">${L('Use it', 'Utiliser')}</button></div></form>`); $('#ov form').onsubmit = ev => { ev.preventDefault(); const v = ev.target.s.value.trim(); closeSheet(true); if (v) { pomo().subject = v; save(); render(); } }; },
+  pomoTask: el => { const p = pomo(), t = S.tasks.find(x => x.id === el.dataset.id); if (p.taskId === el.dataset.id) p.taskId = ''; else { p.taskId = el.dataset.id; if (t?.project) p.subject = t.project; } save(); render(); },
+  pomoStep: () => { const t = S.tasks.find(x => x.id === pomo().taskId), s = t && nextStep(t); if (!s) return; change(L('Step done. Nice!', 'Étape faite. Bravo!'), () => { s.done = true; if (!nextStep(t)) { t.status = 'done'; t.doneAt = todayKey(); } }); },
+  parkDel: el => { const d = day(); d.parked = (d.parked || []).filter((_, i) => i !== +el.dataset.v); save(); render(); },
+  parkTask: el => { const d = day(), txt = (d.parked || [])[+el.dataset.v]; if (!txt) return; change(L(`Added to-do: ${txt}`, `À faire ajouté : ${txt}`), () => { S.tasks.push({ id: uid(), title: txt, job: '', cat: guessCat(txt), assigned: todayKey(), deadline: '', estH: '', status: 'todo', notes: '', project: '', steps: [] }); d.parked = d.parked.filter((_, i) => i !== +el.dataset.v); }); },
+  projOpen: el => { openProject = el.dataset.id; render(); window.scrollTo(0, 0); }, projBack: () => { openProject = null; render(); },
+  projNew: () => projectSheet(), projEdit: el => projectSheet(el.dataset.id),
+  projMove: el => { const t = S.tasks.find(x => x.id === el.dataset.id); change('', () => { t.status = el.dataset.v; t.doneAt = el.dataset.v === 'done' ? todayKey() : ''; }); },
+  projFocus: el => { const t = S.tasks.find(x => x.id === el.dataset.id), p = pomo(); p.taskId = t.id; p.subject = t.project || ''; save(); go('study'); },
+  projPlan: el => { const p = S.projects.find(x => x.id === el.dataset.id); const open = projTasks(p).filter(t => t.status !== 'done'); if (!open.length) { toast(L('No open tasks in this project.', 'Aucune tâche ouverte dans ce projet.')); return; } planSheet('', open.slice(0, 5).map(t => ({ title: t.title, min: +t.estH ? Math.round(+t.estH * 60) : guessMinutes(t.title), cat: t.cat, existing: t.id }))); },
+  backlog: () => backlogSheet(), sameYesterday: () => sameAsYesterday(),
+  simpleToggle: () => { S.ui.simple = !S.ui.simple; save(); render(); },
+  search: () => searchSheet(), srchGo: el => searchGo(el.dataset.kind, el.dataset.id),
+  backupLater: () => { S.ui.backupSnooze = Date.now() + 3 * 864e5; save(); render(); },
+  remindersIcs: () => remindersICS(), studyPlan: () => studyPlan(),
+  arrange: () => { arranging = !arranging; render(); },
+  arrMove: el => moveCard(el.dataset.id, +el.dataset.v),
+  arrSize: el => { const id = el.dataset.id, cur = S.ui.sizes?.[id] || +($(`[data-card="${id}"]`)?.className.match(/span-(\d+)/)?.[1] || 4); const idx = SIZES.findIndex(s => s[1] === cur); (S.ui.sizes ||= {})[id] = SIZES[(idx + 1) % SIZES.length][1]; save(); render(); },
+  arrHide: el => { S.ui.hidden = [...new Set([...(S.ui.hidden || []), el.dataset.id])]; save(); render(); toast(L('Card hidden. Bring it back in Customize.', 'Carte cachée. Remets-la dans Personnaliser.')); },
+  projOpenGo: el => { openProject = el.dataset.id; view = 'projects'; render(); window.scrollTo(0, 0); },
+  planSkip: () => change('', () => { day().planAsked = true; }, { noUndo: true }),
+  planPick: el => { const id = el.dataset.id, i = planPicked.indexOf(id); if (i < 0) planPicked.push(id); else planPicked.splice(i, 1); el.classList.toggle('on', i < 0); el.setAttribute('aria-pressed', i < 0); },
+  planDay: () => { const d = day(); if (d.planAsked) { d.planAsked = false; save(); render(); } setTimeout(() => { const i = $('#planIn'); if (i) { i.scrollIntoView({ block: 'center', behavior: 'smooth' }); i.focus(); } }, 50); },
   aiTest: () => aiTest(), aiOff: () => ask('Remove the AI key?', 'AI features turn off on this device. You can add a key again any time.', 'Remove', () => { localStorage.removeItem(AI_KEY); render(); }),
   aiDay: el => aiDay(el), syllabus: () => syllabusSheet(), icsImport: () => { closeSheet(true); icsSheet(); },
   stepDone: () => { const t = S.tasks.find(x => x.id === S.ui.timer?.taskId); const s = t && nextStep(t); change(s ? 'Step done. Nice!' : '', () => { if (s) s.done = true; if (t && !nextStep(t)) { t.status = 'done'; t.doneAt = todayKey(); } S.ui.timer = null; }); },
@@ -2368,12 +3186,14 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('submit', e => {
   const f = e.target; if (f.dataset.actSubmit !== 'quick') return;
-  e.preventDefault(); const inp = $('#qaIn'), v = inp.value; if (!v.trim()) return;
+  e.preventDefault(); const inp = $('#qaIn'), v = expandAliases(inp.value); if (!v.trim()) return;
+  const list = extractTasks(v);
+  if (list.length >= 2 || (list.length === 1 && !safeParse(v)?.kind?.match(/event|log|water|meds|screen|reached/))) { inp.value = ''; $('#qaHint').textContent = ''; rememberTyped(v); planSheet(v); return; }
   const p = safeParse(v); if (!p) { toast("Sorry, I didn't get that. Try the + menu."); return; }
   inp.value = ''; $('#qaHint').textContent = ''; rememberTyped(v); applyParsed(p, v);
 });
 const ON = {
-  quickHint: el => { const p = safeParse(el.value); $('#qaHint').innerHTML = p ? `${esc(p.desc)} <button type="button" class="link" style="min-height:32px;font-size:14px;margin-left:8px" data-act="saveQuick">Save as a quick button</button>` : ''; },
+  quickHint: el => { const val = expandAliases(el.value); const list = extractTasks(val); if (list.length >= 2) { $('#qaHint').textContent = L(`${list.length} things to work on: ${list.join(' · ')}. Press Add to plan your day.`, `${list.length} choses à faire : ${list.join(' · ')}. Touche Ajouter pour planifier ta journée.`); return; } const p = safeParse(val); $('#qaHint').innerHTML = p ? `${esc(p.desc)} <button type="button" class="link" style="min-height:32px;font-size:14px;margin-left:8px" data-act="saveQuick">Save as a quick button</button>` : ''; },
   sleepEdit: () => { const b = $('#mBed').value, w = $('#mWake').value; if (!b || !w) return; const du = sleepDur({ bed: b, wake: w }), late = bedAdj(b) - bedAdj(S.settings.bedtime); day().sleep = { bed: b, wake: w }; save();
     $('#sleepCalc').innerHTML = `<b>${fmtDur(du)} of sleep</b><div class="muted">${late > 0 ? `${fmtDur(late)} after your ${fmt12(S.settings.bedtime)} goal` : late < 0 ? `${fmtDur(-late)} before your ${fmt12(S.settings.bedtime)} goal` : `Right on your ${fmt12(S.settings.bedtime)} goal`}</div>`; },
   evNote: el => { (day().evening ||= {}).note = el.value; save(); },
@@ -2382,6 +3202,9 @@ const ON = {
   setNum: el => { if (el.value === '' || isNaN(+el.value)) return; S.settings[el.dataset.v] = +el.value; save(); },
   setStr: el => { S.settings[el.dataset.v] = el.value; save(); },
   setBool: el => { S.settings[el.dataset.v] = el.checked; save(); },
+  pomoGoal: el => { pomo().goal = el.value; save(); },
+  projNotes: el => { const p = S.projects.find(x => x.id === el.dataset.id); if (p) { p.notes = el.value; save(); } },
+  learnOn: el => { L_().on = el.checked; save(); },
   setField: el => { S.settings.fields[el.dataset.v] = el.checked; save(); },
   catColor: el => { S.settings.cats[+el.dataset.v].color = el.value; save(); },
   catName: el => { if (el.value.trim()) { S.settings.cats[+el.dataset.v].name = el.value.trim(); save(); } },
@@ -2394,9 +3217,9 @@ const ON = {
     loadStarter(data);
   })
 };
-document.addEventListener('input', e => { const el = e.target.closest('[data-on]'); if (!el) return; const k = el.dataset.on; if (['quickHint', 'evNote', 'blur', 'sleepEdit'].includes(k)) ON[k]?.(el); });
+document.addEventListener('input', e => { const el = e.target.closest('[data-on]'); if (!el) return; const k = el.dataset.on; if (['quickHint', 'evNote', 'blur', 'sleepEdit', 'pomoGoal', 'projNotes'].includes(k)) ON[k]?.(el); });
 document.addEventListener('change', e => {
-  const el = e.target.closest('[data-on]'); if (el && !['quickHint', 'evNote', 'blur'].includes(el.dataset.on)) ON[el.dataset.on]?.(el);
+  const el = e.target.closest('[data-on]'); if (el && !['quickHint', 'evNote', 'blur', 'pomoGoal', 'projNotes'].includes(el.dataset.on)) ON[el.dataset.on]?.(el);
   if (e.target.type === 'radio' && $('#main').contains(e.target) && (e.target.name === 'theme' || e.target.name === 'preset')) { S.settings[e.target.name] = e.target.value; save(); render(); }
   if (e.target.type === 'radio' && $('#main').contains(e.target) && e.target.name === 'lang') { S.settings.lang = e.target.value; save(); applyLangDates(); shell(); render(); toast(isFR() ? 'Glow est maintenant en français' : 'Glow is now in English'); }
 });
@@ -2414,15 +3237,18 @@ function downloadBackup() {
 }
 function loadStarter(data) {
   const st = S.settings; const typedName = ($('#wName')?.value || '').trim(); if (typedName) st.name = typedName;
+  const known = new Set(st.cats.map(c => c.id)), unknown = [...new Set([...(data.tasks || []), ...(data.countdowns || [])].map(x => x.cat).filter(c => c && !known.has(c)))];
+  if (unknown.length) { migrateLoose(data, unknown[0], unknown[1] || '\u0000'); if (!data.catNames) data.catNames = { job: unknown[0].toUpperCase(), ...(unknown[1] ? { club: unknown[1].toUpperCase() } : {}) }; }
   change('Starter file loaded', () => {
     if (data.name && !st.name) st.name = data.name;
+    for (const [id, nm] of Object.entries(data.catNames || {})) { const c = st.cats.find(x => x.id === id); if (c && nm) c.name = nm; }
     if (data.settings) Object.assign(st, data.settings);
     const have = (list, x, key) => list.some(y => y[key].toLowerCase() === x[key].toLowerCase());
     (data.friends || []).forEach((n, i) => { const f = typeof n === 'string' ? { name: n } : n; if (!have(S.friends, f, 'name')) S.friends.push({ id: uid(), name: f.name, last: f.last || '', dueDay: f.dueDay || 1 + Math.round(i * 27 / Math.max(1, (data.friends.length - 1)))}); });
     (data.countdowns || []).forEach(c => { if (!have(S.countdowns, c, 'title')) S.countdowns.push({ id: uid(), endDate: '', cat: 'personal', ...c }); });
     (data.tasks || []).forEach(t => { if (!have(S.tasks, t, 'title')) S.tasks.push({ id: uid(), job: '', cat: 'personal', assigned: '', deadline: '', estH: '', status: 'todo', notes: '', project: '', ...t }); });
     (data.events || []).forEach(e => { if (!S.events.some(x => x.title === e.title && x.date === e.date)) S.events.push({ id: uid(), endDate: '', repeat: '', notes: '', ...e }); });
-    st.starterLoaded = true;
+    st.starterLoaded = true; seedLearning(true);
   });
   const w = $('#wStarter'); if (w) w.textContent = 'Loaded.';
   const n = $('#wName'); if (n && !n.value) n.value = st.name;
@@ -2474,6 +3300,8 @@ setInterval(() => { const t = $('#timerText'); if (t) t.textContent = timerLeft(
 
 /* ---------- start ---------- */
 load();
+seedLearning();
+ensureProjects();
 applyLangDates();
 if (!Array.isArray(S.quick)) { S.quick = DEFAULT_QUICK(); }
 lastSnap = snapshot();
@@ -2481,7 +3309,7 @@ shell();
 if (!S.ui.welcomed && (S.settings.starterLoaded || S.logs.length || Object.keys(S.days).length)) S.ui.welcomed = true;
 render();
 setInterval(tick, 20e3); setTimeout(tick, 3000);
-syncFoot(); setTimeout(() => syncNow(), 1200); setInterval(() => { syncNow(); }, 120e3);
+syncFoot(); setTimeout(() => syncNow(), 1200); setTimeout(autoICS, 5000); setInterval(() => { syncNow(); }, 120e3);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { tick(); softRender(); syncNow(); } });
 let lastNarrow = isNarrow(); addEventListener('resize', () => { if (isNarrow() !== lastNarrow) { lastNarrow = isNarrow(); render(); } });
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').then(r => { swReg = r; }).catch(() => {});
