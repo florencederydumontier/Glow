@@ -440,6 +440,20 @@ section.card{scroll-margin-top:16px}
 .card.flash{box-shadow:0 0 0 3px rgba(177,75,255,.55),var(--shadow);transition:box-shadow .3s}
 .kbd-list{display:flex;flex-direction:column;gap:8px}
 kbd{font-family:inherit;font-size:13px;font-weight:700;padding:3px 9px;border-radius:8px;background:var(--pill);border:1px solid var(--pill-b);box-shadow:0 2px 0 var(--pill-b);min-width:28px;text-align:center}
+.review-card{border:2px solid rgba(177,75,255,.35)}
+.rv-steps{display:flex;gap:6px;margin:-6px 0 16px}.rv-steps span{flex:1;font-size:12px;font-weight:700;color:var(--muted);padding-top:8px;border-top:4px solid var(--line)}.rv-steps span.on{color:var(--link);border-top-color:#b14bff}
+.rv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:10px}
+.rv-stat{padding:12px;border-radius:16px;background:var(--pill);border:1px solid var(--pill-b);display:flex;flex-direction:column;gap:2px}
+.rv-stat b{font-size:24px;font-weight:800;letter-spacing:-.01em}.rv-stat span{font-size:13px;color:var(--muted)}
+.rv-stat.ok{border-color:rgba(43,179,192,.55);background:rgba(43,179,192,.1)}
+.rv-nav{justify-content:space-between;margin-top:18px}
+.rv-task{flex-wrap:wrap}.rv-task .grow{display:flex;flex-direction:column;min-width:180px}.rv-task .s{font-size:13px;color:var(--muted)}
+#rvFeel .chip.on,#csH .chip.on,.cs-slot .chip.on,#cxDays .chip.on{background:var(--grad-text);color:#fff;border-color:transparent}
+.cs-slot{padding:10px;border-radius:14px;background:var(--pill);border:1px solid var(--pill-b);margin-bottom:8px}
+.course-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.course{padding:14px;border-radius:18px;background:var(--pill);border:1px solid var(--pill-b);border-left:5px solid #7c5cff}
+input[type=date].inp,input[type=time].inp{min-width:0;max-width:100%}
+.form .two>label{min-width:0}
 /* ---------- phone helpers ---------- */
 .phone{display:none!important}
 @media (max-width:900px){.phone{display:inline-flex!important}}
@@ -672,7 +686,7 @@ const DEFAULT_SETTINGS = () => ({
 });
 const DEFAULT_STATE = () => ({
   v: 1, created: Date.now(), settings: DEFAULT_SETTINGS(), days: {}, logs: [], events: [], tasks: [],
-  countdowns: [], notes: [], books: [], goals: [], friends: [], recent: [], quick: null, typed: [], deleted: {}, projects: [], rewards: [], redeemed: [],
+  countdowns: [], notes: [], books: [], goals: [], friends: [], recent: [], quick: null, typed: [], deleted: {}, projects: [], rewards: [], redeemed: [], courses: [],
   ui: { hidden: [], order: [], timer: null, welcomed: false }
 });
 const KEY = 'glow-dashboard-data';
@@ -739,14 +753,25 @@ const catName = id => cat(id).name;
 function tint(hex, a) { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; }
 
 /* ---------- change + undo ---------- */
+/* undo history: the last 25 changes of this session, each restorable */
+const UNDO = [];
+function undoTo(entry, quiet) {
+  const i = UNDO.indexOf(entry); if (i < 0) return;
+  const n = UNDO.length - i; const ui = S.ui;
+  S = JSON.parse(entry.before); S.ui = ui; UNDO.splice(i);
+  save(); render();
+  if (!quiet) toast(n > 1 ? L(`Undid ${n} changes`, `${n} changements annulés`) : L(`Undone: ${entry.label}`, `Annulé : ${entry.label}`));
+}
 function change(label, fn, opts = {}) {
   const before = JSON.stringify(S);
+  const entry = { label: label || L('Change', 'Changement'), before, at: Date.now() };
+  if (!opts.noUndo) { UNDO.push(entry); if (UNDO.length > 25) UNDO.shift(); }
   const wsig = typeof wpSig === 'function' ? wpSig() : null, wids = S.events.filter(e => e.auto).map(e => e.id);
   fn();
   if (typeof wpAfterChange === 'function' && !opts.noReplan) wpAfterChange(wsig, wids);
   save();
   if (opts.render !== false) render();
-  if (label) toast(label, opts.noUndo ? null : () => { S = JSON.parse(before); save(); render(); }, opts.extra);
+  if (label) toast(label, opts.noUndo ? null : () => { if (UNDO.includes(entry)) undoTo(entry, true); else { const ui = S.ui; S = JSON.parse(before); S.ui = ui; save(); render(); } }, opts.extra);
   if (typeof wpMsg !== 'undefined' && wpMsg) { const m = wpMsg; wpMsg = ''; setTimeout(() => toast(m), label ? 250 : 0); }
 }
 
@@ -992,7 +1017,7 @@ function applyLangDates() {
    Every record gets a change time (_u) when it changes; deleted records leave a tombstone.
    When online, the app pulls the copy kept in a private GitHub repository, merges record by record
    (newest change wins), saves locally and pushes the result back. Works offline: changes wait. */
-const SYNC_COLS = ['logs', 'events', 'tasks', 'countdowns', 'notes', 'books', 'goals', 'friends', 'quick', 'projects', 'rewards', 'redeemed'];
+const SYNC_COLS = ['logs', 'events', 'tasks', 'countdowns', 'notes', 'books', 'goals', 'friends', 'quick', 'projects', 'rewards', 'redeemed', 'courses'];
 const LOCAL_DAY = new Set(['_t', 'medsLast', 'bedNudged', 'waterLast', 'medsSnooze']);
 const SYNC_KEY = 'glow-sync-settings';
 let SY = null; try { SY = JSON.parse(localStorage.getItem(SYNC_KEY) || 'null'); } catch (e) {}
@@ -1594,14 +1619,14 @@ function morningView() {
 }
 
 const CARDS = [
-  ['evening', 'Evening check-in'], ['meds', 'Meds & check-in'], ['game', 'Quests & level'], ['plan', 'Anything to work on today?'], ['summary', 'Your day in short'], ['timeline', 'Today (calendar)'],
+  ['evening', 'Evening check-in'], ['meds', 'Meds & check-in'], ['game', 'Quests & level'], ['plan', 'Anything to work on today?'], ['review', 'Weekly review'], ['summary', 'Your day in short'], ['timeline', 'Today (calendar)'],
   ['next', 'Do this next'], ['water', 'Water'], ['sleep', 'Sleep'], ['week', 'This week'], ['hours', 'Job hours'],
   ['screen', 'Social media'], ['countdowns', 'Countdowns'], ['logged', 'Logged today']
 ];
 const HABIT_CARDS = ['water', 'sleep', 'week', 'hours', 'screen', 'logged'];
 const isPhone = () => matchMedia('(max-width:900px)').matches;
 const shown = id => !S.ui.hidden.includes(id);
-const DEFAULT_ORDER = ['evening', 'meds', 'game', 'plan', 'summary', 'countdowns', 'timeline', 'next', 'water', 'sleep', 'week', 'hours', 'screen', 'logged'];
+const DEFAULT_ORDER = ['evening', 'meds', 'game', 'plan', 'review', 'summary', 'countdowns', 'timeline', 'next', 'water', 'sleep', 'week', 'hours', 'screen', 'logged'];
 const cardOrder = () => { const o = (S.ui.order || []).filter(id => DEFAULT_ORDER.includes(id)); for (const id of DEFAULT_ORDER) if (!o.includes(id)) { const prev = DEFAULT_ORDER[DEFAULT_ORDER.indexOf(id) - 1], i = o.indexOf(prev); o.splice(i < 0 ? o.length : i + 1, 0, id); } return o; };
 
 function todayView() {
@@ -1615,7 +1640,7 @@ function todayView() {
     ${arranging ? `<div class="notice" style="margin-bottom:16px">${L('Drag a card to move it, or use the arrows. The size button makes a card smaller or bigger. Tap Done arranging when finished.', 'Glisse une carte pour la déplacer, ou utilise les flèches. Le bouton de taille la rend plus petite ou plus grande. Touche Terminé quand tu as fini.')}</div>` : ''}
     ${quickBar()}`);
   if (S.ui.simple) { out.push(`<div class="grid">${backupCard()}${simpleToday()}</div>`); return out.join(''); }
-  const MAKE = { plan: () => !d.planAsked && h >= 4 && h < 21 ? planAskCard() : '', evening: () => (h >= 18 || h < 4) && !d.evening?.done ? eveningPromptCard() : '', meds: medsCard, game: gameCard, summary: summaryCard, countdowns: countdownCard, timeline: timelineCard, next: nextCard,
+  const MAKE = { plan: () => !d.planAsked && h >= 4 && h < 21 ? planAskCard() : '', evening: () => (h >= 18 || h < 4) && !d.evening?.done ? eveningPromptCard() : '', meds: medsCard, game: gameCard, review: reviewCard, summary: summaryCard, countdowns: countdownCard, timeline: timelineCard, next: nextCard,
     water: waterCard, sleep: sleepCard, week: weekCard, hours: catsCard, screen: screenCard, logged: loggedCard };
   const cards = cardOrder().filter(shown).filter(id => !phone || arranging || (ptab === 'habits') === HABIT_CARDS.includes(id)).map(id => decorateCard(id, MAKE[id] ? MAKE[id]() : ''));
   out.push(`<div class="grid" style="grid-auto-flow:row dense">${backupCard()}${cards.join('')}</div>`);
@@ -2558,7 +2583,7 @@ const ROUTINE = ['meal', 'sleep', 'wind', 'read'];
 const isRoutine = e => !!e.auto && ROUTINE.includes(e.kind);
 const notRoutine = e => !isRoutine(e);
 const wkOf = k => ymd(weekStart(parseYmd(k)));
-const KIND_CAT = { meal: 'health', sleep: 'health', wind: 'health', read: 'personal', workout: 'health', mealprep: 'health', job: 'job', task: 'school' };
+const KIND_CAT = { study: 'school', meal: 'health', sleep: 'health', wind: 'health', read: 'personal', workout: 'health', mealprep: 'health', job: 'job', task: 'school' };
 
 function planWeek(wk, inc = WP().inc) {
   const t = todayKey(), nm = nowMin(), st = S.settings, wp = WP();
@@ -2574,7 +2599,7 @@ function planWeek(wk, inc = WP().inc) {
     D[k] = { k, start, end: endDay, busy: evs.map(e => [toMin(e.start) - (isRoutine(e) ? 0 : 10), toMin(e.end) + (isRoutine(e) ? 0 : 10)]), work: 0, task: 0, evs };
   }
   // keep planned blocks that still fit where they are, so a change only moves what it has to
-  const INC_OF = { meal: 'meals', sleep: 'sleep', wind: 'sleep', workout: 'workout', mealprep: 'mealprep', read: 'read', job: 'work', task: 'tasks' };
+  const INC_OF = { study: 'tasks', meal: 'meals', sleep: 'sleep', wind: 'sleep', workout: 'workout', mealprep: 'mealprep', read: 'read', job: 'work', task: 'tasks' };
   const keep = new Set();
   for (const e of S.events.filter(e => removable.has(e.id)).sort((x, y) => (x.date + x.start).localeCompare(y.date + y.start))) {
     const d = D[e.date]; if (!d || !inc[INC_OF[e.kind]]) continue;
@@ -2582,7 +2607,7 @@ function planWeek(wk, inc = WP().inc) {
     const s = toMin(e.start), en = toMin(e.end), buf = ROUTINE.includes(e.kind) ? 0 : 10;
     if (e.kind !== 'sleep' && e.kind !== 'wind' && (s < d.start || en > (e.kind === 'read' ? d.end : d.end) || d.busy.some(([x, y]) => x < en && y > s))) continue;
     keep.add(e.id); d.busy.push([s - buf, en + buf]);
-    if (e.kind === 'job') d.work += en - s; if (e.kind === 'task') d.task += en - s;
+    if (e.kind === 'job') d.work += en - s; if (e.kind === 'task' || e.kind === 'study') d.task += en - s;
   }
   for (const id of keep) removable.delete(id);
   const add = [];
@@ -2663,6 +2688,15 @@ function planWeek(wk, inc = WP().inc) {
   if (inc.tasks) {
     const other = openTasks().filter(x => x.job !== 'job' && ((x.deadline && x.deadline <= horizon) || x.status === 'ip')).sort((a, b) => prio(a) - prio(b));
     fillTasks(other, 'task', 3 * 60, () => true, 9 * 60, endDay - 30, 99 * 60);
+    // study time for each course: weekly goal minus what is studied, kept or already planned
+    for (const c of (S.courses || []).filter(c => c.studyH > 0 && (!c.until || c.until >= t) && (!c.from || c.from <= weekK[6]))) {
+      const have = courseStudyMin(c, weekK) + [...S.events.filter(e => !removable.has(e.id)), ...add].filter(e => e.courseId === c.id && e.kind === 'study' && weekK.includes(e.date)).reduce((a, e) => a + toMin(e.end) - toMin(e.start), 0);
+      let need = c.studyH * 60 - have, n = 0;
+      const order = days.slice().sort((a, b) => (D[a].task - D[b].task) || a.localeCompare(b));
+      for (const k of order) { if (need < 20) break; const d = D[k]; if (d.task + 25 > 3 * 60) continue;
+        const len = Math.min(need, 50, 3 * 60 - d.task); const s = place(d, len, 9 * 60, endDay - 30, 14 * 60); if (s == null) continue;
+        n++; mk(`ap-${k}-st-${c.id}-${n}`, k, s, len, 'study', L(`Study: ${c.name}`, `Étude : ${c.name}`), { courseId: c.id, cat: 'school' }); d.task += len; need -= len; }
+    }
   }
   return { add, remove: [...removable], short };
 }
@@ -2678,7 +2712,7 @@ function wpSig() {
   const wp = S.settings.wplan; if (!wp || !wp.auto || !wp.weeks?.length) return null;
   const t = todayKey(), keys = wp.weeks.flatMap(w => weekKeys(parseYmd(w))).filter(k => k >= t);
   return JSON.stringify([keys.map(k => eventsOn(k).filter(e => !e.allDay && (!e.auto || e.pinned)).map(e => [e.id, e.start, e.end, e.title])),
-    openTasks().map(x => [x.id, x.deadline, x.estH, x.job, (x.steps || []).filter(s => !s.done).length]),
+    openTasks().map(x => [x.id, x.deadline, x.estH, x.job, (x.steps || []).filter(s => !s.done).length]), (S.courses || []).map(c => [c.id, c.studyH, c.until]),
     ['wake', 'bedtime', 'workoutPerWeek', 'workoutMin', 'mealPerWeek', 'mealMin', 'jobTarget', 'readDefault'].map(f => S.settings[f]), wp.inc]);
 }
 let wpMsg = '';
@@ -2706,7 +2740,7 @@ function weekPlanSheet(offset = weekOffset) {
     const p = planWeek(wk, inc), by = {};
     for (const e of p.add) (by[e.date] ||= []).push(e);
     const cnt = k => p.add.filter(e => e.kind === k).length, hrs = k => Math.round(p.add.filter(e => e.kind === k).reduce((a, e) => a + toMin(e.end) - toMin(e.start), 0) / 6) / 10;
-    const sum = [inc.meals && `${cnt('meal')} ${L('meals', 'repas')}`, inc.sleep && `${cnt('sleep') || cnt('wind')} ${L('bedtimes', 'couchers')}`, inc.workout && `${cnt('workout')} ${L(cnt('workout') === 1 ? 'workout' : 'workouts', 'entraînement(s)')}`, inc.mealprep && `${cnt('mealprep')} meal prep`, inc.read && `${cnt('read')} ${L('reading breaks', 'pauses lecture')}`, inc.work && `${hrs('job')} h ${jobName()}`, inc.tasks && `${hrs('task')} h ${L('study and tasks', 'études et tâches')}`].filter(Boolean).join(' · ');
+    const sum = [inc.meals && `${cnt('meal')} ${L('meals', 'repas')}`, inc.sleep && `${cnt('sleep') || cnt('wind')} ${L('bedtimes', 'couchers')}`, inc.workout && `${cnt('workout')} ${L(cnt('workout') === 1 ? 'workout' : 'workouts', 'entraînement(s)')}`, inc.mealprep && `${cnt('mealprep')} meal prep`, inc.read && `${cnt('read')} ${L('reading breaks', 'pauses lecture')}`, inc.work && `${hrs('job')} h ${jobName()}`, inc.tasks && `${Math.round((hrs('task') + hrs('study')) * 10) / 10} h ${L('study and tasks', 'études et tâches')}`].filter(Boolean).join(' · ');
     const warn = [p.short.workout > 0 && L(`No room for ${p.short.workout} more workout${p.short.workout > 1 ? 's' : ''} this week.`, `Pas de place pour ${p.short.workout} entraînement(s) de plus.`), p.short.mealprep > 0 && L(`No room for ${p.short.mealprep} more meal prep.`, `Pas de place pour ${p.short.mealprep} préparation(s) de repas de plus.`), p.short.work > 0.4 && L(`${p.short.work} h of ${jobName()} hours did not fit.`, `${p.short.work} h de ${jobName()} n'ont pas trouvé de place.`)].filter(Boolean);
     $('#wpOut').innerHTML = `<div class="notice" style="margin-bottom:12px"><b>${esc(sum)}</b>${warn.length ? `<div class="muted" style="margin-top:4px">${warn.map(esc).join(' ')}</div>` : ''}</div>
       <div class="wp-days">${weekKeys(parseYmd(wk)).filter(k => k >= todayKey()).map(k => `<div class="wp-day"><div class="wp-dh">${esc(fmtShort(k))}</div>${(by[k] || []).filter(e => e.kind !== 'sleep' && e.kind !== 'wind').sort((a, b) => toMin(a.start) - toMin(b.start)).map(e => `<div class="wp-it"><span class="dot" style="background:${catColor(e.cat)}"></span><b>${fmt12(e.start)}</b><span class="wp-tt">${esc(e.title)}</span></div>`).join('') || `<div class="muted" style="font-size:13px">${L('Nothing new', 'Rien de nouveau')}</div>`}</div>`).join('')}</div>`;
@@ -2731,7 +2765,7 @@ function weekPlanCard(keys) {
   const auto = S.events.filter(e => e.auto && e.wk === wk), cnt = k => auto.filter(e => e.kind === k).length;
   return `<section class="card span-12 wp-card"><div class="between" style="flex-wrap:wrap;gap:12px"><div><h3 style="margin:0">${planned ? L('Your week is planned', 'Ta semaine est planifiée') : L('Plan my week', 'Planifier ma semaine')}</h3>
     <div class="muted" style="font-size:15px;margin-top:4px">${planned ? `${cnt('meal')} ${L('meals', 'repas')} · ${cnt('workout')} ${L('workouts', 'entraînements')} · ${cnt('mealprep')} meal prep · ${Math.round(auto.filter(e => e.kind === 'job' || e.kind === 'task').reduce((a, e) => a + toMin(e.end) - toMin(e.start), 0) / 60)} h ${L('work and study', 'travail et études')}${wp.auto !== false ? L(' · adjusts by itself', ' · s’ajuste seule') : ''}` : L('One tap: meals, sleep, workouts, meal prep, job hours and study, around what is already in your calendar.', 'Un clic : repas, sommeil, entraînements, préparation des repas, heures de travail et études, autour de ton calendrier.')}</div></div>
-    <button class="btn ${planned ? '' : 'primary'}" data-act="planWeek">${icon('cal')}${planned ? L('Redo or change', 'Refaire ou changer') : L('Plan my week', 'Planifier ma semaine')}</button></div></section>`;
+    <span class="row" style="gap:8px"><button class="btn" data-act="calExport">${icon('bell')}${L('Send to Apple Calendar', 'Envoyer au Calendrier')}</button><button class="btn" data-act="reviewStart">${L('Weekly review', 'Bilan')}</button><button class="btn ${planned ? '' : 'primary'}" data-act="planWeek">${icon('cal')}${planned ? L('Redo or change', 'Refaire ou changer') : L('Plan my week', 'Planifier ma semaine')}</button></span></div></section>`;
 }
 const WP_ACTS = { planWeek: () => { closeSheet(true); weekPlanSheet(); } };
 
@@ -2806,6 +2840,7 @@ setInterval(() => {
 /* page */
 function studySubjects() {
   const set = new Set();
+  (S.courses || []).forEach(c => set.add(c.name));
   (S.projects || []).filter(p => p.status !== 'done').forEach(p => set.add(p.name));
   S.tasks.filter(t => t.status !== 'done' && t.project).forEach(t => set.add(t.project));
   S.logs.filter(l => l.pomo && l.subject).slice(-30).forEach(l => set.add(l.subject));
@@ -3207,18 +3242,191 @@ function historyView() {
   };
   const days = keys.map(k => [k, dayBlock(k)]).filter(([, r]) => r.length);
   return `<div class="head"><div><h1>${L('History', 'Historique')}</h1><div class="date">${L('Everything you logged, and where it came from', 'Tout ce que tu as noté, et d’où ça vient')}</div></div>
-    <div class="head-actions"><button class="btn primary" data-act="plusMenu">${icon('plus')}${L('Log something', 'Noter')}</button></div></div>
+    <div class="head-actions"><button class="btn" data-act="undoList">${icon('undo')}${L('Undo history', 'Annulations')}</button><button class="btn primary" data-act="plusMenu">${icon('plus')}${L('Log something', 'Noter')}</button></div></div>
   <div class="chips h-filters" role="group" aria-label="${esc(L('Show', 'Afficher'))}">${HIST_F.map(([id, en, fr]) => `<button class="chip${histFilter === id ? ' on' : ''}" data-act="histF" data-v="${id}" aria-pressed="${histFilter === id}">${L(en, fr)}</button>`).join('')}</div>
   ${histFilter !== 'all' && histFilter !== 'body' ? `<div class="notice" style="margin:12px 0">${L(`This week: <b>${weekCount ? fmtDur(weekTotal) : '0'}</b> in ${plural(weekCount, 'entry').replace('entrys', 'entries')}.`, `Cette semaine : <b>${weekCount ? fmtDur(weekTotal) : '0'}</b> en ${weekCount} entrée(s).`)} ${L('Tap the pencil to change an entry, or the bin to remove it.', 'Touche le crayon pour modifier, ou la poubelle pour supprimer.')}</div>` : ''}
   <div class="stack" style="margin-top:14px">${days.map(([k, rows]) => { const tot = S.logs.filter(l => l.date === k && match(l)).reduce((a, l) => a + (l.min || 0), 0);
     return `<section class="card h-day"><div class="card-h"><h3>${k === t ? L('Today', "Aujourd'hui") : k === prevKey(t) ? L('Yesterday', 'Hier') : esc(fmtLong(k))}</h3>${tot ? `<span class="muted">${fmtDur(tot)}</span>` : ''}</div><div class="list">${rows.map(r => `<div class="li h-row">${r[1]}</div>`).join('')}</div></section>`; }).join('') || `<section class="card"><div class="empty">${L('Nothing logged in this period.', 'Rien de noté pendant cette période.')}</div></section>`}</div>
   ${histDays < 120 ? `<div class="row" style="justify-content:center;margin-top:16px"><button class="btn" data-act="histMore">${L('Show older', 'Voir plus ancien')}</button></div>` : ''}`;
 }
+function undoSheet() {
+  const list = UNDO.slice().reverse();
+  openSheet(`${sheetHead(L('Undo history', 'Historique des annulations'))}<p class="muted" style="margin-top:-6px">${L('Your last changes since you opened Glow. Tap one to go back to just before it.', 'Tes derniers changements depuis l’ouverture de Glow. Touche-en un pour revenir juste avant.')}</p>
+    <div class="list">${list.map((e, i) => `<button class="li h-row" style="width:100%;text-align:left;min-height:52px" data-undo="${UNDO.length - 1 - i}"><span class="h-ic">${icon('undo')}</span><span class="grow"><span class="t">${esc(e.label)}</span><span class="s">${agoTxt(e.at)}${i ? ' · ' + L(`also undoes ${i} later change${i > 1 ? 's' : ''}`, `annule aussi ${i} changement(s) après`) : ''}</span></span></button>`).join('') || `<div class="empty">${L('Nothing to undo yet.', 'Rien à annuler pour le moment.')}</div>`}</div>`);
+  $('#ov .list')?.addEventListener('click', ev => { const b = ev.target.closest('[data-undo]'); if (!b) return; const e = UNDO[+b.dataset.undo]; closeSheet(true); undoTo(e); });
+}
+document.addEventListener('keydown', e => {
+  if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== 'z' || e.shiftKey || $('#ov')) return;
+  const a = document.activeElement; if (a && (/INPUT|TEXTAREA|SELECT/.test(a.tagName) || a.isContentEditable)) return;
+  if (UNDO.length) { e.preventDefault(); undoTo(UNDO[UNDO.length - 1]); }
+});
 const LOG_ACTS = {
+  undoList: () => { closeSheet(true); undoSheet(); },
   logEdit: el => { const l = S.logs.find(x => x.id === el.dataset.id); if (l) logSheet(l.type, l.id); },
   histF: el => { histFilter = el.dataset.v; render(); },
   histMore: () => { histDays += 30; render(); },
   logType: el => logSheet(el.dataset.v)
+};
+
+/* ---------- Weekly review: 4 short steps on Sunday (or Monday for the week before).
+   1 your week in numbers and wins, 2 two lines of reflection, 3 loose ends, 4 next week + plan it. */
+let revStep = 0;
+function reviewWeek() {
+  const t = parseYmd(todayKey()), dow = t.getDay(), thisWk = ymd(weekStart(t)), lastWk = ymd(addDays(weekStart(t), -7));
+  if ((dow === 1 || dow === 2) && !S.days[lastWk]?.review?.on) return lastWk;
+  return thisWk;
+}
+const reviewDone = wk => !!S.days[wk]?.review?.on;
+function reviewCard() {
+  const dow = new Date().getDay(), wk = reviewWeek();
+  if (reviewDone(wk) || !(dow === 0 || dow === 5 || dow === 6 || (dow >= 1 && dow <= 2 && wk !== ymd(weekStart(new Date()))))) return '';
+  return `<section class="card span-12 review-card"><div class="between" style="flex-wrap:wrap;gap:12px"><div><h3 style="margin:0">${L('Weekly review', 'Bilan de la semaine')}</h3><div class="muted" style="font-size:15px;margin-top:4px">${L('About 3 minutes: celebrate your week, tie up loose ends, plan the next one. +40 XP.', 'Environ 3 minutes : célèbre ta semaine, règle ce qui traîne, planifie la suivante. +40 XP.')}</div></div>
+    <button class="btn primary" data-act="reviewStart">${icon('spark')}${L('Start', 'Commencer')}</button></div></section>`;
+}
+function weekStats(keys) {
+  const t = todayKey(), past = keys.filter(k => k <= t), g = G(), st = S.settings;
+  const xp = keys.reduce((a, k) => a + (g.days[k]?.xp || 0), 0), glow = keys.filter(k => (g.days[k]?.xp || 0) >= GLOW_DAY).length;
+  const done = S.tasks.filter(x => x.status === 'done' && keys.includes(x.doneAt));
+  const sl = past.map(k => S.days[k]?.sleep).filter(s => s && s.bed && s.wake), durs = sl.map(sleepDur).filter(x => x != null);
+  const moods = past.map(k => S.days[k]?.morning?.mood).filter(Boolean);
+  return { xp, glow, done, study: sumMin('study', keys), work: catsWeek(keys).worked, wo: countLogs('workout', keys), mp: countLogs('meal', keys), read: sumMin('read', keys),
+    sleep: durs.length ? durs.reduce((a, b) => a + b, 0) / durs.length : null, bedOk: past.filter(k => bedOnTime(S.days[nextKey(k)]?.sleep)).length,
+    water: past.filter(k => (S.days[k]?.water || 0) >= st.waterGoal).length, meds: past.filter(k => S.days[k]?.meds).length, mood: moods.length ? moods.reduce((a, b) => a + b, 0) / moods.length : null, n: past.length };
+}
+function reviewView() {
+  const wk = reviewWeek(), keys = weekKeys(parseYmd(wk)), r = S.days[wk]?.review || {}, s = weekStats(keys), st = S.settings;
+  const steps = [L('Your week', 'Ta semaine'), L('Reflect', 'Réflexion'), L('Loose ends', 'À régler'), L('Next week', 'Semaine prochaine')];
+  const stat = (big, lbl, ok) => `<div class="rv-stat${ok ? ' ok' : ''}"><b>${big}</b><span>${lbl}</span></div>`;
+  let body = '';
+  if (revStep === 0) body = `<section class="card"><h3>${L(`${fmtMD(keys[0])} – ${fmtMD(keys[6])}`, `${fmtMD(keys[0])} – ${fmtMD(keys[6])}`)}</h3>
+      <div class="rv-grid">${stat(`+${s.xp}`, 'XP', s.xp > 0)}${stat(`${s.glow}/7`, L('glow days', 'jours lumineux'), s.glow >= 4)}${stat(s.done.length, s.done.length === 1 ? L('task done', 'tâche faite') : L('tasks done', 'tâches faites'), s.done.length > 0)}${stat(fmtDur(s.study), L('study', 'étude'))}${stat(`${fmtH(s.work)} h`, L(`${jobName()} of ${st.jobTarget} h`, `${jobName()} sur ${st.jobTarget} h`), s.work >= st.jobTarget)}${stat(`${s.wo}/${st.workoutPerWeek}`, L('workouts', 'entraînements'), s.wo >= st.workoutPerWeek)}${stat(`${s.mp}/${st.mealPerWeek}`, 'meal prep', s.mp >= st.mealPerWeek)}${stat(s.sleep != null ? fmtDur(s.sleep) : '–', L('average sleep', 'sommeil moyen'), s.sleep >= 450)}${stat(`${s.bedOk}/${s.n}`, L('in bed on time', 'au lit à l’heure'), s.bedOk >= s.n / 2)}${stat(`${s.water}/${s.n}`, L('water goal days', 'jours objectif eau'))}${stat(`${s.meds}/${s.n}`, L('meds days', 'jours médicaments'))}${stat(fmtDur(s.read), L('reading', 'lecture'))}</div></section>
+    <section class="card"><h3>${L('Wins', 'Victoires')}</h3>${s.done.length ? `<div class="list">${s.done.slice(0, 8).map(x => `<div class="li"><span class="q-ic" style="background:var(--grad-text);color:#fff">${icon('check')}</span><span class="grow">${esc(x.title)}</span></div>`).join('')}</div>` : `<p class="muted">${L('No tasks ticked off, and that is okay. You still showed up: look at the numbers above.', 'Aucune tâche cochée, et c’est correct. Tu étais là quand même : regarde les chiffres plus haut.')}</p>`}</section>`;
+  else if (revStep === 1) body = `<section class="card"><form class="form" id="rvForm">
+      <div><div class="lbl-t">${L('How was this week overall?', 'Comment était ta semaine ?')}</div><div class="chips" id="rvFeel">${[1, 2, 3, 4, 5].map(n => `<button type="button" class="chip${r.feel === n ? ' on' : ''}" data-f="${n}" aria-pressed="${r.feel === n}">${n}</button>`).join('')}</div><div class="muted" style="font-size:13px;margin-top:4px">${L('1 rough · 5 great', '1 difficile · 5 super')}</div></div>
+      <label>${L('What went well?', 'Qu’est-ce qui a bien été ?')}<input class="inp" name="well" value="${esc(r.well || '')}" placeholder="${esc(L('One line is plenty', 'Une ligne suffit'))}"></label>
+      <label>${L('What was hard, or what do you want to change?', 'Qu’est-ce qui était difficile, ou à changer ?')}<input class="inp" name="hard" value="${esc(r.hard || '')}" placeholder="${esc(L('Optional', 'Facultatif'))}"></label></form></section>`;
+  else if (revStep === 2) { const od = openTasks().filter(x => x.deadline && x.deadline < todayKey()).sort((a, b) => a.deadline.localeCompare(b.deadline));
+    body = `<section class="card"><h3>${L('Loose ends', 'À régler')}</h3>${od.length ? `<p class="muted">${L(`${plural(od.length, 'task')} passed their date. Decide quickly for each one, no guilt.`, `${od.length} tâche(s) ont passé leur date. Décide vite pour chacune, sans culpabilité.`)}</p>
+      <div class="list">${od.slice(0, 6).map(x => `<div class="li rv-task"><span class="grow"><span class="t">${esc(x.title)}</span><span class="s">${esc(catName(x.job || x.cat))} · ${fmtShort(x.deadline)}</span></span><span class="row" style="gap:6px"><button class="btn sm" data-act="rvTask" data-id="${x.id}" data-v="next">${L('Next week', 'Sem. proch.')}</button><button class="btn sm" data-act="rvTask" data-id="${x.id}" data-v="nodate">${L('No date', 'Sans date')}</button><button class="btn sm" data-act="rvTask" data-id="${x.id}" data-v="done">${L('Done', 'Fait')}</button></span></div>`).join('')}</div>
+      ${od.length > 6 ? `<button class="btn" style="margin-top:12px" data-act="backlog">${L(`See all ${od.length}, one at a time`, `Voir les ${od.length}, une à la fois`)}</button>` : ''}` : `<p>${L('Nothing overdue. Nice and tidy!', 'Rien en retard. Bien rangé !')}</p>`}</section>`; }
+  else { const nk = weekKeys(addDays(parseYmd(wk), 7)), due = S.tasks.filter(x => x.status !== 'done' && x.deadline && nk.includes(x.deadline)), cds = upcomingCountdowns(9).filter(c => diffDays(todayKey(), c.date) <= 21);
+    const evs = nk.flatMap(k => eventsOn(k).filter(e => !e.auto).map(e => ({ ...e, k })));
+    body = `<section class="card"><h3>${L(`Coming up: ${fmtMD(nk[0])} – ${fmtMD(nk[6])}`, `À venir : ${fmtMD(nk[0])} – ${fmtMD(nk[6])}`)}</h3>
+      <div class="rv-grid">${stat(evs.length, L('events', 'événements'))}${stat(due.length, L('tasks due', 'tâches à remettre'))}${stat(cds.length, L('countdowns soon', 'comptes à rebours'))}</div>
+      ${due.length ? `<div class="sec-t">${L('Due next week', 'À remettre')}</div><div class="list">${due.map(x => `<div class="li"><span class="grow">${esc(x.title)}</span><span class="muted">${fmtShort(x.deadline)}</span></div>`).join('')}</div>` : ''}
+      ${cds.length ? `<div class="sec-t">${L('Soon', 'Bientôt')}</div><div class="chips">${cds.map(c => `<span class="chip">${esc(c.title)} · ${relDays(diffDays(todayKey(), c.date))}</span>`).join('')}</div>` : ''}</section>
+    <section class="card wp-card"><h3>${L('Plan next week', 'Planifier la semaine prochaine')}</h3><p class="muted">${L('One tap puts meals, sleep, workouts, job hours and study in next week, around what is already there.', 'Un clic place repas, sommeil, entraînements, travail et études dans la semaine prochaine.')}</p>
+      <div class="row" style="gap:10px"><button class="btn primary" data-act="rvPlan">${icon('cal')}${L('Finish and plan next week', 'Terminer et planifier')}</button><button class="btn" data-act="rvFinish">${L('Just finish', 'Terminer seulement')}</button></div></section>`; }
+  return `<div class="head"><div><h1>${L('Weekly review', 'Bilan de la semaine')}</h1><div class="date">${L(`Step ${revStep + 1} of 4 · ${steps[revStep]}`, `Étape ${revStep + 1} sur 4 · ${steps[revStep]}`)}</div></div><div class="head-actions"><button class="btn" data-act="go" data-v="today">${L('Close', 'Fermer')}</button></div></div>
+    <div class="rv-steps" aria-hidden="true">${steps.map((n, i) => `<span class="${i <= revStep ? 'on' : ''}">${esc(n)}</span>`).join('')}</div>
+    <div class="stack">${body}</div>
+    ${revStep < 3 ? `<div class="row rv-nav">${revStep ? `<button class="btn" data-act="rvStep" data-v="-1">${icon('chevL')}${L('Back', 'Retour')}</button>` : '<span></span>'}<button class="btn primary" data-act="rvStep" data-v="1">${L('Next', 'Suivant')}${icon('chevR')}</button></div>` : `<div class="row rv-nav"><button class="btn" data-act="rvStep" data-v="-1">${icon('chevL')}${L('Back', 'Retour')}</button><span></span></div>`}`;
+}
+function rvSaveForm() {
+  const f = $('#rvForm'); if (!f) return;
+  const wk = reviewWeek(), d = (S.days[wk] ||= {}), r = { ...(d.review || {}) };
+  r.well = f.well.value.trim(); r.hard = f.hard.value.trim(); const on = $('#rvFeel .chip.on'); if (on) r.feel = +on.dataset.f;
+  d.review = r; save();
+}
+function rvFinish(plan) {
+  const wk = reviewWeek(), nextOff = wk === ymd(weekStart(new Date())) ? 1 : 0;
+  change(L('Weekly review done. +40 XP', 'Bilan terminé. +40 XP'), () => { const d = (S.days[wk] ||= {}); d.review = { ...(d.review || {}), on: todayKey() }; });
+  confetti(); revStep = 0; go('today'); if (plan) setTimeout(() => weekPlanSheet(nextOff), 300);
+}
+document.addEventListener('click', e => { const c = e.target.closest('#rvFeel [data-f]'); if (!c) return; $$('#rvFeel .chip').forEach(x => { x.classList.toggle('on', x === c); x.setAttribute('aria-pressed', x === c); }); });
+const REVIEW_ACTS = {
+  reviewStart: () => { revStep = 0; closeSheet(true); go('review'); },
+  rvStep: el => { if (revStep === 1) rvSaveForm(); revStep = clamp(revStep + +el.dataset.v, 0, 3); render(); window.scrollTo(0, 0); },
+  rvTask: el => { const x = S.tasks.find(t => t.id === el.dataset.id), v = el.dataset.v; change(v === 'done' ? L('Done. Nice!', 'Fait. Bravo !') : v === 'next' ? L('Moved to next week', 'Déplacée à la semaine prochaine') : L('Date removed', 'Date retirée'), () => { if (v === 'done') { x.status = 'done'; x.doneAt = todayKey(); } else if (v === 'next') x.deadline = ymd(addDays(weekStart(new Date()), 7 + 4)); else x.deadline = ''; }); },
+  rvPlan: () => rvFinish(true), rvFinish: () => rvFinish(false)
+};
+
+/* ---------- Courses (set up now, fill dates when syllabi arrive) + send the week to Apple Calendar ---------- */
+const DOW_SHORT = () => frOn() ? ['dim', 'lun', 'mar', 'mer', 'jeu', 'ven', 'sam'] : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const courseStudyMin = (c, keys = thisWeek()) => S.logs.filter(l => (l.type === 'study') && keys.includes(l.date) && (l.subject || '').trim().toLowerCase() === c.name.trim().toLowerCase()).reduce((a, l) => a + (l.min || 0), 0);
+function courseSheet(id) {
+  const c = (S.courses || []).find(x => x.id === id);
+  const v = c || { name: '', code: '', studyH: 3, slots: [{ days: [], start: '10:00', end: '11:30' }], from: todayKey(), until: '2027-04-16' };
+  const slot = (s, i) => `<div class="cs-slot" data-i="${i}"><div class="chips">${[1, 2, 3, 4, 5, 6, 0].map(d => `<button type="button" class="chip${s.days.includes(d) ? ' on' : ''}" data-d="${d}" aria-pressed="${s.days.includes(d)}">${DOW_SHORT()[d]}</button>`).join('')}</div>
+    <div class="two"><label>${L('Starts', 'Début')}<input class="inp" type="time" name="st${i}" value="${s.start}"></label><label>${L('Ends', 'Fin')}<input class="inp" type="time" name="en${i}" value="${s.end}"></label></div></div>`;
+  openSheet(`${sheetHead(c ? L('Edit course', 'Modifier le cours') : L('Add a course', 'Ajouter un cours'))}<form class="form" id="csForm">
+    <div class="two"><label>${L('Course name', 'Nom du cours')}<input class="inp" name="name" required autofocus value="${esc(v.name)}" placeholder="${esc(L('e.g. Consumer Behaviour', 'ex. Comportement du consommateur'))}"></label><label>${L('Code (optional)', 'Code (facultatif)')}<input class="inp" name="code" value="${esc(v.code || '')}" placeholder="MKT 301"></label></div>
+    <div><div class="lbl-t">${L('Class times (leave empty if you do not know yet)', 'Heures de cours (vide si tu ne sais pas encore)')}</div><div id="csSlots">${v.slots.map(slot).join('')}</div><button type="button" class="btn sm" id="csAdd">${icon('plus')}${L('Another time', 'Autre plage')}</button></div>
+    <div class="two"><label>${L('First class', 'Premier cours')}<input class="inp" type="date" name="from" value="${v.from}"></label><label>${L('Last class', 'Dernier cours')}<input class="inp" type="date" name="until" value="${v.until}"></label></div>
+    <div><div class="lbl-t">${L('Study time per week, outside class', 'Étude par semaine, hors cours')}</div><div class="chips" id="csH">${[1, 2, 3, 4, 5, 6].map(h => `<button type="button" class="chip${v.studyH === h ? ' on' : ''}" data-h="${h}" aria-pressed="${v.studyH === h}">${h} h</button>`).join('')}</div><div class="muted" style="font-size:13px;margin-top:4px">${L('Plan my week adds this much study for this course.', 'Planifier ma semaine ajoute ce temps d’étude pour ce cours.')}</div></div>
+    <div class="form-foot">${c ? `<button type="button" class="btn danger" id="csDel">${icon('trash')}${L('Delete', 'Supprimer')}</button>` : '<span></span>'}<button class="btn primary" type="submit">${L('Save', 'Enregistrer')}</button></div></form>`);
+  const f = $('#csForm'); let studyH = v.studyH, n = v.slots.length;
+  f.addEventListener('click', e => { const d = e.target.closest('.cs-slot [data-d]'); if (d) { d.classList.toggle('on'); d.setAttribute('aria-pressed', d.classList.contains('on')); }
+    const h = e.target.closest('#csH [data-h]'); if (h) { studyH = +h.dataset.h; $$('#csH .chip').forEach(x => { x.classList.toggle('on', x === h); x.setAttribute('aria-pressed', x === h); }); } });
+  $('#csAdd').onclick = () => { $('#csSlots').insertAdjacentHTML('beforeend', slot({ days: [], start: '13:00', end: '14:30' }, n++)); };
+  if (c) $('#csDel').onclick = () => { closeSheet(true); change(L(`Deleted ${c.name}`, `${c.name} supprimé`), () => { S.courses = S.courses.filter(x => x.id !== id); S.events = S.events.filter(e => e.courseId !== id); }); };
+  f.onsubmit = ev => { ev.preventDefault(); const name = f.name.value.trim(); if (!name) return;
+    const slots = $$('.cs-slot', f).map(el => { const i = el.dataset.i; return { days: $$('[data-d].on', el).map(b => +b.dataset.d), start: f['st' + i].value, end: f['en' + i].value }; }).filter(s => s.days.length && s.start && s.end && s.end > s.start);
+    const rec = { name, code: f.code.value.trim(), studyH, slots: slots.length ? slots : [{ days: [], start: '10:00', end: '11:30' }], from: f.from.value || todayKey(), until: f.until.value || '' };
+    closeSheet(true);
+    change(c ? L('Course saved', 'Cours enregistré') : L(`Added ${name}`, `${name} ajouté`), () => {
+      let cid = id; if (c) Object.assign(c, rec); else { cid = uid(); (S.courses ||= []).push({ id: cid, ...rec }); }
+      // class events: one weekly repeating event per time slot
+      S.events = S.events.filter(e => e.courseId !== cid);
+      slots.forEach((s, i) => { const first = (() => { let d = parseYmd(rec.from); for (let j = 0; j < 7; j++) { if (s.days.includes(d.getDay())) return ymd(d); d = addDays(d, 1); } return rec.from; })();
+        S.events.push({ id: `course-${cid}-${i}`, title: rec.code ? `${name} (${rec.code})` : name, date: first, start: s.start, end: s.end, cat: 'school', repeat: 'weekly', days: s.days.length > 1 ? s.days : null, until: rec.until, courseId: cid, notes: '' }); });
+      learnCat(name, 'school');
+    });
+  };
+}
+function coursesCard() {
+  const cs = S.courses || [];
+  return `<section class="card span-12"><div class="card-h"><h3>${L('My courses', 'Mes cours')} <small>${cs.length}</small></h3><button class="btn sm primary" data-act="courseNew">${icon('plus')}${L('Add a course', 'Ajouter un cours')}</button></div>
+    ${cs.length ? `<div class="course-grid">${cs.map(c => { const done = courseStudyMin(c), goal = (c.studyH || 0) * 60; return `<div class="course">
+      <div class="between"><b>${esc(c.name)}</b>${c.code ? `<span class="tag">${esc(c.code)}</span>` : ''}</div>
+      <div class="muted" style="font-size:14px;margin:4px 0 8px">${c.slots.filter(s => s.days.length).map(s => `${s.days.map(d => DOW_SHORT()[d]).join(', ')} ${fmt12(s.start)}`).join(' · ') || L('Class times not set yet', 'Heures de cours à venir')}</div>
+      ${goal ? `<div class="between" style="font-size:14px"><span>${L('Study this week', 'Étude cette semaine')}</span><b>${fmtDur(done)} / ${c.studyH} h</b></div><div class="bar"><i style="width:${clamp(done / goal * 100, 0, 100)}%"></i></div>` : ''}
+      <div class="row" style="gap:6px;margin-top:10px"><button class="btn sm" data-act="courseStudy" data-id="${c.id}">${icon('clock')}${L('Study', 'Étudier')}</button><button class="btn sm" data-act="courseEdit" data-id="${c.id}">${L('Edit', 'Modifier')}</button></div></div>`; }).join('')}</div>`
+      : `<p class="muted" style="margin-top:0">${L('Add your 4 courses now, even without the syllabi: name, class times if you know them, and how much you want to study each week. Plan my week then adds study time for each one. In January, add the exams and assignments.', 'Ajoute tes 4 cours maintenant, même sans plan de cours : nom, heures de cours si tu les connais, et temps d’étude par semaine. Planifier ma semaine ajoute alors de l’étude pour chacun. En janvier, ajoute examens et travaux.')}</p>`}</section>`;
+}
+
+/* Send the coming days to Apple Calendar, with alerts, so the iPhone reminds you even when Glow is closed */
+const icsEsc = s => String(s || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+function calExportSheet() {
+  const st = S.settings;
+  openSheet(`${sheetHead(L('Send to Apple Calendar', 'Envoyer au Calendrier Apple'))}<p class="muted" style="margin-top:-6px">${L('Glow makes a calendar file with your events and planned blocks, each with an alert. Open it and tap Add All. Best done on your Mac: Calendar puts them in iCloud, so your iPhone gets the alerts too, even when Glow is closed, and the Calendar widget shows what is next.', 'Glow crée un fichier calendrier avec tes événements et blocs planifiés, chacun avec une alerte. Ouvre-le et touche Tout ajouter. Idéal depuis ton Mac : Calendrier les met dans iCloud, donc ton iPhone reçoit les alertes même quand Glow est fermé, et le widget Calendrier montre la suite.')}</p>
+    <form class="form" id="cxForm">
+      <div><div class="lbl-t">${L('Which days', 'Quels jours')}</div><div class="chips" id="cxDays"><button type="button" class="chip on" data-n="7">${L('Next 7 days', '7 prochains jours')}</button><button type="button" class="chip" data-n="14">${L('Next 2 weeks', '2 prochaines semaines')}</button></div></div>
+      <label class="toggle">${L('Planned work, study, workouts and meal prep', 'Travail, études, entraînements et repas planifiés')}<input type="checkbox" class="sw" name="plan" checked></label>
+      <label class="toggle">${L('Meals, reading and wind down too', 'Aussi repas, lecture et détente')}<input type="checkbox" class="sw" name="routine"></label>
+      <label>${L('Alert before each one (minutes)', 'Alerte avant chacun (minutes)')}<input class="inp" type="number" name="alert" min="0" max="120" value="${st.evRemind ?? 10}"></label>
+      <div class="form-foot"><span></span><button class="btn primary" type="submit">${icon('cal')}${L('Make the calendar file', 'Créer le fichier')}</button></div></form>`);
+  let nDays = 7; $('#cxDays').onclick = e => { const c = e.target.closest('[data-n]'); if (!c) return; nDays = +c.dataset.n; $$('#cxDays .chip').forEach(x => x.classList.toggle('on', x === c)); };
+  $('#cxForm').onsubmit = ev => { ev.preventDefault(); const f = ev.target; closeSheet(true); calExport(nDays, f.plan.checked, f.routine.checked, Math.max(0, +f.alert.value || 0)); };
+}
+function calExport(nDays, withPlan, withRoutine, alertMin) {
+  const out = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Glow dashboard//EN', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:Glow'];
+  const stamp = ymd(new Date()).replace(/-/g, '') + 'T000000';
+  let k = todayKey(), n = 0;
+  for (let i = 0; i < nDays; i++, k = nextKey(k)) {
+    for (const e of eventsOn(k)) {
+      if (e.auto && !withPlan) continue; if (isRoutine(e) && !withRoutine) continue;
+      const d = k.replace(/-/g, ''), t = e.taskId && S.tasks.find(x => x.id === e.taskId), step = t && nextStep(t);
+      const lines = ['BEGIN:VEVENT', `UID:${e.id}-${k}@glow`, `DTSTAMP:${stamp}`, `SUMMARY:${icsEsc(e.title)}`];
+      if (e.allDay) lines.push(`DTSTART;VALUE=DATE:${d}`, `DTEND;VALUE=DATE:${nextKey(k).replace(/-/g, '')}`);
+      else lines.push(`DTSTART:${d}T${e.start.replace(':', '')}00`, `DTEND:${d}T${(e.end || e.start).replace(':', '')}00`);
+      const desc = [step ? L(`Next step: ${step.title}`, `Prochaine étape : ${step.title}`) : '', e.notes || '', L('From Glow', 'Depuis Glow')].filter(Boolean).join('\n');
+      lines.push(`DESCRIPTION:${icsEsc(desc)}`);
+      if (isRoutine(e)) lines.push('TRANSP:TRANSPARENT');
+      if (alertMin > 0 && !e.allDay && !isRoutine(e)) lines.push('BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsEsc(e.title)}`, `TRIGGER:-PT${alertMin}M`, 'END:VALARM');
+      lines.push('END:VEVENT'); out.push(lines.join('\r\n')); n++;
+    }
+  }
+  out.push('END:VCALENDAR');
+  const file = `glow-${todayKey()}.ics`, blob = new Blob([out.join('\r\n')], { type: 'text/calendar' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file; document.body.appendChild(a); a.click(); a.remove();
+  toast(L(`Saved ${file} with ${plural(n, 'event')}. Open it and tap Add All.`, `${file} enregistré (${n} événements). Ouvre-le et touche Tout ajouter.`));
+  return n;
+}
+const COURSE_ACTS = {
+  courseNew: () => courseSheet(), courseEdit: el => courseSheet(el.dataset.id),
+  courseStudy: el => { const c = S.courses.find(x => x.id === el.dataset.id), p = pomo(); p.subject = c.name; p.countAs = 'study'; p.taskId = ''; save(); go('study'); },
+  calExport: () => { closeSheet(true); calExportSheet(); }
 };
 
 /* ---------- Glow game: XP, levels, daily quests, weekly boss, badges, rewards ----------
@@ -3274,6 +3482,7 @@ function G() {
     for (const s of t.steps || []) if (s.done && s.doneAt) add(s.doneAt, 'step');
   }
   for (const g of S.goals) if (g.done && g.doneAt) add(g.doneAt, 'goal');
+  for (const k in S.days) { const on = S.days[k]?.review?.on; if (on) add(on, 'review'); }
   for (const b of S.books) if (b.shelf === 'done' && b.finished) add(b.finished, 'book');
   const get = (k, t) => byDate[k]?.[t] || 0;
   const api = {
@@ -3310,6 +3519,7 @@ function dayXP(k, g, get) {
   p('Small steps', 'Petites étapes', g.steps(k) * 5);
   p('Weekly boss defeated', 'Boss de la semaine vaincu', get(k, 'boss') * 80);
   p('Goal reached', 'Objectif atteint', get(k, 'goal') * 50);
+  p('Weekly review', 'Bilan de la semaine', get(k, 'review') * 40);
   p('Book finished', 'Livre terminé', get(k, 'book') * 40);
   const q = questsFor(k).map(([id, , test]) => !!test(k, g, d)), qn = q.filter(Boolean).length;
   p('Quests', 'Quêtes', qn * 10 + (qn === 3 ? 25 : 0));
@@ -3579,6 +3789,7 @@ function schoolView() {
   const wk = thisWeek(), evs = wk.flatMap(k => eventsOn(k).filter(e => e.cat === 'school').map(e => ({ ...e, k })));
   return `<div class="head"><div><h1>School</h1><div class="date">Winter 2027 · 4 courses</div></div><div class="head-actions"><button class="btn" data-act="studyPlan">${icon('clock')}${L('What should I study today?', "Quoi étudier aujourd'hui?")}</button><button class="btn primary" data-act="syllabus">${icon('spark')}Add a syllabus</button><button class="btn" data-act="countdownSheet">${icon('hour')}Exam countdown</button><button class="btn primary" data-act="taskSheet" data-v="school">${icon('plus')}Assignment</button></div></div>
   <div class="grid">
+    ${coursesCard()}
     <section class="card span-12"><div class="notice">When your syllabi arrive in January, tap <b>Add a syllabus</b> and choose the PDF. Claude reads it and adds your class times, due dates and exams, with each assignment split into small steps. You check it all before anything is added. (Needs the AI helper in Me.)</div></section>
     <section class="card span-4"><div class="card-h"><h3>Exams and big dates</h3></div>${cds.map(c => `<button class="li" style="width:100%;text-align:left" data-act="countdownSheet" data-id="${c.id}"><span class="grow t">${esc(c.title)}<div class="s">${fmtShort(c.date)}</div></span><b>${cdText(c)}</b></button>`).join('') || '<div class="empty">Nothing yet.</div>'}</section>
     <section class="card span-4"><div class="card-h"><h3>Assignments</h3></div>${tasks.length ? `<div class="list">${tasks.map(taskRow).join('')}</div>` : '<div class="empty">Nothing yet.</div>'}</section>
@@ -3683,6 +3894,7 @@ function meView() {
       <div class="notice" style="margin-bottom:12px">${perm === 'granted' ? 'Notifications are on. They appear while Glow is open (it can be minimized).' : perm === 'denied' ? 'Notifications are blocked. On your Mac: System Settings, Notifications, Glow dashboard, turn on Allow notifications.' : perm === 'unsupported' ? 'This browser cannot show notifications. Add Glow to your Dock from Safari to get them.' : 'Turn on notifications so Glow can remind you about meds and bedtime.'}
       <div class="row" style="margin-top:8px">${perm === 'default' ? '<button class="btn primary sm" data-act="askNotif">Turn on notifications</button>' : ''}${perm === 'granted' ? '<button class="btn sm" data-act="testNotif">Send a test</button>' : ''}</div></div>
       ${isIOS() ? `<div class="notice" style="margin-bottom:12px">${L("On iPhone, Glow can only remind you while it's open. For reminders that always arrive, add them to your Calendar.", "Sur iPhone, Glow ne peut te rappeler que lorsqu'il est ouvert. Pour des rappels fiables, ajoute-les à ton Calendrier.")}</div>` : ''}
+      <button class="btn sm" style="margin-bottom:10px" data-act="calExport">${icon('bell')}${L('Send my week to Apple Calendar (iPhone alerts)', 'Envoyer ma semaine au Calendrier (alertes iPhone)')}</button>
       <button class="btn sm" style="margin-bottom:10px" data-act="remindersIcs">${icon('cal')}${L('Add meds and bedtime reminders to my Calendar', 'Ajouter les rappels à mon Calendrier')}</button>
       <div class="form">${sw('medsReminders', 'Meds reminder')}<div class="two">${time('medsFirst', 'First reminder')}${num('medsRepeat', 'Then every (min)', 5, 5)}</div>
       ${num('evRemind', L('Remind me before events (min, 0 = off)', 'Rappel avant les événements (min, 0 = aucun)'), 5, 0)}
@@ -3793,6 +4005,10 @@ function meNav(html) {
   return html.replace('<div class="grid">', nav + '<div class="grid">');
 }
 const WHATS_NEW = [
+  ['Weekly review', 'Four short steps on Sunday: your week in numbers and wins, two lines of reflection, loose ends, then plan next week. +40 XP.'],
+  ['Undo history', 'History > Undo history (or Cmd+Z on your Mac) lists your recent changes. Tap one to go back to just before it.'],
+  ['Courses', 'School > Add a course: class times and weekly study goal. Plan my week adds study time for each course.'],
+  ['iPhone alerts', 'Send to Apple Calendar: your events and planned blocks with alerts, so your iPhone reminds you even when Glow is closed.'],
   ['Logging you control', 'Every log opens a short sheet first, Glow warns you before logging the same thing twice, and History shows every entry and where it came from.'],
   ['Plan my week', 'One tap puts meals, sleep, workouts, meal prep, reading, job hours and study in your calendar, and it adjusts when your week changes.'],
   ['Level up', 'XP, levels, daily quests, a weekly boss, badges and a rewards shop.'],
@@ -3804,17 +4020,17 @@ function extraMeCards() {
     <section class="card span-6"><div class="card-h"><h3>${L('Keyboard shortcuts', 'Raccourcis clavier')}</h3></div><p class="muted" style="margin-top:0">${L('On your Mac. They do nothing while you are typing.', 'Sur ton Mac. Inactifs pendant que tu écris.')}</p>
       <div class="kbd-list">${KEYS.map(([k, en, fr]) => `<div class="between"><span>${L(en, fr)}</span><kbd>${esc(k)}</kbd></div>`).join('')}</div></section>`;
 }
-const KEYS = [['⌘ K', 'Search', 'Rechercher'], ['N', 'Add or log something', 'Ajouter ou noter'], ['T', 'Today', "Aujourd'hui"], ['W', 'My week', 'Ma semaine'], ['C', 'Calendar', 'Calendrier'], ['H', 'History', 'Historique'], ['S', 'Study timer', 'Minuteur'], ['P', 'Plan my week', 'Planifier ma semaine'], ['Esc', 'Close a window or exit full focus', 'Fermer ou quitter le plein écran']];
+const KEYS = [['⌘ K', 'Search', 'Rechercher'], ['⌘ Z', 'Undo the last change', 'Annuler le dernier changement'], ['N', 'Add or log something', 'Ajouter ou noter'], ['T', 'Today', "Aujourd'hui"], ['W', 'My week', 'Ma semaine'], ['C', 'Calendar', 'Calendrier'], ['H', 'History', 'Historique'], ['S', 'Study timer', 'Minuteur'], ['P', 'Plan my week', 'Planifier ma semaine'], ['R', 'Weekly review', 'Bilan de la semaine'], ['Esc', 'Close a window or exit full focus', 'Fermer ou quitter le plein écran']];
 document.addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey || !S?.ui?.welcomed || $('#ov')) return;
   const a = document.activeElement; if (a && (/INPUT|TEXTAREA|SELECT/.test(a.tagName) || a.isContentEditable)) return;
-  const k = e.key.toLowerCase(), act = { n: () => plusMenu(), t: () => go('today'), w: () => go('weekdash'), c: () => go('week'), h: () => go('history'), s: () => go('study'), p: () => weekPlanSheet() }[k];
+  const k = e.key.toLowerCase(), act = { n: () => plusMenu(), t: () => go('today'), w: () => go('weekdash'), c: () => go('week'), h: () => go('history'), s: () => go('study'), p: () => weekPlanSheet(), r: () => { revStep = 0; go('review'); } }[k];
   if (act) { e.preventDefault(); act(); }
 });
 
 /* ---------- shell ---------- */
 const NAV = [['today', 'Today', 'sun'], ['game', 'Level up', 'spark'], ['weekdash', 'My week', 'cal'], ['work', 'Work', 'brief'], ['projects', 'Projects', 'flag'], ['school', 'School', 'cap'], ['study', 'Study', 'clock'], ['notes', 'Notes', 'pencil'], ['goals', 'Goals', 'target'], ['books', 'Books', 'books'], ['friends', 'Friends', 'users'], ['history', 'History', 'list'], ['me', 'Me', 'user']];
-const VIEWS = { history: historyView, game: gameView, today: todayView, evening: eveningView, week: weekView, weekdash: weekDashView, work: workView, projects: projectsView, study: studyView, school: schoolView, notes: notesView, goals: goalsView, books: booksView, friends: friendsView, me: meView };
+const VIEWS = { review: reviewView, history: historyView, game: gameView, today: todayView, evening: eveningView, week: weekView, weekdash: weekDashView, work: workView, projects: projectsView, study: studyView, school: schoolView, notes: notesView, goals: goalsView, books: booksView, friends: friendsView, me: meView };
 function shell() {
   document.body.innerHTML = `<div class="bg"></div><div class="app"><nav class="side" aria-label="Sections"><div class="brand"><div class="logo">${icon('spark')}</div><div><b>Glow</b><span>dashboard</span></div></div>
     <button class="btn" style="margin:0 6px 12px;justify-content:flex-start" data-act="search">${icon('search')}<span>${L('Search', 'Rechercher')}</span><span class="muted" style="margin-left:auto;font-size:13px">⌘K</span></button><div class="nav">${NAV.map(([id, n, ic]) => `<button data-act="go" data-v="${id}"><span class="ic">${icon(ic)}</span>${n}</button>`).join('')}</div>
@@ -3913,6 +4129,9 @@ const A = {
     <button class="tile" data-act="vmGo" data-v="arrange"><span class="ti" style="background:var(--grad-text)">${icon('sliders')}</span>${L('Arrange cards', 'Organiser')}</button>
     <button class="tile" data-act="vmGo" data-v="customize"><span class="ti" style="background:var(--grad-text)">${icon('spark')}</span>Customize</button>
     <button class="tile" data-act="vmGo" data-v="planDay"><span class="ti" style="background:var(--grad-text)">${icon('clock')}</span>${L('Plan my day', 'Planifier ma journée')}</button>
+    <button class="tile" data-act="calExport"><span class="ti" style="background:var(--grad-text)">${icon('bell')}</span>${L('Send to Apple Calendar', 'Envoyer au Calendrier')}</button>
+    <button class="tile" data-act="reviewStart"><span class="ti" style="background:var(--grad-text)">${icon('spark')}</span>${L('Weekly review', 'Bilan de la semaine')}</button>
+    <button class="tile" data-act="undoList"><span class="ti" style="background:var(--grad-text)">${icon('undo')}</span>${L('Undo history', 'Annulations')}</button>
     <button class="tile" data-act="planWeek"><span class="ti" style="background:var(--grad-text)">${icon('cal')}</span>${L('Plan my week', 'Planifier ma semaine')}</button>
     <button class="tile" data-act="moreGo" data-v="weekdash"><span class="ti" style="background:var(--grad-text)">${icon('cal')}</span>${L('My week', 'Ma semaine')}</button>
     <button class="tile" data-act="moreGo" data-v="evening"><span class="ti" style="background:var(--grad-text)">${icon('moon')}</span>Evening check-in</button></div>`),
@@ -3978,7 +4197,7 @@ const A = {
   syncOff: () => ask('Turn off sync on this device?', 'Your data stays on this device and in your private storage. This device just stops syncing.', 'Turn off', () => { SY = null; localStorage.removeItem(SYNC_KEY); syncFoot(); render(); }),
   welcomeDone: () => { S.settings.name = ($('#wName')?.value || '').trim() || S.settings.name; S.ui.welcomed = true; save(); go('today'); }
 };
-Object.assign(A, GAME_ACTS, WP_ACTS, LOG_ACTS);
+Object.assign(A, GAME_ACTS, WP_ACTS, LOG_ACTS, REVIEW_ACTS, COURSE_ACTS);
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]'); if (!el || el.tagName === 'FORM') return;
   if (el.tagName === 'LABEL') return;
