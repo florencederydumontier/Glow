@@ -3142,8 +3142,8 @@ const LOG_META = {
   workout: { en: 'Workout', fr: 'Entraînement', ic: 'dumb', chips: [20, 30, 45, 60, 90], def: () => S.settings.workoutMin },
   meal: { en: 'Meal prep', fr: 'Préparation des repas', ic: 'bowl', chips: [30, 45, 60, 90, 120], def: () => S.settings.mealMin }
 };
-const SRC_NAME = { timer: ['Focus timer', 'Minuteur'], quick: ['Quick button', 'Bouton rapide'], typed: ['Typed', 'Écrit'], manual: ['Added by hand', 'Ajouté à la main'], plan: ['Plan', 'Plan'] };
-const srcName = s => SRC_NAME[s] ? L(...SRC_NAME[s]) : '';
+const LOG_SOURCES = { timer: ['Focus timer', 'Minuteur'], quick: ['Quick button', 'Bouton rapide'], typed: ['Typed', 'Écrit'], manual: ['Added by hand', 'Ajouté à la main'], plan: ['Plan', 'Plan'] };
+const srcName = s => LOG_SOURCES[s] ? L(...LOG_SOURCES[s]) : '';
 const logName = type => LOG_META[type] ? L(LOG_META[type].en, LOG_META[type].fr) : (LOGNAME[type] || type);
 function recentSame(type, mins = 15, job) { const now = Date.now(); return S.logs.filter(l => l.type === type && (!job || l.job === job) && l.ts && now - l.ts < mins * 60e3).sort((a, b) => b.ts - a.ts)[0]; }
 const agoTxt = ts => { const m = Math.max(1, Math.round((Date.now() - ts) / 60e3)); return L(`${m} min ago`, `il y a ${m} min`); };
