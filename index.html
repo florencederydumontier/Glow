@@ -453,6 +453,14 @@ input[type=date].inp,input[type=time].inp{min-width:0;max-width:100%}
 .bs-empty{align-self:center;font-style:italic;color:var(--muted);font-size:14px;margin-right:10px}
 .deco{margin-left:auto;padding-left:16px;display:flex;align-items:flex-end}
 @media (max-width:900px){.bs-row .deco{display:none}.bookcase{padding:10px}.bc-in{padding:12px 14px 14px;box-shadow:inset 0 0 0 7px var(--wood2),inset 0 0 0 8px rgba(0,0,0,.15),inset 0 14px 22px rgba(0,0,0,.12)}.bs-row{height:178px;padding-top:20px}.spine{min-height:96px}.spine .sp-t{font-size:12px}.plank{margin:0 -6px}}
+.bd-row{gap:12px;align-items:center;min-height:56px}
+.bd-row .grow{display:flex;flex-direction:column;min-width:0}.bd-row .s{font-size:13px;color:var(--muted)}
+.bd-date{width:46px;height:46px;flex:none;border-radius:14px;background:var(--pill);border:1px solid var(--pill-b);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.bd-date b{font-size:18px}.bd-date span{font-size:11px;text-transform:uppercase;color:var(--muted);font-weight:700;margin-top:2px}
+.bd-when{font-size:14px;font-weight:700;color:var(--link);white-space:nowrap}
+.bd-row.today .bd-date{background:var(--grad-text);color:#fff;border-color:transparent}.bd-row.today .bd-date span{color:#fff}
+.bd-months{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:4px 18px}
+#bdRem .chip.on{background:var(--grad-text);color:#fff;border-color:transparent}
 /* ---------- phone helpers ---------- */
 .phone{display:none!important}
 @media (max-width:900px){.phone{display:inline-flex!important}}
@@ -685,7 +693,7 @@ const DEFAULT_SETTINGS = () => ({
 });
 const DEFAULT_STATE = () => ({
   v: 1, created: Date.now(), settings: DEFAULT_SETTINGS(), days: {}, logs: [], events: [], tasks: [],
-  countdowns: [], notes: [], books: [], goals: [], friends: [], recent: [], quick: null, typed: [], deleted: {}, projects: [], rewards: [], redeemed: [], courses: [],
+  countdowns: [], notes: [], books: [], goals: [], friends: [], recent: [], quick: null, typed: [], deleted: {}, projects: [], rewards: [], redeemed: [], courses: [], birthdays: [],
   ui: { hidden: [], order: [], timer: null, welcomed: false }
 });
 const KEY = 'glow-dashboard-data';
@@ -840,7 +848,7 @@ const isFR = () => S?.settings?.lang === 'fr';
 const L = (en, fr) => isFR() ? fr : en;
 const FR = {
   // navigation and headers
-  'Today': "Aujourd'hui", 'My week': 'Ma semaine', 'Level up': 'Niveau', 'History': 'Historique', 'Work': 'Travail', 'School': 'École', 'Notes': 'Notes', 'Goals': 'Objectifs', 'Books': 'Livres', 'Friends': 'Amis', 'Me': 'Moi',
+  'Today': "Aujourd'hui", 'My week': 'Ma semaine', 'Level up': 'Niveau', 'History': 'Historique', 'Birthdays': 'Anniversaires', 'Work': 'Travail', 'School': 'École', 'Notes': 'Notes', 'Goals': 'Objectifs', 'Books': 'Livres', 'Friends': 'Amis', 'Me': 'Moi',
   'Week': 'Semaine', 'More': 'Plus', 'Day': 'Jour', 'dashboard': 'tableau de bord', 'Overview': "Vue d'ensemble", 'Calendar': 'Calendrier', 'This week': 'Cette semaine',
   'Past week': 'Semaine passée', 'Coming week': 'Semaine à venir', 'Customize': 'Personnaliser', 'Customize Today': "Personnaliser Aujourd'hui", 'Print': 'Imprimer', 'Import': 'Importer',
   'Saved on this device': 'Enregistré sur cet appareil', 'Good morning': 'Bonjour', 'Good afternoon': 'Bon après-midi', 'Good evening': 'Bonsoir', 'Good night': 'Bonne nuit',
@@ -1016,7 +1024,7 @@ function applyLangDates() {
    Every record gets a change time (_u) when it changes; deleted records leave a tombstone.
    When online, the app pulls the copy kept in a private GitHub repository, merges record by record
    (newest change wins), saves locally and pushes the result back. Works offline: changes wait. */
-const SYNC_COLS = ['logs', 'events', 'tasks', 'countdowns', 'notes', 'books', 'goals', 'friends', 'quick', 'projects', 'rewards', 'redeemed', 'courses'];
+const SYNC_COLS = ['logs', 'events', 'tasks', 'countdowns', 'notes', 'books', 'goals', 'friends', 'quick', 'projects', 'rewards', 'redeemed', 'courses', 'birthdays'];
 const LOCAL_DAY = new Set(['_t', 'medsLast', 'bedNudged', 'waterLast', 'medsSnooze']);
 const SYNC_KEY = 'glow-sync-settings';
 let SY = null; try { SY = JSON.parse(localStorage.getItem(SYNC_KEY) || 'null'); } catch (e) {}
@@ -1452,6 +1460,7 @@ function applyParsed(p, sourceText) {
   const rememberAgain = (label, text) => { S.recent = [{ label, text }, ...S.recent.filter(r => r.label !== label)].slice(0, 6); };
   switch (p.kind) {
     case 'meds': return takeMeds();
+    case 'birthday': return addBirthdayParsed(p);
     case 'water': return change(`Water +${p.ml} ml`, () => { const d = day(p.date === todayKey() ? dayKey() : p.date); d.water = (d.water || 0) + p.ml; rememberAgain(`+${p.ml} ml water`, `water ${p.ml}ml`); });
     case 'screen': return change(`Social media today: ${fmtDur(p.min)}`, () => { day().screen = p.min; });
     case 'reached': return change(`Reached out to ${p.who}`, () => logReached(p.who, p.date));
@@ -1618,14 +1627,14 @@ function morningView() {
 }
 
 const CARDS = [
-  ['evening', 'Evening check-in'], ['meds', 'Meds & check-in'], ['game', 'Quests & level'], ['plan', 'Anything to work on today?'], ['review', 'Weekly review'], ['summary', 'Your day in short'], ['timeline', 'Today (calendar)'],
+  ['evening', 'Evening check-in'], ['meds', 'Meds & check-in'], ['game', 'Quests & level'], ['plan', 'Anything to work on today?'], ['review', 'Weekly review'], ['birthdays', 'Birthdays coming up'], ['summary', 'Your day in short'], ['timeline', 'Today (calendar)'],
   ['next', 'Do this next'], ['water', 'Water'], ['sleep', 'Sleep'], ['week', 'This week'], ['hours', 'Job hours'],
   ['screen', 'Social media'], ['countdowns', 'Countdowns'], ['logged', 'Logged today']
 ];
 const HABIT_CARDS = ['water', 'sleep', 'week', 'hours', 'screen', 'logged'];
 const isPhone = () => matchMedia('(max-width:900px)').matches;
 const shown = id => !S.ui.hidden.includes(id);
-const DEFAULT_ORDER = ['evening', 'meds', 'game', 'plan', 'review', 'summary', 'countdowns', 'timeline', 'next', 'water', 'sleep', 'week', 'hours', 'screen', 'logged'];
+const DEFAULT_ORDER = ['evening', 'meds', 'game', 'plan', 'review', 'summary', 'birthdays', 'countdowns', 'timeline', 'next', 'water', 'sleep', 'week', 'hours', 'screen', 'logged'];
 const cardOrder = () => { const o = (S.ui.order || []).filter(id => DEFAULT_ORDER.includes(id)); for (const id of DEFAULT_ORDER) if (!o.includes(id)) { const prev = DEFAULT_ORDER[DEFAULT_ORDER.indexOf(id) - 1], i = o.indexOf(prev); o.splice(i < 0 ? o.length : i + 1, 0, id); } return o; };
 
 function todayView() {
@@ -1639,7 +1648,7 @@ function todayView() {
     ${arranging ? `<div class="notice" style="margin-bottom:16px">${L('Drag a card to move it, or use the arrows. The size button makes a card smaller or bigger. Tap Done arranging when finished.', 'Glisse une carte pour la déplacer, ou utilise les flèches. Le bouton de taille la rend plus petite ou plus grande. Touche Terminé quand tu as fini.')}</div>` : ''}
     ${quickBar()}`);
   if (S.ui.simple) { out.push(`<div class="grid">${backupCard()}${simpleToday()}</div>`); return out.join(''); }
-  const MAKE = { plan: () => !d.planAsked && h >= 4 && h < 21 ? planAskCard() : '', evening: () => (h >= 18 || h < 4) && !d.evening?.done ? eveningPromptCard() : '', meds: medsCard, game: gameCard, review: reviewCard, summary: summaryCard, countdowns: countdownCard, timeline: timelineCard, next: nextCard,
+  const MAKE = { plan: () => !d.planAsked && h >= 4 && h < 21 ? planAskCard() : '', evening: () => (h >= 18 || h < 4) && !d.evening?.done ? eveningPromptCard() : '', meds: medsCard, game: gameCard, review: reviewCard, birthdays: birthdaysCard, summary: summaryCard, countdowns: countdownCard, timeline: timelineCard, next: nextCard,
     water: waterCard, sleep: sleepCard, week: weekCard, hours: catsCard, screen: screenCard, logged: loggedCard };
   const cards = cardOrder().filter(shown).filter(id => !phone || arranging || (ptab === 'habits') === HABIT_CARDS.includes(id)).map(id => decorateCard(id, MAKE[id] ? MAKE[id]() : ''));
   out.push(`<div class="grid" style="grid-auto-flow:row dense">${backupCard()}${cards.join('')}</div>`);
@@ -2087,7 +2096,7 @@ function plusMenu() {
     <div class="sec-t">Log</div><div class="tiles">${TILE('pm', 'pill', 'Meds', K, 'meds')}${TILE('pm', 'drop', 'Water', T, 'water')}${TILE('pm', 'brief', 'Worked hours', K, 'work')}${TILE('pm', 'cap', 'Study', P, 'study')}
       ${TILE('pm', 'dumb', 'Workout', T, 'workout')}${TILE('pm', 'bowl', 'Meal prep', O, 'meal')}${TILE('pm', 'book', 'Reading', V, 'read')}${TILE('pm', 'users', 'Friends outing', K, 'outing')}
       ${TILE('pm', 'chat', 'Reached out', P, 'reached')}${TILE('pm', 'phone', 'Screen time', O, 'screen')}${TILE('pm', 'moon', 'Sleep', V, 'sleep')}${TILE('pm', 'heart', 'Check-in', T, 'checkin')}</div>
-    <div class="sec-t">Write</div><div class="tiles">${TILE('pm', 'pencil', 'Note', P, 'note')}${TILE('pm', 'file', 'Sleep note', V, 'sleepnote')}${TILE('pm', 'square', 'Book', K, 'book')}${TILE('pm', 'target', 'Goal', O, 'goal')}</div>
+    <div class="sec-t">Write</div><div class="tiles">${TILE('pm', 'pencil', 'Note', P, 'note')}${TILE('pm', 'file', 'Sleep note', V, 'sleepnote')}${TILE('pm', 'square', 'Book', K, 'book')}${TILE('pm', 'target', 'Goal', O, 'goal')}${TILE('pm', 'gift', L('Birthday', 'Anniversaire'), K, 'birthday')}</div>
     <p class="muted" style="font-size:14px;margin:16px 0 0">Workout, meal prep, reading and study log right away with your usual length. Tap Change in the message to adjust.</p>`, { wide: true });
   const inp = $('#pmIn', sh);
   inp.addEventListener('input', () => { const p = safeParse(expandAliases(inp.value)); $('#pmHint').textContent = p ? p.desc : ''; });
@@ -2099,12 +2108,12 @@ function pmAction(v) {
   ({
     event: () => eventSheet(), task: () => taskSheet(), deadline: () => taskSheet(null, { deadlineFirst: true }), countdown: () => countdownSheet(),
     meds: () => takeMeds(), water: () => addWater(S.settings.waterStep), work: () => logSheet('work'), study: () => quickLog('study'),
-    workout: () => quickLog('workout'), meal: () => quickLog('meal'), read: () => quickLog('read'), outing: () => outingSheet(), reached: () => reachSheet(),
+    workout: () => quickLog('workout'), meal: () => quickLog('meal'), read: () => quickLog('read'), outing: () => outingSheet(), reached: () => reachSheet(), birthday: () => birthdaySheet(),
     screen: () => screenSheet(), sleep: () => sleepSheet(), checkin: () => { const h = new Date().getHours(); if (h >= 17 || h < 4) go('evening'); else { skipMorningView = false; const m = day().morning || {}; m.done = false; m.skipped = false; day().morning = m; go('today'); } },
     note: () => noteSheet('note'), sleepnote: () => noteSheet('sleep'), book: () => bookSheet(), goal: () => goalSheet()
   })[v]?.();
 }
-function safeParse(v) { try { return parseQuick(v); } catch (e) { return null; } }
+function safeParse(v) { try { return birthdayFromParse(v, parseQuick(v)); } catch (e) { return null; } }
 
 function customizeSheet(noAnim) {
   const st = S.settings;
@@ -3082,6 +3091,7 @@ function searchSheet() {
       ...S.notes.filter(n => hit(n.text)).map(n => ({ k: L('Note', 'Note'), t: n.text.slice(0, 80), s: fmtShort(n.date), a: `data-act="srchGo" data-kind="note" data-id="${n.id}"` })),
       ...(S.projects || []).filter(p => hit(p.name) || hit(p.notes) || hit(p.goal)).map(p => ({ k: L('Project', 'Projet'), t: p.name, s: p.goal || '', a: `data-act="srchGo" data-kind="project" data-id="${p.id}"` })),
       ...S.books.filter(b => hit(b.title) || hit(b.author) || hit(b.notes)).map(b => ({ k: L('Book', 'Livre'), t: b.title, s: b.author || '', a: `data-act="srchGo" data-kind="book" data-id="${b.id}"` })),
+      ...(S.birthdays || []).filter(b => hit(b.name) || hit(b.notes)).map(b => ({ k: L('Birthday', 'Anniversaire'), t: b.name, s: bdDate(b), a: `data-act="srchGo" data-kind="birthday" data-id="${b.id}"` })),
       ...S.goals.filter(g => hit(g.title)).map(g => ({ k: L('Goal', 'Objectif'), t: g.title, s: '', a: `data-act="srchGo" data-kind="goal" data-id="${g.id}"` })),
       ...S.countdowns.filter(c => hit(c.title)).map(c => ({ k: L('Countdown', 'Compte à rebours'), t: c.title, s: fmtShort(c.date), a: `data-act="srchGo" data-kind="countdown" data-id="${c.id}"` }))
     ].slice(0, 40);
@@ -3092,7 +3102,7 @@ function searchSheet() {
 function searchGo(kind, id) {
   closeSheet(true);
   if (kind === 'task') taskSheet(id); else if (kind === 'event') eventSheet(id); else if (kind === 'note') noteSheet('note', id);
-  else if (kind === 'project') { openProject = id; go('projects'); } else if (kind === 'book') bookSheet(id); else if (kind === 'goal') goalSheet(id); else if (kind === 'countdown') countdownSheet(id);
+  else if (kind === 'project') { openProject = id; go('projects'); } else if (kind === 'book') bookSheet(id); else if (kind === 'goal') goalSheet(id); else if (kind === 'countdown') countdownSheet(id); else if (kind === 'birthday') birthdaySheet(id);
 }
 document.addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k' && S?.ui?.welcomed) { e.preventDefault(); searchSheet(); } });
 
@@ -3427,6 +3437,109 @@ const COURSE_ACTS = {
   courseStudy: el => { const c = S.courses.find(x => x.id === el.dataset.id), p = pomo(); p.subject = c.name; p.countAs = 'study'; p.taskId = ''; save(); go('study'); },
   calExport: () => { closeSheet(true); calExportSheet(); }
 };
+
+/* ---------- Birthdays: list, reminders (in Glow + Apple Calendar), Today card, typing "Maya's birthday dec 20" ---------- */
+const BD_REM = [[0, 'On the day', 'Le jour même'], [1, '1 day before', '1 jour avant'], [3, '3 days before', '3 jours avant'], [7, '1 week before', '1 semaine avant'], [14, '2 weeks before', '2 semaines avant']];
+const MONTHS_LONG = () => frOn() ? ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'] : ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+function nextBirthday(b, from = todayKey()) {
+  const f = parseYmd(from); let y = f.getFullYear();
+  const mk = yr => { const d = new Date(yr, b.month - 1, Math.min(b.day, new Date(yr, b.month, 0).getDate())); return d; };
+  let d = mk(y); if (ymd(d) < from) d = mk(++y);
+  return { date: ymd(d), days: diffDays(from, ymd(d)), age: b.year ? d.getFullYear() - b.year : null };
+}
+const bdSorted = () => (S.birthdays || []).map(b => ({ ...b, nx: nextBirthday(b) })).sort((a, b) => a.nx.days - b.nx.days || a.name.localeCompare(b.name));
+const bdWhen = n => n === 0 ? L('Today!', "Aujourd'hui !") : n === 1 ? L('Tomorrow', 'Demain') : L(`in ${n} days`, `dans ${n} jours`);
+const bdDate = b => frOn() ? `${b.day} ${MONTHS_LONG()[b.month - 1]}` : `${MONTHS_LONG()[b.month - 1]} ${b.day}`;
+const bdTurns = b => b.nx.age ? L(`turns ${b.nx.age}`, `aura ${b.nx.age} ans`) : '';
+
+function birthdaySheet(id, preset = {}) {
+  const b = (S.birthdays || []).find(x => x.id === id);
+  const v = b || { name: preset.name || '', month: preset.month || (new Date().getMonth() + 1), day: preset.day || 1, year: '', remind: [0, 7], notes: '' };
+  let rem = [...(v.remind || [])];
+  const friendsNo = S.friends.filter(f => !(S.birthdays || []).some(x => x.name.toLowerCase() === f.name.toLowerCase()));
+  openSheet(`${sheetHead(b ? L('Edit birthday', 'Modifier l’anniversaire') : L('Add a birthday', 'Ajouter un anniversaire'))}<form class="form" id="bdForm">
+    <label>${L('Whose birthday?', 'Anniversaire de qui ?')}<input class="inp" name="name" required autofocus value="${esc(v.name)}" placeholder="${esc(L('e.g. Dad', 'ex. Papa'))}"></label>
+    ${!b && friendsNo.length ? `<div class="chips" id="bdFriends">${friendsNo.slice(0, 12).map(f => `<button type="button" class="chip" data-n="${esc(f.name)}">${esc(f.name)}</button>`).join('')}</div>` : ''}
+    <div class="three"><label>${L('Month', 'Mois')}<select class="inp" name="month">${MONTHS_LONG().map((m, i) => `<option value="${i + 1}"${v.month === i + 1 ? ' selected' : ''}>${m}</option>`).join('')}</select></label>
+      <label>${L('Day', 'Jour')}<input class="inp" type="number" name="day" min="1" max="31" value="${v.day}"></label>
+      <label>${L('Year born (optional)', 'Année (facultatif)')}<input class="inp" type="number" name="year" min="1900" max="2030" value="${v.year || ''}" placeholder="${L('to show age', 'pour l’âge')}"></label></div>
+    <div><div class="lbl-t">${L('Remind me', 'Me rappeler')}</div><div class="chips" id="bdRem">${BD_REM.map(([d, en, fr]) => `<button type="button" class="chip${rem.includes(d) ? ' on' : ''}" data-d="${d}" aria-pressed="${rem.includes(d)}">${L(en, fr)}</button>`).join('')}</div></div>
+    <label>${L('Gift ideas or notes', 'Idées cadeaux ou notes')}<textarea class="inp" name="notes" placeholder="${esc(L('e.g. loves candles, new book by her favourite author', 'ex. aime les chandelles'))}">${esc(v.notes || '')}</textarea></label>
+    <div class="form-foot">${b ? `<button type="button" class="btn danger" id="bdDel">${icon('trash')}${L('Delete', 'Supprimer')}</button>` : '<span></span>'}<button class="btn primary" type="submit">${L('Save', 'Enregistrer')}</button></div></form>`);
+  const f = $('#bdForm');
+  $('#bdRem').onclick = e => { const c = e.target.closest('[data-d]'); if (!c) return; const d = +c.dataset.d, i = rem.indexOf(d); i < 0 ? rem.push(d) : rem.splice(i, 1); c.classList.toggle('on', i < 0); c.setAttribute('aria-pressed', i < 0); };
+  const fr = $('#bdFriends'); if (fr) fr.onclick = e => { const c = e.target.closest('[data-n]'); if (c) f.name.value = c.dataset.n; };
+  if (b) $('#bdDel').onclick = () => { closeSheet(true); change(L(`Removed ${b.name}'s birthday`, `Anniversaire de ${b.name} retiré`), () => { S.birthdays = S.birthdays.filter(x => x.id !== id); }); };
+  f.onsubmit = ev => { ev.preventDefault(); const name = f.name.value.trim(), month = +f.month.value, day = clamp(+f.day.value || 1, 1, 31), year = +f.year.value || ''; if (!name) return;
+    closeSheet(true); const rec = { name, month, day, year, remind: rem.sort((a, c) => a - c), notes: f.notes.value.trim() };
+    change(b ? L('Birthday saved', 'Anniversaire enregistré') : L(`Added ${name}'s birthday · ${bdDate(rec)}`, `Anniversaire de ${name} ajouté · ${bdDate(rec)}`), () => { if (b) Object.assign(b, rec); else (S.birthdays ||= []).push({ id: uid(), ...rec }); });
+  };
+}
+
+function birthdaysView() {
+  const list = bdSorted(), soon = list.filter(b => b.nx.days <= 30);
+  const byMonth = {}; for (const b of (S.birthdays || []).slice().sort((a, c) => a.month - c.month || a.day - c.day)) (byMonth[b.month] ||= []).push({ ...b, nx: nextBirthday(b) });
+  const row = b => `<button class="li bd-row${b.nx.days === 0 ? ' today' : ''}" style="width:100%;text-align:left" data-act="bdEdit" data-id="${b.id}"><span class="bd-date"><b>${b.day}</b><span>${esc(MONTHS_LONG()[b.month - 1].slice(0, 3))}</span></span><span class="grow"><span class="t">${esc(b.name)}</span><span class="s">${[bdTurns(b), b.notes ? esc(b.notes.slice(0, 60)) : ''].filter(Boolean).join(' · ')}</span></span><span class="bd-when">${bdWhen(b.nx.days)}</span></button>`;
+  return `<div class="head"><div><h1>${L('Birthdays', 'Anniversaires')}</h1><div class="date">${list.length ? L(`${plural(list.length, 'birthday')} · next: ${esc(list[0].name)}, ${bdWhen(list[0].nx.days).toLowerCase()}`, `${list.length} anniversaire(s) · prochain : ${esc(list[0].name)}, ${bdWhen(list[0].nx.days).toLowerCase()}`) : L('Never forget one again', 'Ne plus jamais en oublier un')}</div></div>
+    <div class="head-actions"><button class="btn" data-act="bdIcs">${icon('bell')}${L('Add to Apple Calendar', 'Ajouter au Calendrier')}</button><button class="btn primary" data-act="bdNew">${icon('plus')}${L('Birthday', 'Anniversaire')}</button></div></div>
+  <div class="grid">
+    <section class="card span-12"><div class="card-h"><h3>${L('Coming up', 'À venir')} <small>${L('next 30 days', '30 prochains jours')}</small></h3></div>
+      ${soon.length ? `<div class="list">${soon.map(row).join('')}</div>` : `<div class="empty">${list.length ? L('No birthdays in the next 30 days.', 'Aucun anniversaire dans les 30 prochains jours.') : L('Add the birthdays you want to remember. Glow reminds you on the day and ahead of time, so you have time to plan a gift or a message.', 'Ajoute les anniversaires à retenir. Glow te le rappelle le jour même et à l’avance, pour prévoir un cadeau ou un message.')}</div>`}</section>
+    ${list.length ? `<section class="card span-12"><div class="card-h"><h3>${L('All year', 'Toute l’année')}</h3></div><div class="bd-months">${Object.keys(byMonth).map(m => `<div><div class="sec-t">${esc(MONTHS_LONG()[m - 1])}</div><div class="list">${byMonth[m].map(row).join('')}</div></div>`).join('')}</div></section>` : ''}
+    <section class="card span-12"><p class="muted" style="margin:0;font-size:14px">${L('Reminders pop up in Glow at 9 am while it is open. For iPhone reminders even when Glow is closed, tap Add to Apple Calendar once on your Mac: each birthday repeats every year with its reminders. Tip: you can also type "Dad\'s birthday march 3" in the Add box.', 'Les rappels apparaissent dans Glow à 9 h quand il est ouvert. Pour des rappels sur iPhone même Glow fermé, touche Ajouter au Calendrier une fois sur ton Mac : chaque anniversaire se répète chaque année avec ses rappels. Astuce : tu peux aussi écrire « anniversaire de Papa 3 mars » dans la boîte Ajouter.')}</p></section>
+  </div>`;
+}
+function birthdaysCard() {
+  const soon = bdSorted().filter(b => b.nx.days <= 14);
+  if (!soon.length) return '';
+  return `<section class="card span-4"><div class="card-h"><h3>${L('Birthdays', 'Anniversaires')}</h3><button class="btn sm" data-act="go" data-v="birthdays">${L('All', 'Tous')}</button></div>
+    <div class="list">${soon.slice(0, 4).map(b => `<button class="li bd-row${b.nx.days === 0 ? ' today' : ''}" style="width:100%;text-align:left" data-act="bdEdit" data-id="${b.id}"><span class="h-ic">${icon('gift')}</span><span class="grow"><span class="t">${esc(b.name)}</span><span class="s">${bdDate(b)}${b.nx.age ? ' · ' + bdTurns(b) : ''}</span></span><span class="bd-when">${bdWhen(b.nx.days)}</span></button>`).join('')}</div></section>`;
+}
+/* reminders while Glow is open: 9:00 on the day and on each chosen day before */
+function birthdayTick() {
+  if (nowMin() < 9 * 60) return;
+  const t = todayKey(), yr = t.slice(0, 4), sent = (S.ui.bdSent ||= {});
+  for (const b of bdSorted()) for (const r of (b.remind || [])) {
+    if (b.nx.days !== r) continue; const key = `${b.id}-${b.nx.date}-${r}`; if (sent[key]) continue;
+    sent[key] = Date.now(); save();
+    notify(r === 0 ? L(`It's ${b.name}'s birthday!`, `C'est l'anniversaire de ${b.name} !`) : L(`${b.name}'s birthday ${r === 1 ? 'is tomorrow' : `in ${r} days`}`, `Anniversaire de ${b.name} ${r === 1 ? 'demain' : `dans ${r} jours`}`),
+      [bdTurns(b), r === 0 ? L('Send a message or give a call.', 'Envoie un message ou appelle.') : b.notes ? L(`Gift ideas: ${b.notes}`, `Idées : ${b.notes}`) : L('Time to plan a gift or a message.', 'Le temps de prévoir un cadeau ou un message.')].filter(Boolean).join(' · '), 'bd' + b.id);
+  }
+  for (const k in sent) if (!k.includes(yr) && Date.now() - sent[k] > 40 * 864e5) delete sent[k];
+}
+setInterval(() => { if (S?.ui?.welcomed) birthdayTick(); }, 60e3); setTimeout(() => { if (S?.ui?.welcomed) birthdayTick(); }, 4000);
+/* yearly all-day events with alarms at 9 am, for Apple Calendar */
+function birthdaysICS() {
+  const list = S.birthdays || []; if (!list.length) { toast(L('Add a birthday first.', 'Ajoute d’abord un anniversaire.')); return; }
+  const out = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Glow dashboard//EN', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:Glow birthdays'];
+  for (const b of list) { const nx = nextBirthday(b), d = nx.date.replace(/-/g, '');
+    const ev = ['BEGIN:VEVENT', `UID:bd-${b.id}@glow`, `DTSTAMP:${ymd(new Date()).replace(/-/g, '')}T000000`, `DTSTART;VALUE=DATE:${d}`, `DTEND;VALUE=DATE:${nextKey(nx.date).replace(/-/g, '')}`, 'RRULE:FREQ=YEARLY', `SUMMARY:${icsEsc(L(`${b.name}'s birthday`, `Anniversaire de ${b.name}`))}`, 'TRANSP:TRANSPARENT'];
+    if (b.notes) ev.push(`DESCRIPTION:${icsEsc(L('Gift ideas: ', 'Idées cadeaux : ') + b.notes)}`);
+    for (const r of (b.remind || [])) ev.push('BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsEsc(r ? L(`${b.name}'s birthday in ${r} day${r > 1 ? 's' : ''}`, `Anniversaire de ${b.name} dans ${r} jour(s)`) : L(`${b.name}'s birthday today`, `Anniversaire de ${b.name} aujourd'hui`))}`, `TRIGGER:${r ? `-PT${r * 24 - 9}H` : 'PT9H'}`, 'END:VALARM');
+    ev.push('END:VEVENT'); out.push(ev.join('\r\n')); }
+  out.push('END:VCALENDAR');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([out.join('\r\n')], { type: 'text/calendar' })); a.download = 'glow-birthdays.ics'; document.body.appendChild(a); a.click(); a.remove();
+  toast(L(`Saved glow-birthdays.ics with ${plural(list.length, 'birthday')}. Open it and tap Add All. Do it once; they repeat every year.`, `glow-birthdays.ics enregistré (${list.length}). Ouvre-le et touche Tout ajouter. Une seule fois : ils se répètent chaque année.`));
+}
+/* "Maya's birthday dec 20" / "anniversaire de Papa 3 mars" in the Add box */
+function birthdayFromParse(raw, p) {
+  const low = raw.toLowerCase();
+  if (!/\b(birthday|bday|b-day|anniversaire|fête de)\b/.test(low) || !p) return p;
+  const date = p.date || p.deadline; if (!date) return p;
+  let name = '';
+  let m = raw.match(/^\s*(.+?)['’]s\s+(birthday|bday|b-day)/i) || raw.match(/\b(?:birthday|bday)\s+(?:of\s+|for\s+)?([A-Za-zÀ-ÿ' -]+?)\s+(?:on\s+)?(?:\d|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i) || raw.match(/\b(?:anniversaire|fête)\s+(?:de\s+|d['’])([A-Za-zÀ-ÿ' -]+?)\s+(?:le\s+)?\d/i);
+  if (m) name = m[1].trim(); if (!name) return p;
+  name = name.replace(/^(my|mon|ma)\s+/i, ''); name = name[0].toUpperCase() + name.slice(1);
+  const d = parseYmd(date);
+  return { kind: 'birthday', name, month: d.getMonth() + 1, day: d.getDate(), desc: L(`Birthday: ${name}, ${bdDate({ month: d.getMonth() + 1, day: d.getDate() })}`, `Anniversaire : ${name}, ${bdDate({ month: d.getMonth() + 1, day: d.getDate() })}`) };
+}
+function addBirthdayParsed(p) {
+  const ex = (S.birthdays || []).find(b => b.name.toLowerCase() === p.name.toLowerCase());
+  if (ex) return change(L(`Updated ${ex.name}'s birthday`, `Anniversaire de ${ex.name} mis à jour`), () => { ex.month = p.month; ex.day = p.day; });
+  const rec = { id: uid(), name: p.name, month: p.month, day: p.day, year: '', remind: [0, 7], notes: '' };
+  change(L(`Added ${p.name}'s birthday · ${bdDate(rec)}`, `Anniversaire de ${p.name} ajouté · ${bdDate(rec)}`), () => (S.birthdays ||= []).push(rec), { extra: { label: L('Edit', 'Modifier'), fn: () => birthdaySheet(rec.id) } });
+}
+const BD_ACTS = { bdNew: () => { closeSheet(true); birthdaySheet(); }, bdEdit: el => birthdaySheet(el.dataset.id), bdIcs: () => birthdaysICS() };
 
 /* ---------- Glow game: XP, levels, daily quests, weekly boss, badges, rewards ----------
    Everything is worked out from her real data (logs, check-ins, tasks), so Undo and sync
@@ -3939,6 +4052,7 @@ function weekDashView() {
   const past = keys.filter(k => k <= t), isNow = keys.includes(t);
   const items = k => [...eventsOn(k).filter(notRoutine).map(e => ({ t: e.allDay ? '' : e.start, title: e.title, cat: e.cat, act: `data-act="eventSheet" data-id="${e.id}" data-occ="${e.occ}"` })),
     ...S.tasks.filter(x => x.deadline === k).map(x => ({ t: 'Due', title: x.title, cat: x.cat, done: x.status === 'done', act: `data-act="taskSheet" data-id="${x.id}"` })),
+    ...(S.birthdays || []).filter(b => nextBirthday(b, k).days === 0).map(b => ({ t: '', title: L(`${b.name}'s birthday`, `Anniversaire de ${b.name}`), cat: 'personal', act: `data-act="bdEdit" data-id="${b.id}"` })),
     ...S.countdowns.filter(c => c.date === k).map(c => ({ t: '', title: c.title, cat: c.cat, act: `data-act="countdownSheet" data-id="${c.id}"` }))];
   const counts = keys.map(k => items(k).filter(i => !i.done).length), busiest = Math.max(...counts);
   const free = keys.filter((k, i) => k >= t && !eventsOn(k).filter(e => !e.auto).some(e => !e.allDay && toMin(e.end) > 17 * 60)).map(k => DOW[parseYmd(k).getDay()].slice(0, 3));
@@ -4003,6 +4117,7 @@ function meNav(html) {
   return html.replace('<div class="grid">', nav + '<div class="grid">');
 }
 const WHATS_NEW = [
+  ['Birthdays', 'A Birthdays tab with reminders on the day and ahead of time, upcoming birthdays on Today, and one tap to add them all to Apple Calendar.'],
   ['Weekly review', 'Four short steps on Sunday: your week in numbers and wins, two lines of reflection, loose ends, then plan next week. +40 XP.'],
   ['Undo history', 'History > Undo history (or Cmd+Z on your Mac) lists your recent changes. Tap one to go back to just before it.'],
   ['Courses', 'School > Add a course: class times and weekly study goal. Plan my week adds study time for each course.'],
@@ -4027,8 +4142,8 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- shell ---------- */
-const NAV = [['today', 'Today', 'sun'], ['game', 'Level up', 'spark'], ['weekdash', 'My week', 'cal'], ['work', 'Work', 'brief'], ['projects', 'Projects', 'flag'], ['school', 'School', 'cap'], ['study', 'Study', 'clock'], ['notes', 'Notes', 'pencil'], ['goals', 'Goals', 'target'], ['books', 'Books', 'books'], ['friends', 'Friends', 'users'], ['history', 'History', 'list'], ['me', 'Me', 'user']];
-const VIEWS = { review: reviewView, history: historyView, game: gameView, today: todayView, evening: eveningView, week: weekView, weekdash: weekDashView, work: workView, projects: projectsView, study: studyView, school: schoolView, notes: notesView, goals: goalsView, books: booksView, friends: friendsView, me: meView };
+const NAV = [['today', 'Today', 'sun'], ['game', 'Level up', 'spark'], ['weekdash', 'My week', 'cal'], ['work', 'Work', 'brief'], ['projects', 'Projects', 'flag'], ['school', 'School', 'cap'], ['study', 'Study', 'clock'], ['notes', 'Notes', 'pencil'], ['goals', 'Goals', 'target'], ['books', 'Books', 'books'], ['friends', 'Friends', 'users'], ['birthdays', 'Birthdays', 'gift'], ['history', 'History', 'list'], ['me', 'Me', 'user']];
+const VIEWS = { birthdays: birthdaysView, review: reviewView, history: historyView, game: gameView, today: todayView, evening: eveningView, week: weekView, weekdash: weekDashView, work: workView, projects: projectsView, study: studyView, school: schoolView, notes: notesView, goals: goalsView, books: booksView, friends: friendsView, me: meView };
 function shell() {
   document.body.innerHTML = `<div class="bg"></div><div class="app"><nav class="side" aria-label="Sections"><div class="brand"><div class="logo">${icon('spark')}</div><div><b>Glow</b><span>dashboard</span></div></div>
     <button class="btn" style="margin:0 6px 12px;justify-content:flex-start" data-act="search">${icon('search')}<span>${L('Search', 'Rechercher')}</span><span class="muted" style="margin-left:auto;font-size:13px">⌘K</span></button><div class="nav">${NAV.map(([id, n, ic]) => `<button data-act="go" data-v="${id}"><span class="ic">${icon(ic)}</span>${n}</button>`).join('')}</div>
@@ -4042,7 +4157,7 @@ function devicesLine() {
   const on = !!SY?.token, bad = on && SY.err && SY.err !== 'net';
   return `<div class="dev-line${bad ? ' bad' : ''}"><span class="dot" style="${!on ? 'background:var(--muted)' : bad ? 'background:#ff4f9a' : ''}"></span><div class="grow"><b>${on ? esc(syncText()) : L('Only on this device', 'Seulement sur cet appareil')}</b><div class="muted" style="font-size:13px">${on ? L('Your Mac and iPhone share everything.', 'Ton Mac et ton iPhone partagent tout.') : L('Turn on sync to see the same things on your Mac and iPhone.', 'Active la synchro pour voir la même chose sur Mac et iPhone.')}</div></div>${on ? `<button class="btn sm" data-act="syncNowBtn">${L('Sync now', 'Synchroniser')}</button>` : `<button class="btn sm primary" data-act="moreGo" data-v="me">${L('Set up', 'Configurer')}</button>`}</div>`;
 }
-const TAB_CHOICES = ['game', 'work', 'study', 'projects', 'school', 'notes'];
+const TAB_CHOICES = ['game', 'work', 'study', 'projects', 'school', 'notes', 'birthdays'];
 const tabSlotId = () => TAB_CHOICES.includes(S.ui.tab4) ? S.ui.tab4 : 'game';
 function tabSlot() { const n = NAV.find(x => x[0] === tabSlotId()); return `<button data-act="go" data-v="${n[0]}">${icon(n[2])}${n[0] === 'game' ? L('Level', 'Niveau') : n[1]}</button>`; }
 function render() {
@@ -4199,7 +4314,7 @@ const A = {
   syncOff: () => ask('Turn off sync on this device?', 'Your data stays on this device and in your private storage. This device just stops syncing.', 'Turn off', () => { SY = null; localStorage.removeItem(SYNC_KEY); syncFoot(); render(); }),
   welcomeDone: () => { S.settings.name = ($('#wName')?.value || '').trim() || S.settings.name; S.ui.welcomed = true; save(); go('today'); }
 };
-Object.assign(A, GAME_ACTS, WP_ACTS, LOG_ACTS, REVIEW_ACTS, COURSE_ACTS);
+Object.assign(A, GAME_ACTS, WP_ACTS, LOG_ACTS, REVIEW_ACTS, COURSE_ACTS, BD_ACTS);
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]'); if (!el || el.tagName === 'FORM') return;
   if (el.tagName === 'LABEL') return;
@@ -4209,7 +4324,7 @@ document.addEventListener('submit', e => {
   const f = e.target; if (f.dataset.actSubmit !== 'quick') return;
   e.preventDefault(); const inp = $('#qaIn'), v = expandAliases(inp.value); if (!v.trim()) return;
   const list = extractTasks(v);
-  if (list.length >= 2 || (list.length === 1 && !safeParse(v)?.kind?.match(/event|log|water|meds|screen|reached/))) { inp.value = ''; $('#qaHint').textContent = ''; rememberTyped(v); planSheet(v); return; }
+  if (list.length >= 2 || (list.length === 1 && !safeParse(v)?.kind?.match(/event|log|water|meds|screen|reached|birthday|countdown/))) { inp.value = ''; $('#qaHint').textContent = ''; rememberTyped(v); planSheet(v); return; }
   const p = safeParse(v); if (!p) { toast("Sorry, I didn't get that. Try the + menu."); return; }
   inp.value = ''; $('#qaHint').textContent = ''; rememberTyped(v); applyParsed(p, v);
 });
