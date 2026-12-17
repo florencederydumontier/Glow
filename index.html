@@ -461,6 +461,9 @@ input[type=date].inp,input[type=time].inp{min-width:0;max-width:100%}
 .bd-row.today .bd-date{background:var(--grad-text);color:#fff;border-color:transparent}.bd-row.today .bd-date span{color:#fff}
 .bd-months{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:4px 18px}
 #bdRem .chip.on{background:var(--grad-text);color:#fff;border-color:transparent}
+.pk-row{gap:10px;align-items:center;min-height:54px}.pk-row .grow{display:flex;flex-direction:column;min-width:0}.pk-row .s{font-size:13px;color:var(--muted)}.pk-row .s b{color:var(--link);font-weight:700}
+.pk-row.on{background:linear-gradient(135deg,rgba(177,75,255,.12),rgba(255,95,168,.12));border-radius:14px}
+.pk-row>svg{width:18px;height:18px;color:var(--muted);flex:none}
 /* ---------- phone helpers ---------- */
 .phone{display:none!important}
 @media (max-width:900px){.phone{display:inline-flex!important}}
@@ -1724,16 +1727,16 @@ function nextCard() {
       <div class="ttl">${tm.phase === 'work' ? esc(t && nextStep(t) ? nextStep(t).title : t?.title || 'Focus') : 'Stand up, stretch, drink some water'}</div>${tm.phase === 'work' && t && nextStep(t) ? `<div class="muted">${esc(t.title)}</div>` : ''}<div class="timer" id="timerText">${timerLeft()}</div></div>
       <div class="hero-btns">${tm.phase === 'work' && t ? (nextStep(t) ? `<button class="btn white" data-act="stepDone">Step done</button>` : `<button class="btn white" data-act="timerDoneTask">Task done</button>`) : ''}<button class="btn ghost-w" data-act="timerStop">Stop</button></div></div></section>`;
   }
-  const list = nextList();
-  if (!list.length) return `<section class="card hero span-5"><div class="muted">Do this next</div><div class="ttl">Nothing waiting. Enjoy it.</div><button class="btn white" data-act="taskSheet">${icon('plus')}Add a task</button></section>`;
-  const t = list[nextOffset % list.length];
+  const list = nextList(), pick = focusTask();
+  if (!list.length && !pick) return `<section class="card hero span-5"><div class="muted">Do this next</div><div class="ttl">Nothing waiting. Enjoy it.</div><button class="btn white" data-act="taskSheet">${icon('plus')}Add a task</button></section>`;
+  const t = pick || list[nextOffset % list.length];
   const late = t.deadline && t.deadline < todayKey();
   const st = nextStep(t), all = (t.steps || []).length, k = all - (t.steps || []).filter(s => !s.done).length + 1;
   const est = st ? `step ${k} of ${all} · about ${st.min} min` : +t.estH ? `about ${fmtDur(Math.round(t.estH * 60))}` : '';
-  return `<section class="card hero span-5"><div class="hero-row"><div style="min-width:0"><div class="muted">Do this next</div><div class="ttl">${esc(st ? st.title : t.title)}</div>
+  return `<section class="card hero span-5"><div class="hero-row"><div style="min-width:0"><div class="muted">${pick ? L('Your pick', 'Ton choix') : L('Suggested next', 'Suggestion')}${pick ? '' : ` · ${esc(suggestReason(t))}`}</div><div class="ttl">${esc(st ? st.title : t.title)}</div>
     <div class="muted">${[st ? esc(t.title) : '', esc(catName(t.job || t.cat)), t.deadline ? (late ? 'from ' + fmtMD(t.deadline) : 'due ' + fmtShort(t.deadline)) : '', est].filter(Boolean).join(' · ')}</div></div>
     <div class="hero-btns"><button class="btn white" data-act="timerStart" data-id="${t.id}">${icon('play')}Start ${st ? st.min : S.settings.focusWork}:00</button>${!all ? `<button class="btn ghost-w" data-act="taskSheet" data-id="${t.id}">Split into steps</button>` : ''}
-    <button class="btn ghost-w" data-act="projFocus" data-id="${t.id}">Study mode</button><button class="btn ghost-w" data-act="notNow">Not now</button></div></div></section>`;
+    <button class="btn ghost-w" data-act="projFocus" data-id="${t.id}">Study mode</button>${pick ? `<button class="btn ghost-w" data-act="focusPick">${L('Change', 'Changer')}</button><button class="btn ghost-w" data-act="focusClear">${L('Back to suggestions', 'Suggestions')}</button>` : `<button class="btn ghost-w" data-act="focusPick">${L('Pick something else', 'Choisir autre chose')}</button><button class="btn ghost-w" data-act="notNow">Not now</button>`}</div></div></section>`;
 }
 function timerLeft() { const tm = S.ui.timer; if (!tm) return ''; const s = Math.max(0, Math.round((tm.ends - Date.now()) / 1000)); return `${pad(Math.floor(s / 60))}:${pad(s % 60)}`; }
 function waterCard() {
@@ -2921,9 +2924,9 @@ function workOnHeader(p, t, step) {
   if (t) { main = step ? step.title : t.title; sub = [step ? t.title : '', p.goal && p.goal !== main ? L('Goal: ', 'Objectif : ') + p.goal : '', step?.min ? `${step.min} min` : ''].filter(Boolean).join(' · '); }
   else if (p.goal) { main = p.goal; sub = p.subject || ''; }
   else if (p.subject) { main = p.subject; sub = L('Write a goal for this session below to make it concrete.', 'Écris un objectif pour cette séance ci-dessous.'); }
-  else { const n = nextList()[0]; kick = L('Suggested next', 'Suggestion'); if (n) { const ns = nextStep(n); main = ns ? ns.title : n.title; sub = [ns ? n.title : '', n.deadline ? L('due ', 'pour le ') + fmtShort(n.deadline) : ''].filter(Boolean).join(' · '); btn = `<button class="btn white" data-act="pomoTask" data-id="${n.id}">${L('Work on this', 'Travailler là-dessus')}</button>`; } else { main = L('Pick a subject or write a goal', 'Choisis un sujet ou écris un objectif'); } }
+  else { const n = nextList()[0]; kick = n ? L(`Suggested next · ${suggestReason(n)}`, `Suggestion · ${suggestReason(n)}`) : L('Suggested next', 'Suggestion'); if (n) { const ns = nextStep(n); main = ns ? ns.title : n.title; sub = [ns ? n.title : '', n.deadline ? L('due ', 'pour le ') + fmtShort(n.deadline) : ''].filter(Boolean).join(' · '); btn = `<button class="btn white" data-act="pomoTask" data-id="${n.id}">${L('Work on this', 'Travailler là-dessus')}</button><button class="btn white" data-act="focusPick">${L('Choose something else', 'Choisir autre chose')}</button>`; } else { main = L('Pick a subject or write a goal', 'Choisis un sujet ou écris un objectif'); } }
   return `<section class="card span-12 work-on"><div class="wo-in"><div class="grow"><div class="wo-kick">${icon('target')}${esc(kick)}</div><div class="wo-main">${esc(main)}</div>${sub ? `<div class="wo-sub">${esc(sub)}</div>` : ''}</div>
-    <div class="wo-btns">${btn}${step ? `<button class="btn white" data-act="pomoStep">${icon('check')}${L('Step done', 'Étape terminée')}</button>` : ''}<button class="btn white fm-enter" data-act="pomoFull">${icon('target')}${L('Full focus', 'Plein écran')}</button><button class="btn white fm-exit" data-act="pomoExit">${icon('x')}${L('Exit focus', 'Quitter le focus')}</button></div></div></section>`;
+    <div class="wo-btns">${btn}${btn ? '' : `<button class="btn white" data-act="focusPick">${icon('pencil')}${L('Change', 'Changer')}</button>`}${t || p.subject ? `<button class="btn white" data-act="focusClear">${L('Clear', 'Effacer')}</button>` : ''}${step ? `<button class="btn white" data-act="pomoStep">${icon('check')}${L('Step done', 'Étape terminée')}</button>` : ''}<button class="btn white fm-enter" data-act="pomoFull">${icon('target')}${L('Full focus', 'Plein écran')}</button><button class="btn white fm-exit" data-act="pomoExit">${icon('x')}${L('Exit focus', 'Quitter le focus')}</button></div></div></section>`;
 }
 
 /* ---------- Projects: progress, board (To do / Doing / Done), time spent, notes ---------- */
@@ -3540,6 +3543,62 @@ function addBirthdayParsed(p) {
   change(L(`Added ${p.name}'s birthday · ${bdDate(rec)}`, `Anniversaire de ${p.name} ajouté · ${bdDate(rec)}`), () => (S.birthdays ||= []).push(rec), { extra: { label: L('Edit', 'Modifier'), fn: () => birthdaySheet(rec.id) } });
 }
 const BD_ACTS = { bdNew: () => { closeSheet(true); birthdaySheet(); }, bdEdit: el => birthdaySheet(el.dataset.id), bdIcs: () => birthdaysICS() };
+
+/* ---------- Choose what to work on: suggestions first, but she picks (task, project, course or anything) ---------- */
+let pickProj = null;
+function focusTask() { const id = pomo().taskId; const t = id && S.tasks.find(x => x.id === id); return t && t.status !== 'done' ? t : null; }
+function suggestReason(t) {
+  const tk = todayKey(), nm = nowMin();
+  const blk = eventsOn(tk).find(e => e.taskId === t.id && !e.allDay && toMin(e.end) > nm);
+  if (blk) return toMin(blk.start) <= nm ? L('Planned right now', 'Planifié maintenant') : L(`Planned at ${fmt12(blk.start)}`, `Planifié à ${fmt12(blk.start)}`);
+  if (t.deadline && t.deadline < tk) return L(`Late since ${fmtShort(t.deadline)}`, `En retard depuis ${fmtShort(t.deadline)}`);
+  if (t.deadline) return L(`Due ${fmtShort(t.deadline)}`, `Pour le ${fmtShort(t.deadline)}`);
+  if (t.status === 'ip') return L('In progress', 'En cours');
+  return L('Next on your list', 'Suivant sur ta liste');
+}
+function pickRow(t, reason) {
+  const on = pomo().taskId === t.id, st = nextStep(t);
+  return `<button class="li pk-row${on ? ' on' : ''}" style="width:100%;text-align:left" data-pick-task="${t.id}"><span class="check${on ? ' on' : ''}">${on ? icon('check') : ''}</span><span class="grow"><span class="t">${esc(t.title)}</span><span class="s">${[reason ? `<b>${esc(reason)}</b>` : '', esc(catName(t.job || t.cat)), t.project ? esc(t.project) : '', st ? esc(L(`next: ${st.title}`, `suite : ${st.title}`)) : ''].filter(Boolean).join(' · ')}</span></span></button>`;
+}
+function focusPicker(back) {
+  const draw = q => {
+    q = (q || '').trim().toLowerCase(); const hit = s => !q || (s || '').toLowerCase().includes(q);
+    const open = openTasks().filter(t => hit(t.title) || hit(t.project) || hit(catName(t.job || t.cat)));
+    if (pickProj) { const pr = S.projects.find(x => x.id === pickProj), list = open.filter(t => (t.project || '').toLowerCase() === pr.name.toLowerCase());
+      return `<button class="btn sm" data-pk-back>${icon('chevL')}${L('All', 'Tout')}</button><h3 style="margin:12px 0 6px">${esc(pr.name)}</h3>
+        <button class="li pk-row" style="width:100%;text-align:left" data-pick-subj="${esc(pr.name)}"><span class="h-ic">${icon('flag')}</span><span class="grow"><span class="t">${L('The whole project', 'Le projet en entier')}</span><span class="s">${L('No specific task', 'Sans tâche précise')}</span></span></button>
+        <div class="list">${list.map(t => pickRow(t)).join('') || `<div class="empty">${L('No open tasks in this project.', 'Aucune tâche ouverte.')}</div>`}</div>`; }
+    const sug = q ? [] : nextList().slice(0, 3);
+    const groups = {}; for (const t of open) (groups[catName(t.job || t.cat)] ||= []).push(t);
+    const projs = (S.projects || []).filter(p => p.status !== 'done' && hit(p.name)), courses = (S.courses || []).filter(c => hit(c.name));
+    return `${sug.length ? `<div class="sec-t">${L('Suggested for you', 'Suggestions')}</div><div class="list">${sug.map(t => pickRow(t, suggestReason(t))).join('')}</div>` : ''}
+      ${projs.length ? `<div class="sec-t">${L('Projects', 'Projets')}</div><div class="list">${projs.map(p => { const n = openTasks().filter(t => (t.project || '').toLowerCase() === p.name.toLowerCase()).length; return `<button class="li pk-row" style="width:100%;text-align:left" data-pk-proj="${p.id}"><span class="h-ic">${icon('flag')}</span><span class="grow"><span class="t">${esc(p.name)}</span><span class="s">${L(`${n} open task${n === 1 ? '' : 's'}`, `${n} tâche(s) ouverte(s)`)}</span></span>${icon('chevR')}</button>`; }).join('')}</div>` : ''}
+      ${courses.length ? `<div class="sec-t">${L('Courses', 'Cours')}</div><div class="list">${courses.map(c => `<button class="li pk-row${pomo().subject === c.name && !pomo().taskId ? ' on' : ''}" style="width:100%;text-align:left" data-pick-subj="${esc(c.name)}" data-study="1"><span class="h-ic">${icon('cap')}</span><span class="grow"><span class="t">${esc(c.name)}</span><span class="s">${L('Study time', "Temps d'étude")}</span></span></button>`).join('')}</div>` : ''}
+      ${Object.entries(groups).map(([g, list]) => `<div class="sec-t">${esc(g)} <span class="muted">· ${list.length}</span></div><div class="list">${list.map(t => pickRow(t)).join('')}</div>`).join('') || (q ? `<div class="empty">${L('Nothing matches. Use it as a subject below.', 'Aucun résultat. Utilise-le comme sujet ci-dessous.')}</div>` : '')}`;
+  };
+  openSheet(`${sheetHead(L('What are you working on?', 'Sur quoi travailles-tu ?'))}<p class="muted" style="margin-top:-6px">${L('Glow suggests, you decide. Your choice stays until you change it.', 'Glow suggère, tu décides. Ton choix reste jusqu’à ce que tu le changes.')}</p>
+    <input class="inp" id="pkQ" placeholder="${esc(L('Search tasks and projects', 'Chercher tâches et projets'))}" autocomplete="off" style="margin-bottom:6px">
+    <div id="pkOut">${draw('')}</div>
+    <form class="row pk-else" id="pkElse" style="flex-wrap:nowrap;margin-top:14px"><input class="inp" name="s" placeholder="${esc(L('Something else (e.g. emails, reading notes)', 'Autre chose (ex. courriels)'))}" style="flex:1"><button class="btn">${L('Use this', 'Utiliser')}</button></form>
+    ${focusTask() || pomo().subject ? `<button class="btn" style="margin-top:10px" data-pk-clear>${icon('x')}${L('Clear my choice, go back to suggestions', 'Effacer mon choix, revenir aux suggestions')}</button>` : ''}`, { onClose: () => { pickProj = null; } });
+  const out = $('#pkOut'), q = $('#pkQ');
+  q.oninput = () => { out.innerHTML = draw(q.value); };
+  $('#ov .sheet').addEventListener('click', e => {
+    const tk = e.target.closest('[data-pick-task]'), sj = e.target.closest('[data-pick-subj]'), pj = e.target.closest('[data-pk-proj]');
+    if (e.target.closest('[data-pk-back]')) { pickProj = null; out.innerHTML = draw(q.value); return; }
+    if (pj) { pickProj = pj.dataset.pkProj; out.innerHTML = draw(''); return; }
+    if (tk) { const t = S.tasks.find(x => x.id === tk.dataset.pickTask); setFocus({ taskId: t.id, subject: t.project || '' }, t.title); return; }
+    if (sj) { setFocus({ taskId: '', subject: sj.dataset.pickSubj, countAs: sj.dataset.study ? 'study' : '' }, sj.dataset.pickSubj); return; }
+    if (e.target.closest('[data-pk-clear]')) { setFocus({ taskId: '', subject: '', goal: '' }, ''); }
+  });
+  $('#pkElse').onsubmit = ev => { ev.preventDefault(); const v = ev.target.s.value.trim(); if (v) setFocus({ taskId: '', subject: v }, v); };
+}
+function setFocus(patch, label) {
+  pickProj = null; closeSheet(true);
+  const p = pomo(); Object.assign(p, { countAs: '', ...patch }); nextOffset = 0; save(); render();
+  toast(label ? L(`Working on: ${label}`, `Tu travailles sur : ${label}`) : L('Back to suggestions', 'Retour aux suggestions'));
+}
+const FOCUS_ACTS = { focusPick: () => focusPicker(), focusClear: () => setFocus({ taskId: '', subject: '', goal: '' }, '') };
 
 /* ---------- Glow game: XP, levels, daily quests, weekly boss, badges, rewards ----------
    Everything is worked out from her real data (logs, check-ins, tasks), so Undo and sync
@@ -4277,7 +4336,7 @@ const A = {
   pomoCount: el => { pomo().countAs = el.dataset.v; save(); render(); },
   pomoSubj: el => { const p = pomo(); p.countAs = ''; p.subject = p.subject === el.dataset.v ? '' : el.dataset.v; save(); render(); },
   pomoSubjNew: () => { openSheet(`${sheetHead(L('New subject', 'Nouveau sujet'))}<form class="form"><input class="inp" name="s" autofocus placeholder="${esc(L('e.g. Consumer Behaviour', 'ex. Comportement du consommateur'))}"><div class="form-foot"><span></span><button class="btn primary">${L('Use it', 'Utiliser')}</button></div></form>`); $('#ov form').onsubmit = ev => { ev.preventDefault(); const v = ev.target.s.value.trim(); closeSheet(true); if (v) { pomo().subject = v; save(); render(); } }; },
-  pomoTask: el => { const p = pomo(), t = S.tasks.find(x => x.id === el.dataset.id); if (p.taskId === el.dataset.id) p.taskId = ''; else { p.taskId = el.dataset.id; if (t?.project) p.subject = t.project; } save(); render(); },
+  pomoTask: el => { const p = pomo(), t = S.tasks.find(x => x.id === el.dataset.id); p.countAs = ''; if (p.taskId === el.dataset.id) p.taskId = ''; else { p.taskId = el.dataset.id; p.subject = t?.project || ''; } save(); render(); },
   pomoStep: () => { const t = S.tasks.find(x => x.id === pomo().taskId), s = t && nextStep(t); if (!s) return; change(L('Step done. Nice!', 'Étape faite. Bravo!'), () => { s.done = true; s.doneAt = todayKey(); if (!nextStep(t)) { t.status = 'done'; t.doneAt = todayKey(); } }); },
   parkDel: el => { const d = day(); d.parked = (d.parked || []).filter((_, i) => i !== +el.dataset.v); save(); render(); },
   parkTask: el => { const d = day(), txt = (d.parked || [])[+el.dataset.v]; if (!txt) return; change(L(`Added to-do: ${txt}`, `À faire ajouté : ${txt}`), () => { S.tasks.push({ id: uid(), title: txt, job: '', cat: guessCat(txt), assigned: todayKey(), deadline: '', estH: '', status: 'todo', notes: '', project: '', steps: [] }); d.parked = d.parked.filter((_, i) => i !== +el.dataset.v); }); },
@@ -4314,7 +4373,7 @@ const A = {
   syncOff: () => ask('Turn off sync on this device?', 'Your data stays on this device and in your private storage. This device just stops syncing.', 'Turn off', () => { SY = null; localStorage.removeItem(SYNC_KEY); syncFoot(); render(); }),
   welcomeDone: () => { S.settings.name = ($('#wName')?.value || '').trim() || S.settings.name; S.ui.welcomed = true; save(); go('today'); }
 };
-Object.assign(A, GAME_ACTS, WP_ACTS, LOG_ACTS, REVIEW_ACTS, COURSE_ACTS, BD_ACTS);
+Object.assign(A, GAME_ACTS, WP_ACTS, LOG_ACTS, REVIEW_ACTS, COURSE_ACTS, BD_ACTS, FOCUS_ACTS);
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]'); if (!el || el.tagName === 'FORM') return;
   if (el.tagName === 'LABEL') return;
