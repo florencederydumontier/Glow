@@ -143,7 +143,8 @@ main{min-width:0}
 .gd-h b{font-weight:800}
 .gi{width:100%;text-align:left;font-size:13px;line-height:1.25;padding:5px 7px;border-radius:9px;background:var(--card-hi);border-left:4px solid;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;min-height:30px}
 .gi span{font-weight:700;margin-right:4px}
-.gi.done{text-decoration:line-through;opacity:.55}
+.gi.done{text-decoration:line-through;opacity:.7}
+:root[data-theme=dark] .gi{background:rgba(20,8,28,.6)}
 .gi.more{border-left-color:transparent;color:var(--link);font-weight:700}
 .legend{display:flex;gap:14px;font-size:14px;color:var(--muted)}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
@@ -231,7 +232,8 @@ body.focusmode .pomo-card{grid-column:1/-1;max-width:720px;margin:6vh auto 0;wid
 .ev b{display:block;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .now{position:absolute;left:52px;right:0;height:2px;background:#ff4f9a;z-index:2;pointer-events:none}
 .now::before{content:"";position:absolute;left:-5px;top:-4px;width:10px;height:10px;border-radius:50%;background:#ff4f9a}
-.allday{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.allday{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;min-width:0}
+.allday .tag{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
 
 /* week */
 .wk{display:grid;grid-template-columns:56px repeat(7,minmax(0,1fr));gap:0}
@@ -464,6 +466,13 @@ input[type=date].inp,input[type=time].inp{min-width:0;max-width:100%}
 .pk-row{gap:10px;align-items:center;min-height:54px}.pk-row .grow{display:flex;flex-direction:column;min-width:0}.pk-row .s{font-size:13px;color:var(--muted)}.pk-row .s b{color:var(--link);font-weight:700}
 .pk-row.on{background:linear-gradient(135deg,rgba(177,75,255,.12),rgba(255,95,168,.12));border-radius:14px}
 .pk-row>svg{width:18px;height:18px;color:var(--muted);flex:none}
+.tmr-card{border:2px solid rgba(177,75,255,.35)}
+.tmr-top{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.tmr-wake,.tmr-sleep{padding:14px 16px;border-radius:18px;background:var(--pill);border:1px solid var(--pill-b)}
+.tmr-wake .big,.tmr-sleep .big{font-size:30px;margin:2px 0}
+.tmr-ev{gap:10px;align-items:center;min-height:44px}.tmr-t{min-width:72px;font-weight:700;font-size:14px}
+.tmr-ev .cbar{width:4px;height:24px;border-radius:4px;flex:none}
+@media (max-width:640px){.tmr-top{grid-template-columns:1fr}.tmr-wake .big,.tmr-sleep .big{font-size:26px}}
 /* ---------- phone helpers ---------- */
 .phone{display:none!important}
 @media (max-width:900px){.phone{display:inline-flex!important}}
@@ -682,7 +691,7 @@ const DEFAULT_SETTINGS = () => ({
   name: '', theme: 'auto', preset: 'pink', blur: 22,
   wake: '08:00', bedtime: '23:00', bedNudge: 30,
   medsReminders: true, medsFirst: '08:15', medsRepeat: 30,
-  bedReminder: true, evRemind: 10,
+  bedReminder: true, evRemind: 10, getReady: 60, sleepGoal: 480,
   waterGoal: 1500, waterStep: 250, waterReminders: false, waterEvery: 120,
   screenLimit: 120, workoutPerWeek: 3, workoutMin: 90, mealPerWeek: 2, mealMin: 90,
   readDefault: 20, studyDefault: 60,
@@ -1606,7 +1615,7 @@ function morningView() {
   const sl = d.sleep || {};
   const prevBed = sl.bed || S.days[prevKey(k)]?.bedPlanned || S.settings.bedtime;
   const nm = nowMin();
-  const wakeGuess = sl.wake || (nm < 12 * 60 && nm > 4 * 60 ? hm(Math.round(nm / 5) * 5) : S.settings.wake);
+  const wakeGuess = sl.wake || (nm < 12 * 60 && nm > 4 * 60 ? hm(Math.round(nm / 5) * 5) : (S.days[dayKey()]?.wakePlan || S.settings.wake));
   const dur = sleepDur({ bed: prevBed, wake: wakeGuess });
   const late = bedAdj(prevBed) - bedAdj(S.settings.bedtime);
   const medsDone = !!d.meds;
@@ -1665,7 +1674,7 @@ function quickBar() {
 function eveningPromptCard() {
   const left = bedAdj(S.settings.bedtime) - (nowMin() < 240 ? nowMin() + 1440 : nowMin());
   return `<section class="card hero evp span-12"><div class="hero-row"><div class="row" style="gap:16px;flex-wrap:nowrap">${icon('moon')}<div><div class="ttl" style="font-size:24px;margin:0">Evening check-in</div>
-    <div class="muted">${left > 0 ? `Bedtime in ${fmtDur(left)}` : `It's past your ${fmt12(S.settings.bedtime)} bedtime, no stress`} · about 1 minute</div></div></div>
+    <div class="muted">${left > 0 ? `Bedtime in ${fmtDur(left)}` : `It's past your ${fmt12(S.settings.bedtime)} bedtime, no stress`} · ${L(`up at ${fmt12(hm(tomorrowPlan().wake))} tomorrow`, `lever à ${fmt12(hm(tomorrowPlan().wake))} demain`)}</div></div></div>
     <div class="hero-btns" style="flex-direction:row"><button class="btn white" data-act="go" data-v="evening">Start</button></div></div></section>`;
 }
 function medsCard() {
@@ -1814,6 +1823,7 @@ function eveningView() {
   const presets = [30, 60, 90, 120, 150, 180];
   return `<div class="head"><div><div class="kicker">${DOW[new Date().getDay()]} · ${nowHM()}</div><h1>Evening check-in</h1></div><div class="head-actions"><button class="btn" data-act="go" data-v="today">Back to today</button></div></div>
   <div class="grid">
+    ${tomorrowCard()}
     <section class="card hero span-6"><div class="row" style="gap:18px;flex-wrap:nowrap">${icon('moon')}<div><div class="ttl" style="font-size:26px;margin:0">${left > 0 ? `Bedtime in ${fmtDur(left)}` : 'Past bedtime, head to bed when you can'}</div>
       <div class="muted">Target ${fmt12(S.settings.bedtime)} · start winding down</div></div></div>
       <div class="row" style="margin-top:16px">${d.bedPlanned ? `<span>In bed at ${d.bedPlanned}. Good night!</span><button class="btn ghost-w sm" data-act="unbed">Undo</button>` : `<button class="btn white" data-act="goingToBed">I'm going to bed now</button>`}</div></section>
@@ -2606,7 +2616,7 @@ function planWeek(wk, inc = WP().inc) {
   const D = {};
   for (const k of days) {
     const evs = eventsOn(k).filter(e => !e.allDay && !removable.has(e.id));
-    const start = k === t ? Math.max(wake, Math.ceil((nm + 10) / 15) * 15) : wake;
+    const dw = toMin(S.days[k]?.wakePlan) || wake, start = k === t ? Math.max(dw, Math.ceil((nm + 10) / 15) * 15) : dw;
     D[k] = { k, start, end: endDay, busy: evs.map(e => [toMin(e.start) - (isRoutine(e) ? 0 : 10), toMin(e.end) + (isRoutine(e) ? 0 : 10)]), work: 0, task: 0, evs };
   }
   // keep planned blocks that still fit where they are, so a change only moves what it has to
@@ -3600,6 +3610,54 @@ function setFocus(patch, label) {
 }
 const FOCUS_ACTS = { focusPick: () => focusPicker(), focusClear: () => setFocus({ taskId: '', subject: '', goal: '' }, '') };
 
+/* ---------- Tomorrow overview + wake-up time, shown in the evening check-in ---------- */
+const tmrKey = () => nextKey(dayKey());
+function tomorrowPlan(k = tmrKey()) {
+  const st = S.settings, ready = st.getReady ?? 60, goal = st.sleepGoal ?? 480;
+  const evs = eventsOn(k).filter(e => !e.allDay && notRoutine(e)).sort((a, b) => toMin(a.start) - toMin(b.start));
+  const fixed = evs.filter(e => !e.auto || e.pinned), first = fixed[0] || evs[0] || null;
+  const usual = toMin(st.wake) || 480;
+  let wake = usual, why = L('your usual wake-up time', 'ton heure de lever habituelle');
+  if (first && toMin(first.start) - ready < usual) { wake = Math.max(5 * 60, Math.floor((toMin(first.start) - ready) / 5) * 5); why = L(`${fmtDur(ready)} before ${first.title} at ${fmt12(first.start)}`, `${fmtDur(ready)} avant ${first.title} à ${fmt12(first.start)}`); }
+  const chosen = S.days[k]?.wakePlan;
+  if (chosen) { wake = toMin(chosen); why = L('the time you chose', 'l’heure que tu as choisie'); }
+  const bedBy = (wake - goal + 1440) % 1440;
+  return { k, evs, first, wake, why, chosen: !!chosen, bedBy, goal, ready,
+    due: S.tasks.filter(t => t.status !== 'done' && t.deadline === k),
+    bdays: (S.birthdays || []).filter(b => nextBirthday(b, k).days === 0),
+    soon: upcomingCountdowns(9).filter(c => { const n = diffDays(k, c.date); return n >= 0 && n <= 7; }),
+    planned: evs.filter(e => e.auto).length, busyMin: evs.reduce((a, e) => a + toMin(e.end) - toMin(e.start), 0) };
+}
+function sleepIfNow(wake) {
+  const nm = nowMin(), now = nm < 12 * 60 ? nm + 1440 : nm, w = wake + 1440;
+  return Math.max(0, w - now - 15); // ~15 min to fall asleep
+}
+function tomorrowCard() {
+  const p = tomorrowPlan(), d = parseYmd(p.k), st = S.settings;
+  const bedOk = bedAdj(hm(p.bedBy)) >= bedAdj(st.bedtime);
+  const ifNow = sleepIfNow(p.wake);
+  return `<section class="card span-12 tmr-card"><div class="tmr-top"><div class="tmr-wake"><div class="kick">${L('Wake up tomorrow at', 'Lève-toi demain à')}</div><div class="big">${fmt12(hm(p.wake))}</div><div class="muted" style="font-size:14px">${esc(L(`Based on ${p.why}`, `D’après ${p.why}`))}</div>
+      <div class="row" style="gap:6px;margin-top:10px">${[-30, -15, 15, 30].map(m => `<button class="btn sm" data-act="wakeShift" data-v="${m}">${m > 0 ? '+' : '−'}${Math.abs(m)} min</button>`).join('')}${p.chosen ? `<button class="btn sm" data-act="wakeAuto">${L('Back to suggestion', 'Suggestion')}</button>` : ''}</div></div>
+    <div class="tmr-sleep"><div class="kick">${L(`For ${fmtDur(p.goal)} of sleep`, `Pour ${fmtDur(p.goal)} de sommeil`)}</div><div class="big">${L(`In bed by ${fmt12(hm(p.bedBy))}`, `Au lit à ${fmt12(hm(p.bedBy))}`)}</div>
+      <div class="muted" style="font-size:14px">${L(`If you go to bed now: about ${fmtDur(ifNow)} of sleep.`, `Si tu te couches maintenant : environ ${fmtDur(ifNow)} de sommeil.`)}${!bedOk ? ' ' + L(`That is earlier than your usual ${fmt12(st.bedtime)} bedtime.`, `C’est plus tôt que ton coucher habituel (${fmt12(st.bedtime)}).`) : ''}</div>
+      <button class="btn sm" style="margin-top:10px" data-act="wakeIcs">${icon('bell')}${L('Wake-up alert in Apple Calendar', 'Alerte de réveil au Calendrier')}</button></div></div>
+    <h3 style="margin:18px 0 8px">${L(`Tomorrow · ${DOW[d.getDay()]} ${fmtMD(p.k)}`, `Demain · ${DOW[d.getDay()]} ${fmtMD(p.k)}`)}</h3>
+    ${p.evs.length ? `<div class="list">${p.evs.slice(0, 8).map(e => `<button class="li tmr-ev" style="width:100%;text-align:left" data-act="eventSheet" data-id="${e.id}" data-occ="${e.occ}"><span class="tmr-t">${fmt12(e.start)}</span><span class="cbar" style="background:${catColor(e.cat)}"></span><span class="grow">${esc(e.title)}${e.auto ? ` <span class="tag">${L('planned', 'planifié')}</span>` : ''}</span></button>`).join('')}${p.evs.length > 8 ? `<div class="muted" style="font-size:14px;padding:6px 0">${L(`+ ${p.evs.length - 8} more`, `+ ${p.evs.length - 8} autres`)}</div>` : ''}</div>` : `<p class="muted">${L('Nothing in your calendar. A free day!', 'Rien au calendrier. Une journée libre !')}</p>`}
+    ${p.due.length || p.bdays.length || p.soon.length ? `<div class="chips" style="margin-top:12px">${p.due.map(t => `<span class="chip">${icon('check')}${L('Due', 'À remettre')}: ${esc(t.title.slice(0, 40))}</span>`).join('')}${p.bdays.map(b => `<span class="chip">${icon('gift')}${esc(L(`${b.name}'s birthday`, `Anniversaire de ${b.name}`))}</span>`).join('')}${p.soon.map(c => `<span class="chip">${icon('hour')}${esc(c.title)} · ${relDays(diffDays(p.k, c.date)).replace('today', L('tomorrow', 'demain'))}</span>`).join('')}</div>` : ''}
+    <div class="muted" style="font-size:14px;margin-top:10px">${p.evs.length ? L(`About ${fmtDur(p.busyMin)} booked${p.first ? `, starting at ${fmt12(p.first.start)}` : ''}.`, `Environ ${fmtDur(p.busyMin)} réservées${p.first ? `, dès ${fmt12(p.first.start)}` : ''}.`) : ''} ${L('Set your phone alarm for the wake-up time above.', 'Règle ton alarme sur l’heure de lever ci-dessus.')}</div></section>`;
+}
+function wakeICS() {
+  const p = tomorrowPlan(), d = p.k.replace(/-/g, ''), t = hm(p.wake).replace(':', '');
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Glow dashboard//EN', 'BEGIN:VEVENT', `UID:wake-${p.k}@glow`, `DTSTAMP:${ymd(new Date()).replace(/-/g, '')}T000000`, `DTSTART:${d}T${t}00`, 'DURATION:PT10M', `SUMMARY:${icsEsc(L('Wake up', 'Réveil'))}`, `DESCRIPTION:${icsEsc(p.first ? L(`First: ${p.first.title} at ${fmt12(p.first.start)}`, `D’abord : ${p.first.title} à ${fmt12(p.first.start)}`) : L('Good morning!', 'Bon matin !'))}`, 'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsEsc(L('Wake up', 'Réveil'))}`, 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = `glow-wake-${p.k}.ics`; document.body.appendChild(a); a.click(); a.remove();
+  toast(L('Saved the wake-up alert. Open it and tap Add. Also set your phone alarm, it is louder!', 'Alerte enregistrée. Ouvre-la et touche Ajouter. Règle aussi ton alarme, elle est plus forte !'));
+}
+const TMR_ACTS = {
+  wakeShift: el => { const p = tomorrowPlan(), w = clamp(p.wake + +el.dataset.v, 4 * 60, 13 * 60); change(L(`Wake up at ${fmt12(hm(w))}`, `Lever à ${fmt12(hm(w))}`), () => { (S.days[p.k] ||= {}).wakePlan = hm(w); }); },
+  wakeAuto: () => { const k = tmrKey(); change(L('Back to the suggested time', 'Retour à l’heure suggérée'), () => { if (S.days[k]) delete S.days[k].wakePlan; }); },
+  wakeIcs: () => wakeICS()
+};
+
 /* ---------- Glow game: XP, levels, daily quests, weekly boss, badges, rewards ----------
    Everything is worked out from her real data (logs, check-ins, tasks), so Undo and sync
    just work: delete a log and its XP goes away. Only spent coins (S.redeemed) are stored. */
@@ -4076,6 +4134,7 @@ function meView() {
       <div class="two">${num('workoutPerWeek', 'Workouts per week')}${num('workoutMin', 'Workout length (min)', 15, 5)}</div>
       <div class="two">${num('mealPerWeek', 'Meal preps per week')}${num('mealMin', 'Meal prep length (min)', 15, 5)}</div>
       <div class="two">${num('readDefault', 'Quick reading log (min)', 5, 5)}${num('studyDefault', 'Quick study log (min)', 5, 5)}</div>
+      <div class="two">${num('getReady', L('Time to get ready in the morning (min)', 'Temps pour te préparer le matin (min)'), 5, 0)}${num('sleepGoal', L('Sleep goal (min, 480 = 8 h)', 'Objectif de sommeil (min, 480 = 8 h)'), 15, 240)}</div>
       <div class="two">${num('jobTarget', `${jobName()} hours per week`, 1, 0)}${num('socialNudgeDays', 'Nudge if no outing for (days)', 1, 1)}</div>
       <div class="two">${num('focusWork', 'Focus timer (min)', 5, 5)}${num('focusBreak', 'Break (min)', 1, 1)}</div></div></section>
     <section class="card span-6"><div class="card-h"><h3>Check-in questions</h3></div><p class="muted" style="margin-top:0">Switch off anything you don't want to answer.</p><div class="form">
@@ -4176,6 +4235,7 @@ function meNav(html) {
   return html.replace('<div class="grid">', nav + '<div class="grid">');
 }
 const WHATS_NEW = [
+  ['Tomorrow in your evening check-in', 'What is on tomorrow, the time to wake up (based on your first commitment and 8 hours of sleep), and when to be in bed.'],
   ['Birthdays', 'A Birthdays tab with reminders on the day and ahead of time, upcoming birthdays on Today, and one tap to add them all to Apple Calendar.'],
   ['Weekly review', 'Four short steps on Sunday: your week in numbers and wins, two lines of reflection, loose ends, then plan next week. +40 XP.'],
   ['Undo history', 'History > Undo history (or Cmd+Z on your Mac) lists your recent changes. Tap one to go back to just before it.'],
@@ -4373,7 +4433,7 @@ const A = {
   syncOff: () => ask('Turn off sync on this device?', 'Your data stays on this device and in your private storage. This device just stops syncing.', 'Turn off', () => { SY = null; localStorage.removeItem(SYNC_KEY); syncFoot(); render(); }),
   welcomeDone: () => { S.settings.name = ($('#wName')?.value || '').trim() || S.settings.name; S.ui.welcomed = true; save(); go('today'); }
 };
-Object.assign(A, GAME_ACTS, WP_ACTS, LOG_ACTS, REVIEW_ACTS, COURSE_ACTS, BD_ACTS, FOCUS_ACTS);
+Object.assign(A, GAME_ACTS, WP_ACTS, LOG_ACTS, REVIEW_ACTS, COURSE_ACTS, BD_ACTS, FOCUS_ACTS, TMR_ACTS);
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]'); if (!el || el.tagName === 'FORM') return;
   if (el.tagName === 'LABEL') return;
