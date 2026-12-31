@@ -4,8 +4,8 @@
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
- "background_color": "#fdeef6",
- "theme_color": "#fdeef6",
+ "background_color": "#fbf2f8",
+ "theme_color": "#fbf2f8",
  "description": "Your day, habits and work in one calm place.",
  "icons": [
   {
