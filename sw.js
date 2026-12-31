@@ -1,5 +1,5 @@
 // Glow dashboard offline support. Network first (so updates arrive by themselves), saved copy as fallback.
-const CACHE = 'glow-1e62aec3d3';
+const CACHE = 'glow-eff5dae367';
 // ai.js is not saved here: the AI helper needs internet anyway, so it only loads when it is used.
 const FILES = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 const SLOW = 3000; // on a weak connection, open the saved copy after 3 seconds
