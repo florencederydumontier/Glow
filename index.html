@@ -491,6 +491,7 @@ input[type=date].inp,input[type=time].inp{min-width:0;max-width:100%}
 .lv-line{display:flex;gap:12px;align-items:center;margin-bottom:12px}
 .quests{display:flex;flex-direction:column;gap:8px}
 .quest{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 8px 6px 6px;border-radius:16px;background:var(--pill);border:1px solid var(--pill-b);font-weight:600}
+.shop-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}.shop-bar .chip{min-height:44px}.shop-bar .chip svg{width:16px;height:16px}.shop-bar .chip.on{background:var(--grad-text);color:#fff;border-color:transparent}
 .quest .q-xp{font-size:13px;color:var(--link);font-weight:700}
 .quest.done{background:linear-gradient(135deg,rgba(177,75,255,.14),rgba(255,95,168,.14))}
 .quest.done .grow{text-decoration:line-through;text-decoration-thickness:2px;opacity:.75}
@@ -724,6 +725,7 @@ function load() {
   catch (e) { S = DEFAULT_STATE(); }
   migrateIds(S);
   if (!S.settings.game?.seeded) { S.settings.game = { on: true, ...(S.settings.game || {}), seeded: true }; if (!S.rewards.length) S.rewards = [[L('Watch an episode', 'Regarder un épisode'), 15], [L('Fancy coffee', 'Un bon café'), 25], [L('Lazy morning, no alarm', 'Grasse matinée'), 50], [L('Buy a new book', 'Acheter un livre'), 90]].map(([title, cost]) => ({ id: uid(), title, cost })); }
+  if (typeof seedTreats === 'function') seedTreats();
 }
 /* Older versions used department names as ids; convert them to neutral ids (job / club). Safe to run many times. */
 function migrateIds(st) {
@@ -3864,7 +3866,6 @@ function gameView() {
   let run = 0, best = 0; for (const x of Object.keys(g.days).sort()) { if (g.days[x].xp >= GLOW_DAY) { run++; best = Math.max(best, run); } else if (x !== k) run = 0; }
   const bt = bossTask(), sug = !bt && bossSuggest();
   const pct = Math.round(g.lv.into / g.lv.need * 100);
-  const rew = S.rewards || [];
   const got = g.badges.filter(b => b.got).length;
   return `<div class="head"><div><h1>${L('Level up', 'Niveau')}</h1><div class="date">${L('Your life, one little win at a time', 'Ta vie, une petite victoire à la fois')}</div></div></div>
   <div class="grid">
@@ -3884,10 +3885,7 @@ function gameView() {
       : sug ? `<p>${L('Pick the big thing you want to beat this week. Suggested:', 'Choisis la grosse chose à vaincre cette semaine. Suggestion :')}</p><div class="boss-name">${esc(sug.title)}</div><div class="row" style="gap:8px;margin-top:12px"><button class="btn primary" data-act="bossSet" data-id="${sug.id}">${L('Make it my boss', 'C’est mon boss')}</button><button class="btn" data-act="bossPick">${L('Pick another', 'Autre choix')}</button></div>`
       : `<div class="empty">${L('No open tasks. Nothing to fight this week!', 'Aucune tâche ouverte. Rien à combattre !')}</div>`}</section>
 
-    <section class="card span-6"><div class="card-h"><h3>${L('Rewards shop', 'Boutique de récompenses')}</h3><button class="btn sm" data-act="rewardNew">${icon('plus')}${L('Add', 'Ajouter')}</button></div>
-      <p class="muted" style="font-size:14px;margin-bottom:10px">${L(`You have ${g.coins} coins. You earn 1 coin for every 10 XP. Spend them on treats you choose.`, `Tu as ${g.coins} pièces. 1 pièce pour chaque 10 XP. Dépense-les en petits plaisirs.`)}</p>
-      <div class="list">${rew.map(x => `<div class="li"><span class="q-ic">${icon('gift')}</span><button class="grow" style="text-align:left;min-height:44px" data-act="rewardNew" data-id="${x.id}"><div class="t">${esc(x.title)}</div><div class="s">${x.cost} ${L('coins', 'pièces')}</div></button><button class="btn sm${g.coins >= x.cost ? ' primary' : ''}" data-act="redeem" data-id="${x.id}" ${g.coins >= x.cost ? '' : 'aria-disabled="true"'}>${L('Get it', 'Je le prends')}</button></div>`).join('') || `<div class="empty">${L('Add a treat, like an episode of a show or a fancy coffee.', 'Ajoute un plaisir, comme un épisode ou un bon café.')}</div>`}</div>
-      ${(S.redeemed || []).length ? `<div class="muted" style="font-size:14px;margin-top:10px">${L('Last treat', 'Dernier plaisir')}: ${esc(S.redeemed[S.redeemed.length - 1].title)} · ${fmtShort(S.redeemed[S.redeemed.length - 1].date)}</div>` : ''}</section>
+    ${rewardCard(g.coins)}
 
     <section class="card span-6"><div class="card-h"><h3>${L('XP today', 'XP aujourd’hui')} <small>${r.xp}</small></h3></div>
       ${r.items.length ? `<div class="list">${r.items.map(([n, x]) => `<div class="between xp-row"><span>${esc(n)}</span><b>+${x}</b></div>`).join('')}</div>` : `<div class="empty">${L('Nothing yet. Taking your meds is an easy first 10 XP.', 'Rien encore. Tes médicaments, c’est 10 XP faciles.')}</div>`}</section>
@@ -3898,6 +3896,59 @@ function gameView() {
     <section class="card span-12"><div class="card-h"><h3>${L('How you earn XP', 'Comment gagner des XP')}</h3><button class="btn sm" data-act="gameToggle">${L('Turn the game off', 'Désactiver le jeu')}</button></div>
       <p class="muted" style="font-size:15px">${L('Meds 10 · each check-in 10 · water goal 20 · in bed on time 20 · social media under limit 15 · focus session 15 · task 20 · small step 5 · workout 30 · meal prep 20 · reading up to 30 · study and work time up to 40 · friends outing 20 · reaching out 10 · goal 50 · book finished 40 · weekly boss 80. Nothing is ever taken away.', 'Médicaments 10 · chaque bilan 10 · objectif d’eau 20 · au lit à l’heure 20 · réseaux sous la limite 15 · séance 15 · tâche 20 · petite étape 5 · entraînement 30 · repas 20 · lecture jusqu’à 30 · étude et travail jusqu’à 40 · sortie 20 · nouvelles 10 · objectif 50 · livre fini 40 · boss 80. Rien n’est jamais retiré.')}</p></section>
   </div>`;
+}
+
+/* rewards: a bigger menu of treats, shown five at a time */
+const TREATS = [
+  ['song', 'Dance to one favourite song', 'Danser sur une chanson préférée', 5], ['outside', 'Ten minutes outside, no phone', 'Dix minutes dehors, sans téléphone', 5],
+  ['snack', 'A favourite snack, sitting down', 'Une collation préférée, bien assise', 5], ['tea', 'Tea or hot chocolate under a blanket', 'Un thé ou chocolat chaud sous une couverture', 8],
+  ['nothing', '20 minutes of doing nothing', '20 minutes à ne rien faire', 10], ['bath', 'Long bath or shower with music', 'Un long bain ou une douche en musique', 20],
+  ['mask', 'Face mask or painting your nails', 'Un masque ou du vernis à ongles', 20], ['hour', 'An hour with a book', 'Une heure avec un livre', 25],
+  ['flowers', 'Fresh flowers', 'Des fleurs fraîches', 35], ['takeout', 'Takeout instead of cooking', 'Commander au lieu de cuisiner', 40],
+  ['movie', 'Movie night', 'Soirée cinéma', 60], ['cafe', 'Solo café or bookstore date', 'Un café ou une librairie en solo', 70],
+  ['free', 'A free afternoon with no plans', 'Un après-midi libre, sans plans', 90], ['dinner', 'Dinner out with friends', 'Un souper au resto entre amis', 100],
+  ['new', 'Something new for you', 'Quelque chose de nouveau pour toi', 130], ['trip', 'A day trip', 'Une excursion d’un jour', 150]
+];
+/* added once per device, with fixed ids so two synced devices never make doubles; deleted ones stay deleted */
+function seedTreats() {
+  if (S.ui.treats2) return;
+  const have = S.rewards ||= [], titles = new Set(have.map(r => (r.title || '').toLowerCase()));
+  for (const [k, en, fr, cost] of TREATS) {
+    const id = 'treat-' + k, title = L(en, fr);
+    if (have.some(r => r.id === id) || S.deleted?.['rewards:' + id] || titles.has(title.toLowerCase())) continue;
+    have.push({ id, title, cost });
+  }
+  S.ui.treats2 = true; S.ui.rwOrder = treatOrder([]);
+}
+const SHOP_N = 5;
+/* random order that mixes small, medium and big treats, with the ones just shown last */
+function treatOrder(shown) {
+  const mix = list => {
+    const bk = [[], [], []], out = [];
+    for (const r of list.map(r => [Math.random(), r]).sort((a, b) => a[0] - b[0]).map(x => x[1])) bk[r.cost <= 15 ? 0 : r.cost <= 50 ? 1 : 2].push(r.id);
+    while (bk.some(b => b.length)) for (const b of bk) if (b.length) out.push(b.shift());
+    return out;
+  };
+  return [...mix(S.rewards.filter(r => !shown.includes(r.id))), ...mix(S.rewards.filter(r => shown.includes(r.id)))];
+}
+const shopPool = coins => (S.rewards || []).filter(r => !S.ui.rwAfford || r.cost <= coins);
+function shopPicks(coins) { // a treat not in the order yet was just added, so it comes first
+  const at = new Map((S.ui.rwOrder || []).map((id, i) => [id, i])), pos = r => at.has(r.id) ? at.get(r.id) : -1;
+  return shopPool(coins).sort((a, b) => pos(a) - pos(b)).slice(0, SHOP_N).sort((a, b) => a.cost - b.cost);
+}
+const treatRow = (x, coins) => `<div class="li"><span class="q-ic">${icon('gift')}</span><button class="grow" style="text-align:left;min-height:44px" data-act="rewardNew" data-id="${x.id}"><div class="t">${esc(x.title)}</div><div class="s">${x.cost} ${L('coins', 'pièces')}</div></button><button class="btn sm${coins >= x.cost ? ' primary' : ''}" data-act="redeem" data-id="${x.id}" ${coins >= x.cost ? '' : 'aria-disabled="true"'}>${L('Get it', 'Je le prends')}</button></div>`;
+function rewardCard(coins) {
+  const all = S.rewards || [], pool = shopPool(coins), last = (S.redeemed || []).at(-1), on = !!S.ui.rwAfford;
+  const next = [...all].sort((a, b) => a.cost - b.cost)[0];
+  return `<section class="card span-6 shop"><div class="card-h"><h3>${L('Rewards shop', 'Boutique de récompenses')} <small>${coins} ${L('coins', 'pièces')}</small></h3><button class="btn sm" data-act="rewardNew">${icon('plus')}${L('Add', 'Ajouter')}</button></div>
+      ${all.length ? `<div class="chips shop-bar"><button class="chip${on ? ' on' : ''}" data-act="rwAfford" aria-pressed="${on}">${on ? icon('check') : icon('star')}${L('Can buy now', 'Dans mon budget')}</button>${pool.length > SHOP_N ? `<button class="chip" data-act="rwShuffle">${icon('shuffle')}${L('Shuffle', 'Mélanger')}</button>` : ''}</div>` : ''}
+      <div class="list">${shopPicks(coins).map(x => treatRow(x, coins)).join('') || `<div class="empty">${next ? L(`Nothing yet. ${next.cost - coins} more coins gets you: ${esc(next.title)}.`, `Rien encore. Encore ${next.cost - coins} pièces pour : ${esc(next.title)}.`) : L('Add a treat, like an episode of a show or a fancy coffee.', 'Ajoute un plaisir, comme un épisode ou un bon café.')}</div>`}</div>
+      ${all.length > SHOP_N ? `<button class="link" data-act="rwAll">${L(`See all ${all.length}`, `Voir les ${all.length}`)}</button>` : ''}
+      ${last ? `<div class="muted" style="font-size:14px;margin-top:6px">${L('Last treat', 'Dernier plaisir')}: ${esc(last.title)} · ${fmtShort(last.date)}</div>` : ''}</section>`;
+}
+function rewardAllSheet() {
+  const coins = G().coins;
+  openSheet(`${sheetHead(L('All treats', 'Tous les plaisirs'))}<p class="muted">${L('Tap a treat to change its name or price, or delete it.', 'Touche un plaisir pour changer son nom ou son prix, ou le supprimer.')}</p><div class="list">${[...S.rewards].sort((a, b) => a.cost - b.cost).map(x => treatRow(x, coins)).join('')}</div>`);
 }
 
 function rewardSheet(id) {
@@ -3924,6 +3975,9 @@ const GAME_ACTS = {
   bossSet: el => { closeSheet(true); const t = S.tasks.find(x => x.id === el.dataset.id); change(L(`Boss chosen: ${t.title}`, `Boss choisi : ${t.title}`), () => { (S.days[bossWeek()] ||= {}).boss = t.id; if (!t.steps?.length && typeof autoSteps === 'function') { t.steps = autoSteps(t.title, +t.estH || guessMinutes(t.title) / 60); } }); },
   bossPick: () => bossPickSheet(),
   rewardNew: el => rewardSheet(el.dataset.id), rewardShop: () => rewardShop(),
+  rwAfford: () => { S.ui.rwAfford = !S.ui.rwAfford; saveNow(true); render(); },
+  rwShuffle: () => { S.ui.rwOrder = treatOrder(shopPicks(G().coins).map(r => r.id)); saveNow(true); render(); },
+  rwAll: () => rewardAllSheet(),
   redeem: el => { const r = S.rewards.find(x => x.id === el.dataset.id), g = G(); if (g.coins < r.cost) { toast(L(`You need ${r.cost - g.coins} more coins. Almost there!`, `Il te manque ${r.cost - g.coins} pièces. Presque !`)); return; }
     change(L(`Enjoy: ${r.title}!`, `Profite : ${r.title} !`), () => { (S.redeemed ||= []).push({ id: uid(), rewardId: r.id, title: r.title, cost: r.cost, date: todayKey() }); }); confetti(); },
   gameToggle: () => change(gameOn() ? L('Game turned off', 'Jeu désactivé') : L('Game on. Have fun!', 'Jeu activé. Amuse-toi !'), () => { S.settings.game = { ...(S.settings.game || {}), on: !gameOn() }; })
@@ -4235,6 +4289,7 @@ function meNav(html) {
   return html.replace('<div class="grid">', nav + '<div class="grid">');
 }
 const WHATS_NEW = [
+  ['More rewards', 'Level up has 16 new treats, shown five at a time. Shuffle them, or show only what you can buy now.'],
   ['Tomorrow in your evening check-in', 'What is on tomorrow, the time to wake up (based on your first commitment and 8 hours of sleep), and when to be in bed.'],
   ['Birthdays', 'A Birthdays tab with reminders on the day and ahead of time, upcoming birthdays on Today, and one tap to add them all to Apple Calendar.'],
   ['Weekly review', 'Four short steps on Sunday: your week in numbers and wins, two lines of reflection, loose ends, then plan next week. +40 XP.'],
